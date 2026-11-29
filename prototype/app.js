@@ -2103,7 +2103,7 @@
     if (tc) {   // auto-pass on: the shared clock, no overtime; a poke only if the turn is stuck past zero
       const l = Math.max(0, tc.left);
       const stuck = myColor && tc.owner !== myColor && tc.left < -10000 && Date.now() - lastPokeAt >= POKE_GAP_MS;
-      return `<span class="btimer${l < 10000 ? ' low' : ''}">⏳ ${fmtClock(l + 999)}</span>` + (stuck ? `<button class="bpoke hot" onclick="event.stopPropagation();CATAN.poke()">👉 khalesna</button>` : '');
+      return `<span class="btimer${l < 10000 ? ' over' : l < 20000 ? ' low' : ''}">⏳ ${fmtClock(l + 999)}</span>` + (stuck ? `<button class="bpoke hot" onclick="event.stopPropagation();CATAN.poke()">👉 khalesna</button>` : '');
     }
     const e = turnElapsed(); if (e == null) return '';
     const left = turnLimit() - e;
