@@ -288,7 +288,7 @@
 
   // ---- dispatch ------------------------------------------------------------
   // auto: the app made this move for the player, not their own choice ('roll' | 'steal' | 'decline'), for the move log
-  function dispatch(action, byColor, auto) {
+  function dispatch(action, byColor, auto, guard) {
     if (APPGATE.outdated && online && !PRACTICE.on && !ARCHIVE) { APPGATE.show(); toast('Update the app to keep playing'); return false; }
     const actor = byColor || activeColor();   // capture NOW — actions like endTurn change who's active
     const r = C.applyAction(state, action, actor);
@@ -332,6 +332,7 @@
     const fromRobber = state.robberHex;
     const preState = state;
     state = r.state;
+    tcStamp(state);   // the shared turn clock moves with the move
     announceFromLog(preState.log, state.log);   // dev-card buys/plays -> top announcement (also runs for observers below)
     announceMilestones(preState, state);        // longest road / largest army changing hands
     noteMoments(preState, state);               // reactable moments + suggested reaction chip
@@ -344,7 +345,7 @@
     if (robberMoved) ui.robberFlying = true;
     // queue the server sync BEFORE afterAction — afterAction can chain a follow-up action
     // (e.g. the auto-steal after the robber moves), and the syncs must persist in that order.
-    if (online && !PRACTICE.on) NET.syncAction(action, actor, auto);
+    if (online && !PRACTICE.on) NET.syncAction(action, actor, auto, guard);
     // hold card counts behind the transfer flies so the numbers tick with the animation, not before it
     if (steal) { lagOut(steal.victim, steal.res, 1); lagIn(steal.thief, steal.res, 1); }
     if (trade) lagTrade(trade.a, trade.b, trade.give, trade.want);
@@ -1010,6 +1011,7 @@
       if (!pill) { pill = document.createElement('div'); pill.id = 'cuppill'; document.body.appendChild(pill); }
       pill.innerHTML = state.cup ? `🏆 ${escapeHtml(cupTitle(state.cup))} · game <span class="rpsn">${state.cup.n}</span> of <span class="rpsn">${state.cup.games}</span>${state.friendly ? ' · 🤝 friendly' : ''}`
         : PRACTICE.on ? '🧪 Practice game · only you see this' : '🤝 Friendly game · not in stats';
+      if (state.tc) pill.innerHTML += ` · ⏳ <span class="rpsn">${state.tc.s}</span> s turns`;
     } else if (pill) pill.remove();
     document.body.classList.toggle('hascuppill', !!$('cuppill'));
     const usedSeats = {}; state.players.forEach((_, i) => { usedSeats[seatKey(i)] = 1; });
@@ -1921,6 +1923,150 @@
     const phase = state.phase === 'setup' ? 'Setup' : (isMyTurn() ? 'your turn' : 'to play');
     return `<span class="bdot" style="background:${PCOLOR[p.color]}"></span> <span class="bname">${escapeHtml(p.name)}</span><span class="bphase">— ${phase}</span>${clockHTML()}${watchingTag()}`;
   }
+  // ---- turn timer with auto-pass (vNEXT) -------------------------------------------------------
+  // A game started with auto-pass on carries state.tc = { s: seconds per turn }. The clock is shared: every state
+  // this phone writes goes through tcStamp, which keeps state.tk = { t: turn id, step, at: when that step started
+  // (the writer's clock), used: turn time already spent }. Steps: 'T' the turn itself (roll, build, trade, Road
+  // Building); 'R' the robber (move + steal) with its own TC_ROB_MS, the turn clock waits meanwhile; 'D<color>' one
+  // player discarding on a 7, TC_DISC_MS each, the turn clock waits. Setup never auto-passes (the soft clock runs).
+  // At zero the step's owner's phone acts for them; if it hasn't (asleep, offline), another seated phone does after
+  // TC_GRACE_MS, the next seat first. A Knight is never played for you; a 7's discard comes off your biggest piles;
+  // the robber goes to a desert (or a hex next to nobody) with no steal. Auto moves are tagged 'timeout' in the move log.
+  const TC_ROB_MS = 15000, TC_DISC_MS = 30000, TC_GRACE_MS = 5000, TC_SECS = [30, 45, 60, 90], TC_DEF_S = 30;
+  function tcAutoFor(ap, n) { return ap == null ? n >= 5 : !!ap; }   // auto = on for 5-6 players
+  function tcCode(ap, sec) { return (ap == null ? 'a' : ap ? 'y' : 'n') + (sec || TC_DEF_S); }   // rides presence
+  function tcParse(c) {
+    const m = /^([ayn])(\d{2,3})$/.exec(String(c || ''));
+    if (!m) return { ap: null, s: TC_DEF_S };
+    const sec = parseInt(m[2], 10);
+    return { ap: m[1] === 'a' ? null : m[1] === 'y', s: TC_SECS.includes(sec) ? sec : TC_DEF_S };
+  }
+  function tcOn(s) { return !!(s && s.tc && s.tc.s && s.phase === 'play' && (!s.rps || s.rps.done)); }
+  // the same id all turn (before and after the roll), a new one each turn: completed rolls before this turn
+  function tcTurnId(s) { return s.currentPlayerIndex + '.' + (((s.rolls || []).length) - (s.hasRolledThisTurn ? 1 : 0)); }
+  function tcDiscarder(s) {   // = currentDiscarder(), for any state: after the roller, round the table, roller last
+    const n = s.players.length, ri = s.currentPlayerIndex;
+    for (let k = 1; k <= n; k++) { const p = s.players[(ri + k) % n]; if ((s.pendingDiscards[p.color] || 0) > 0) return p.color; }
+    return null;
+  }
+  function tcStep(s) {
+    if (!tcOn(s)) return null;
+    if (s.turnPhase === 'discard') { const d = tcDiscarder(s); return d ? 'D' + d : null; }
+    if (s.turnPhase === 'moveRobber' || s.turnPhase === 'steal') return 'R';
+    return 'T';
+  }
+  function tcStamp(s, now) {
+    if (!s || !s.tc) return;
+    const step = tcStep(s); if (!step) return;
+    now = now || Date.now();
+    const t = tcTurnId(s), k = s.tk && s.tk.t === t ? s.tk : null;
+    if (!k) { s.tk = { t, step, at: now, used: 0 }; return; }
+    if (k.step === step) return;
+    s.tk = { t, step, at: now, used: (k.used || 0) + (k.step === 'T' ? Math.max(0, now - k.at) : 0) };
+  }
+  // where the clock is now: { step, owner, left (ms; below 0 = overdue), key } or null (no timer running)
+  const tcSeen = { key: null, at: 0 };
+  function tcNow() {
+    const s = state, step = tcStep(s); if (!step) return null;
+    const t = tcTurnId(s), k = s.tk, fresh = !!(k && k.t === t && k.step === step), now = Date.now();
+    const key = t + '|' + step + '|' + (fresh ? k.at : 'local');
+    if (tcSeen.key !== key) { tcSeen.key = key; tcSeen.at = now; }
+    // never more than this phone has watched itself, so a phone whose clock runs fast can't pass a turn early
+    // (a stamp an older build didn't move along: this phone's own count)
+    const e = Math.max(0, fresh ? Math.min(now - k.at, now - tcSeen.at) : now - tcSeen.at);
+    const used = k && k.t === t ? (k.used || 0) : 0;
+    if (step === 'T') return { step, owner: activeColor(), left: s.tc.s * 1000 - used - e, key };
+    if (step === 'R') return { step, owner: activeColor(), left: TC_ROB_MS - e, key };
+    return { step, owner: step.slice(1), left: TC_DISC_MS - e, key };
+  }
+  function tcGuard(s) { return tcTurnId(s) + '|' + tcStep(s); }   // an auto move is only written onto the same step
+  // the robber on a timeout: a desert nobody can be robbed at, else any hex nobody can be robbed at (the 5-6 player
+  // island has two deserts; buildings of players with no cards don't count), else anywhere (then a random steal)
+  function tcRobberHex(s, who) {
+    const hs = s.board.hexes.filter((h) => h.id !== s.robberHex);
+    const cards = (c) => { const p = s.players.find((x) => x.color === c); return p ? RES.reduce((n, r) => n + (p.resources[r] || 0), 0) : 0; };
+    const safe = (h) => (h.vertices || []).every((v) => { const b = s.settlements[v]; return !b || b.owner === who || !cards(b.owner); });
+    const tiers = [hs.filter((h) => h.terrain === 'desert' && safe(h)), hs.filter(safe), hs];
+    const pick = tiers.find((x) => x.length);
+    return pick ? pick[(Math.random() * pick.length) | 0].id : null;
+  }
+  function tcDiscardPick(s, who) {   // one at a time off the biggest pile (ties in hand order)
+    const p = s.players.find((x) => x.color === who), have = Object.assign({}, p.resources), out = {};
+    RES.forEach((r) => { out[r] = 0; });
+    for (let need = s.pendingDiscards[who] || 0; need > 0; need--) {
+      let best = null;
+      HAND_ORDER.forEach((r) => { if ((have[r] || 0) > 0 && (best == null || have[r] > have[best])) best = r; });
+      if (!best) break;
+      have[best]--; out[best]++;
+    }
+    return out;
+  }
+  // my own step ran out: whatever I had open for it goes (a chat draft or a voice note being recorded stays)
+  function tcCloseUI() {
+    hideRollPrompt(); ui.knightDismissed = false; ui.pending = null;
+    ui.mode = 'idle';
+    if (!$('overlay').classList.contains('hidden') && !$('bcInput') && !document.querySelector('#overlay .vrec')) hideOverlay();
+  }
+  const tcAnn = {};
+  function tcAnnounce(who, type, tid) {
+    const k = tid + '|' + type + '|' + who; if (tcAnn[k]) return; tcAnn[k] = 1;
+    const what = { rollDice: ' · dice rolled', moveRobber: ' · robber moved, no steal', steal: ' · random steal', discard: ' · cards discarded' }[type] || ' · turn passed';
+    announce(`⏳ ${who === myColor ? "Time's up" : nameOf(who) + ' ran out of time'}${what}`);   // the banner escapes it
+  }
+  // a state from another phone with my timed-out move in it (my phone was asleep or slow): close what I had open
+  let tcActN = null;
+  function tcRemote(a, s) {
+    const act = s && s._act; if (!act || act.auto !== 'timeout' || act.n === tcActN) return;
+    tcActN = act.n;
+    if (a) tcAnnounce(act.by, act.a && act.a.type, tcTurnId(a));
+    if (act.by === myColor && s._w !== NET.myId) tcCloseUI();
+  }
+  function tcFire(i) {
+    const s = state, who = i.owner, guard = tcGuard(s);
+    let a = null;
+    if (i.step === 'T') {
+      if (s.turnPhase === 'roll') a = { type: 'rollDice' };   // never the Knight: just the dice
+      else if (s.turnPhase === 'placeRoad') a = { type: 'endTurn', forfeit: true };   // Road Building: unplaced roads are lost
+      else if (s.turnPhase === 'main') a = { type: 'endTurn' };
+    } else if (i.step === 'R') {
+      if (s.turnPhase === 'moveRobber') { const h = tcRobberHex(s, who); if (h != null) a = { type: 'moveRobber', hex: h }; }
+      else if (s.turnPhase === 'steal' && (s.stealCandidates || []).length) a = { type: 'steal', victim: s.stealCandidates[(Math.random() * s.stealCandidates.length) | 0] };
+    } else if (s.turnPhase === 'discard' && (s.pendingDiscards[who] || 0) > 0) a = { type: 'discard', resources: tcDiscardPick(s, who) };
+    if (!a || !C.applyAction(s, a, who).ok) return;   // quietly: another phone got there first
+    if (who === myColor) tcCloseUI();
+    tcAnnounce(who, a.type, tcTurnId(s));
+    if (a.type === 'rollDice') {
+      ui.diceRevealing = true;
+      if (dispatch(a, who, 'timeout', guard)) showDiceReveal(state.dice); else ui.diceRevealing = false;
+      return;
+    }
+    if (a.type === 'discard') { RES.forEach((r) => lagOut(who, r, a.resources[r] || 0)); showDiscardFly(who, a.resources); }
+    dispatch(a, who, 'timeout', guard);
+  }
+  const tcFired = {}, tcWarned = {};
+  function tcTick() {
+    if (!state || !online || !inGame() || ARCHIVE || endView) return;
+    const i = tcNow();
+    const dl = $('tcdisc');   // the clock in my discard sheet
+    if (dl) dl.textContent = i && i.step[0] === 'D' && ui.pending && i.owner === ui.pending.color ? ' · ' + fmtClock(Math.max(0, i.left) + 999) : '';
+    if (!i || !myColor || (state.left || []).includes(myColor) || !state.players.some((p) => p.color === myColor)) return;
+    if (i.owner === myColor && i.left > 0 && i.left <= 10000 && !tcWarned[i.key]) {   // 10 s left: a nudge
+      tcWarned[i.key] = 1; playSound('knight', 0.7);
+      try { if (navigator.vibrate) navigator.vibrate([80, 60, 80]); } catch (_) { }
+    }
+    if (i.left > 0 || ui.svEnding || APPGATE.outdated || ui.spinning) return;
+    if (ui.diceRevealing || ui.discardAnimating || ui.robberFlying) return;   // let this phone's animation land first
+    if (i.owner !== myColor) {   // the stand-in: the seat after the owner first, then the next, 1.5 s apart
+      const n = state.players.length, oi = state.players.findIndex((p) => p.color === i.owner), mi = state.players.findIndex((p) => p.color === myColor);
+      if (-i.left < TC_GRACE_MS + ((mi - oi - 1 + n) % n) * 1500) return;
+    }
+    const fk = i.key + '|' + state.turnPhase;
+    if (tcFired[fk] && Date.now() - tcFired[fk] < 4000) return;   // tried: give the write 4 s before trying again
+    tcFired[fk] = Date.now();
+    tcFire(i);
+  }
+  setInterval(tcTick, 500);
+
   // ---- soft turn timer + poke ("khalesna") -----------------------------------------------------
   // Online only. Each phone times the turn from when it saw it start (sync lag is a second or two).
   // Nothing happens at zero: the clock just goes red into overtime. After POKE_AFTER the others get
@@ -1944,6 +2090,12 @@
   function fmtClock(ms) { const t = Math.floor(ms / 1000); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
   function clockHTML() {
     if (!online) return '';
+    const tc = tcNow();
+    if (tc) {   // auto-pass on: the shared clock, no overtime; a poke only if the turn is stuck past zero
+      const l = Math.max(0, tc.left);
+      const stuck = myColor && tc.owner !== myColor && tc.left < -10000 && Date.now() - lastPokeAt >= POKE_GAP_MS;
+      return `<span class="btimer${l < 10000 ? ' low' : ''}">⏳ ${fmtClock(l + 999)}</span>` + (stuck ? `<button class="bpoke hot" onclick="event.stopPropagation();CATAN.poke()">👉 khalesna</button>` : '');
+    }
     const e = turnElapsed(); if (e == null) return '';
     const left = turnLimit() - e;
     const t = left >= 0 ? `<span class="btimer${left < 20000 ? ' low' : ''}">⏳ ${fmtClock(left)}</span>` : `<span class="btimer over">⏳ +${fmtClock(-left)}</span>`;
@@ -2129,7 +2281,7 @@
       </div>`;
     }).join('');
     showFullMenu(`<div class="traderoot discard">
-      <div class="ttitle2">${escapeHtml(p.name)} — discard <span class="rpsn">${Math.max(0, need - total)}</span></div>
+      <div class="ttitle2">${escapeHtml(p.name)} — discard <span class="rpsn">${Math.max(0, need - total)}</span><span class="rpsn" id="tcdisc"></span></div>
       <div class="tradesheet">
         <div class="tgrid">${cols}</div>
       </div>
@@ -4113,6 +4265,7 @@
     if (a.type === 'offerTrade') { PRACTICE.offerAt = Date.now(); PRACTICE.offerN++; botSay(col, PRACTICE_SAY.offer); }
     if (state.phase === 'play' && state.turnPhase === 'main') PRACTICE.acts++;
     const pre = state;
+    tcStamp(r.state);
     applyRemoteState(r.state);
     // paced like a person (v249: a roll sits for 4 s so the dice can be looked at); each move in the main phase gets 2-4 s of "thinking"
     const main = state.phase === 'play' && state.turnPhase === 'main' && ['endTurn', 'acceptTrade', 'declineTrade'].indexOf(a.type) < 0;
@@ -4195,6 +4348,7 @@
     try { s = mid ? practiceMidGame(players, target) : C.createGame({ id: 'table', players, seed: (Math.random() * 1e9) | 0, targetPoints: target, randomFirst: true }); }
     catch (e) { toast('Practice failed: ' + e.message); return; }
     s.whoStarts = 'random'; s.friendly = true;
+    if (tcAutoFor(null, players.length)) s.tc = { s: TC_DEF_S };   // 5-6 players: the turn timer, as online
     PRACTICE.on = true; PRACTICE.room = false; PRACTICE.turnKey = null; PRACTICE.busyUntil = Date.now() + 1500; PRACTICE.offerN = 0; PRACTICE.offeredKey = null;
     LV.sheet = null; online = true; myColor = PRACTICE.me; gameSeats = seats; NET.started = true; NET.version = 0;
     victoryShownFor = null; endView = false;
@@ -4272,6 +4426,7 @@
     if (!state) return;
     const s2 = JSON.parse(JSON.stringify(state));
     if (mutate(s2) === false) return;
+    tcStamp(s2);
     applyRemoteState(s2);
   }
   function practiceRoomHTML() {
@@ -4453,6 +4608,7 @@
       if (!data || !data.state || NET.code !== code) return;
       const s2 = JSON.parse(JSON.stringify(data.state));
       if (mut(s2) === false) { if (data.version > NET.version) { NET.version = data.version; applyRemoteState(data.state); } return; }
+      tcStamp(s2);   // who-starts settled: the first turn's clock starts here
       s2._w = NET.myId; s2._av = APP_VERSION; s2._a = 'rps'; s2._n = writeNonce();
       const { data: upd, error: uerr } = await netTimeout(c.from('games').update({ state: s2, version: data.version + 1 }).eq('code', code).eq('version', data.version)).select('version');
       if (uerr) return NET.lost(code);
@@ -5688,6 +5844,7 @@
         if (stillHere() && data.version > NET.version) { NET.version = data.version; applyRemoteState(data.state); }
         return;
       }
+      tcStamp(s2);
       s2._w = NET.myId; s2._av = APP_VERSION; s2._a = 'meta'; s2._n = writeNonce();   // flag, vote, rematch, gg: never touches cards
       const phase = s2.phase === 'ended' ? 'ended' : 'playing';
       const { data: upd, error: uerr } = await netTimeout(c.from('games')
@@ -6521,6 +6678,7 @@
     const bankTrade = (!rolled && !trade && !disc && !mono) ? detectBankTrade(a, s) : null;   // face-down cards fly to/from the bank
     const placed = detectPlacement(a, s);   // a building/road went down -> pop-in + camera on observers too
     if (!rolled && !trade && !disc && a) soundForRemote(a, s);   // roll/trade/discard/robber have their own sound+animation
+    tcRemote(a, s);   // a move the turn timer made: tell the table (and close what the timed-out player had open)
     state = s;
     if (rolled) ui.diceRevealing = true;   // suppress the corner dice during the reveal
     if (disc) ui.discardAnimating = true;  // defer the next discard prompt until this one's cards land
@@ -6703,9 +6861,9 @@
     // in order, or the second reads a state where it's invalid, "reverts", and the move is lost.
     _syncQ: Promise.resolve(),
     inflight: 0,
-    syncAction(action, actor, auto) {
+    syncAction(action, actor, auto, guard) {
       this.inflight++;
-      this._syncQ = this._syncQ.then(() => this._doSync(action, actor, auto)).catch(() => { }).then(() => {
+      this._syncQ = this._syncQ.then(() => this._doSync(action, actor, auto, guard)).catch(() => { }).then(() => {
         this.inflight--;
         if (!this.inflight && this.version > 0 && state && state.phase === 'ended') recordResult();   // the win is confirmed now
       });
@@ -6714,16 +6872,19 @@
     // A move is applied on this phone first, then written here. If it can't be written, this phone must
     // never stay out of step with the game (a lost "End turn" used to freeze everyone): `lost()` makes the
     // next poll/realtime row re-apply the server's state, which keeps the move if it landed, else undoes it.
-    async _doSync(action, actor, auto) {
+    async _doSync(action, actor, auto, guard) {
       const c = this.init(); if (!c) return;
       const before = this.version, code = this.code;
       for (let i = 0; i < 8; i++) {
         const { data, error } = await netTimeout(c.from('games').select('state,version').eq('code', code)).maybeSingle();
         if (error) { if (i < 4) { await new Promise((res) => setTimeout(res, 700 * (i + 1))); continue; } return this.lost(code); }   // nothing written yet: safe to retry
         if (!data || !data.state) return;
+        // a timed-out move made for a step that has since moved on (the player acted, another phone got there): drop it
+        if (guard && tcGuard(data.state) !== guard) { applyRemoteState(data.state); if (data.version > this.version) this.version = data.version; return; }
         const r = C.applyAction(data.state, action, actor);
         if (!r.ok) { applyRemoteState(data.state); if (data.version > this.version) this.version = data.version; if (/Trade$|Exchange$/.test(action.type)) toast(action.type === 'bankExchange' ? "Exchange didn't go through: " + r.error : r.error); return; }
         if (data.state.sv && r.state.phase !== 'ended') r.state.sv = data.state.sv;   // keep a live surrender vote across moves
+        tcStamp(r.state);
         r.state._w = this.myId;   // who wrote this row: my own echoes are skipped while my later moves are still saving (onRow)
         r.state._av = APP_VERSION; r.state._a = action.type; r.state._n = writeNonce();   // app version + move, for the database's audit log (server/migrate-audit.sql)
         // the move itself, for the move log (server/migrate-moves.sql): it carries this save's tag, so a later save that
@@ -6831,6 +6992,7 @@
   const LOBBY = {
     channel: null, presence: {}, mode: 'idle', readyAt: 0, inProgress: false, lastRow: null, table: null, created: null, targetPoints: null,
     cup: 0,          // host's lobby choice: 0 = one game, N = a cup of N games (rides presence as ws 'cup:N')
+    autoPass: null, turnSec: TC_DEF_S,   // host's turn timer: null = auto (on for 5-6 players) | true | false; seconds a turn
     friendly: false, // host's lobby choice: true = 🤝 friendly (not in stats); rides presence as a trailing 'f' in ws
     cupRow: null,    // a cup paused between games at this table that I'm seated in (shows "Back to the cup")
     whoStarts: (function () { try { const v = localStorage.getItem('catanWhoStarts'); return v === 'random' || v === 'poker' ? v : 'rps'; } catch (_) { return 'rps'; } })(),   // host's lobby choice (default: rock-paper-scissors)
@@ -6869,7 +7031,7 @@
     // changed it at the table, else their profile preference. undefined = no override in play.
     // effective color preference: the table-session override if set, else the profile default
     myPref() { return this.prefGame !== undefined ? this.prefGame : ((AUTH.me && AUTH.me.prefColor) || null); },
-    myPayload() { return { id: AUTH.me.id, name: AUTH.me.name, avatar: AUTH.me.avatar || null, pref: this.myPref(), mode: this.mode, readyAt: this.readyAt, table: this.table || null, created: this.created || null, target: this.targetPoints || null, ws: (this.cup ? 'cup:' + this.cup + ':' + ({ rps: 'r', poker: 'p' }[this.whoStarts] || 'x') : this.whoStarts) + (this.friendly ? (this.cup ? 'f' : ':f') : '') }; },
+    myPayload() { return { id: AUTH.me.id, name: AUTH.me.name, avatar: AUTH.me.avatar || null, pref: this.myPref(), mode: this.mode, readyAt: this.readyAt, table: this.table || null, created: this.created || null, target: this.targetPoints || null, ws: (this.cup ? 'cup:' + this.cup + ':' + ({ rps: 'r', poker: 'p' }[this.whoStarts] || 'x') : this.whoStarts) + (this.friendly ? (this.cup ? 'f' : ':f') : ''), tc: tcCode(this.autoPass, this.turnSec) }; },
     // announce my state: heartbeat row on the server + an optimistic local echo so my own UI updates
     // instantly (the poll confirms it a few seconds later)
     track() {
@@ -6884,7 +7046,7 @@
     roomHost() { const cr = this.creatorOf(this.table), ready = this.readyList(); return (cr && !(cr.away && cr.age > 90) ? cr : null) || ready.find((p) => !p.away) || cr || ready[0] || null; },
     gameName(code) { if (code === HOME_CODE) return 'Main Game'; const c = this.creatorOf(code); return c ? c.name + "'s Game" : 'Game'; },
     // enter / switch tables (a table is a presence grouping keyed by a game code)
-    enterTable(code) { LV.gos = {}; this.friendly = false; if (this.created !== code) this.created = null; try { localStorage.setItem('catanLastTable', code); } catch (_) { } this.table = code; NET.code = code; this.mode = 'idle'; this.readyAt = 0; this.inProgress = false; this.targetPoints = null; this.prefGame = undefined; NET.subscribe(); this.track(); lobbySig = null; renderLobby(); },
+    enterTable(code) { LV.gos = {}; this.friendly = false; this.autoPass = null; this.turnSec = TC_DEF_S; if (this.created !== code) this.created = null; try { localStorage.setItem('catanLastTable', code); } catch (_) { } this.table = code; NET.code = code; this.mode = 'idle'; this.readyAt = 0; this.inProgress = false; this.targetPoints = null; this.prefGame = undefined; NET.subscribe(); this.track(); lobbySig = null; renderLobby(); },
     leaveTable() { this.cupRow = null; this.created = null; try { localStorage.removeItem('catanLastTable'); } catch (_) { } this.table = null; NET.code = null; this.mode = 'idle'; this.readyAt = 0; this.inProgress = false; this.targetPoints = null; this.prefGame = undefined; NET.unsubscribeGame(); this.track(); lobbySig = null; renderLobby(); },
     // Chat rides a polled table (like the game state), NOT realtime broadcast — so it survives
     // iOS/PWA WebSocket drops. Insert a row; every client picks it up via postgres_changes + poll.
@@ -6938,7 +7100,7 @@
       this.liveIds = new Set();
       rows.forEach((r) => {
         if (!r || !r.id || r.mode === 'gone') return;   // 'gone' = logged out on purpose
-        const m = { id: r.id, name: r.name, avatar: r.avatar, pref: r.pref, mode: r.mode, readyAt: Number(r.ready_at) || 0, table: r.table_code || null, created: r.created || null, target: r.target || null, ws: r.ws || null, age: Number(r.age_s) || 0 };
+        const m = { id: r.id, name: r.name, avatar: r.avatar, pref: r.pref, mode: r.mode, readyAt: Number(r.ready_at) || 0, table: r.table_code || null, created: r.created || null, target: r.target || null, ws: r.ws || null, tc: r.tc || null, age: Number(r.age_s) || 0 };
         const age = Number(r.age_s) || 0;
         if (age < 18) { this.liveIds.add(r.id); live[r.id] = m; }               // fresh heartbeat (5s cadence + slack)
         else live[r.id] = Object.assign(m, { away: true });                     // phone asleep — keep in the roster, dimmed
@@ -6981,14 +7143,15 @@
       const playerN = n;   // the seats actually dealt in (idle "here, not seated" people don't change the target)
       // a stand-in host (the creator's phone has been gone a while) starts the game the CREATOR set up
       const cr = this.creatorOf(this.table), fromCr = cr && cr.id !== AUTH.me.id ? wsInfo(cr.ws) : null;
-      const set = fromCr ? { target: cr.target != null ? cr.target : null, whoStarts: fromCr.ws, friendly: fromCr.friendly, cup: fromCr.cup, cupName: '' }
-        : { target: this.targetPoints, whoStarts: this.whoStarts, friendly: this.friendly, cup: this.cup, cupName: this.cupName };
+      const set = fromCr ? { target: cr.target != null ? cr.target : null, whoStarts: fromCr.ws, friendly: fromCr.friendly, cup: fromCr.cup, cupName: '', tc: tcParse(cr.tc) }
+        : { target: this.targetPoints, whoStarts: this.whoStarts, friendly: this.friendly, cup: this.cup, cupName: this.cupName, tc: { ap: this.autoPass, s: this.turnSec } };
       const target = (set.target != null ? set.target : targetForN(playerN));   // host's chosen win target, else the count default
       let gstate;
       try { gstate = C.createGame({ id: 'table', players: players.map((p) => ({ color: p.color, name: p.name })), seed: (Math.random() * 1e9) | 0, targetPoints: target, randomFirst: true }); }
       catch (e) { toast('Start failed: ' + e.message); return; }
       gstate.whoStarts = set.whoStarts;
       if (set.friendly) gstate.friendly = true;   // 🤝 not recorded in stats
+      if (tcAutoFor(set.tc.ap, playerN)) gstate.tc = { s: set.tc.s };   // ⏳ the turn timer passes a turn that runs out
       if (set.cup) {
         try { await STATS.load(); } catch (_) { }   // past cups, so a repeated name gets its number
         gstate.cup = { id: Math.random().toString(36).slice(2, 10), name: uniqueCupName((set.cupName || '').trim() || pickCupName()), games: set.cup, n: 1, host: host.id, hist: [], at: Date.now() };
@@ -7047,6 +7210,7 @@
       catch (e) { toast('Rematch failed: ' + e.message); return; }
       gstate.whoStarts = (state && state.whoStarts) || 'random';   // a rematch keeps the table's choice
       if (state && state.friendly) gstate.friendly = true;          // …and stays friendly
+      if (state && state.tc) gstate.tc = { s: state.tc.s };        // …and keeps its turn timer
       if (state && state.cup) {   // next game of the cup carries the results so far; after the final, "rematch the cup" starts a fresh one
         const fin = cupFinal(state);
         gstate.cup = Object.assign({}, state.cup, { n: fin ? 1 : state.cup.n + 1, hist: fin ? [] : cupHist(state), stop: false }, fin ? { id: Math.random().toString(36).slice(2, 10), name: uniqueCupName(pickCupName(state.cup.name)), at: Date.now() } : {});
@@ -7565,8 +7729,9 @@
     const isMe = host && host.id === AUTH.me.id;
     const tgt = isMe ? LOBBY.targetPoints : (host ? host.target : null);
     const w = isMe ? { cup: LOBBY.cup, ws: LOBBY.whoStarts, friendly: LOBBY.friendly } : wsInfo(host && host.ws);
+    const tc = isMe ? { ap: LOBBY.autoPass, s: LOBBY.turnSec } : tcParse(host && host.tc), tcTxt = tcAutoFor(tc.ap, n) ? ` · ⏳ ${tc.s} s turns` : '';
     const pts = tgt != null ? tgt : (n >= 2 ? targetForN(n) + ' (auto)' : 'auto');
-    return (w.cup ? `🏆 ${isMe && (LOBBY.cupName || '').trim() ? escapeHtml(LOBBY.cupName.trim()) : 'Tournament'} · ${w.cup} games to ${pts}` : `🎯 Win at ${pts} · One game`) + ' · <span class="nw">' + ({ rps: '✊ Rock-paper-scissors to start', poker: '🃏 Poker hand to start' }[w.ws] || '🎲 Random start') + '</span>' + (w.friendly ? ' · 🤝 Friendly' : '');
+    return (w.cup ? `🏆 ${isMe && (LOBBY.cupName || '').trim() ? escapeHtml(LOBBY.cupName.trim()) : 'Tournament'} · ${w.cup} games to ${pts}` : `🎯 Win at ${pts} · One game`) + ' · <span class="nw">' + ({ rps: '✊ Rock-paper-scissors to start', poker: '🃏 Poker hand to start' }[w.ws] || '🎲 Random start') + '</span>' + (w.friendly ? ' · 🤝 Friendly' : '') + tcTxt;
   }
   function lvMini(p, crown) {
     return `<div class="lvmini">${crown ? '<span class="lvminicrown">👑</span>' : ''}${faceHTML(p.name, p.avatar, 'md' + (crown ? ' hostring' : ''))}<span class="lvmn">${escapeHtml(p.name)}</span></div>`;
@@ -7713,6 +7878,16 @@
     return `${last}<div class="lvseats">${seats}</div>${extras.join('')}${setl}<div class="lvact">${act}</div>`;
   }
 
+  // Game settings: the turn timer (auto = on for 5-6 players)
+  function tcSettingsHTML(n) {
+    const ap = LOBBY.autoPass, on = tcAutoFor(ap, n), sec = LOBBY.turnSec;
+    const why = ap == null ? (n >= 2 ? `Auto: on for 5 or 6 players, so ${on ? 'on' : 'off'} with ${n}. ` : 'Auto: on for 5 or 6 players. ') : '';
+    const txt = on ? `${why}When the clock runs out, the turn passes on by itself. Discarding on a 7 (30 s each) and moving the robber (15 s) don't count. Never during the opening placements.`
+      : `${why}The clock only shows. Nobody's turn is passed for them.`;
+    return `<div><div class="lvlbl">Turn timer</div><div class="seg lvseg"><button class="${ap == null ? 'on' : ''}" onclick="CATAN.lobbyAutoPass('a')">Auto</button><button class="${ap === true ? 'on' : ''}" onclick="CATAN.lobbyAutoPass('y')">⏳ On</button><button class="${ap === false ? 'on' : ''}" onclick="CATAN.lobbyAutoPass('n')">Off</button></div>
+      ${on ? `<div class="lvpts nums tcsecs">${TC_SECS.map((v) => `<button class="${sec === v ? 'on' : ''}" onclick="CATAN.lobbyTurnSec(${v})">${v} s</button>`).join('')}</div>` : ''}
+      <div class="lvsub small" style="margin-top:6px">${txt}</div></div>`;
+  }
   // ---- sheets ----
   function lvSheetHTML() {
     const s = LV.sheet; if (!s) return '';
@@ -7731,7 +7906,8 @@
         <div><div class="lvlbl">${cup ? 'Each game to' : 'Points to win'}</div>
           <div class="lvpts"><button class="auto${tgt == null ? ' on' : ''}" onclick="CATAN.lobbyTargetAuto()">Auto · ${n >= 2 ? targetForN(n) + ' for ' + n + ' players' : 'by player count'}</button></div>
           <div class="lvpts nums">${nums.map((v) => `<button class="${tgt === v ? 'on' : ''}" onclick="CATAN.lobbyTarget(${v})">${v}</button>`).join('')}</div></div>
-        <div><div class="lvlbl">Who starts</div><div class="seg lvseg"><button class="${LOBBY.whoStarts === 'rps' ? 'on' : ''}" onclick="CATAN.lobbyWhoStarts('rps')">✊ Rock-paper-scissors</button><button class="${LOBBY.whoStarts === 'poker' ? 'on' : ''}" onclick="CATAN.lobbyWhoStarts('poker')">🃏 Poker hand</button><button class="${LOBBY.whoStarts === 'random' ? 'on' : ''}" onclick="CATAN.lobbyWhoStarts('random')">🎲 Random</button></div>${LOBBY.whoStarts === 'poker' ? '<div class="lvsub small" style="margin-top:6px">Everyone is dealt 5 cards, holds the ones they like and draws new ones for the rest, once. Best hand wins and picks when to go.</div>' : ''}</div>`;
+        <div><div class="lvlbl">Who starts</div><div class="seg lvseg"><button class="${LOBBY.whoStarts === 'rps' ? 'on' : ''}" onclick="CATAN.lobbyWhoStarts('rps')">✊ Rock-paper-scissors</button><button class="${LOBBY.whoStarts === 'poker' ? 'on' : ''}" onclick="CATAN.lobbyWhoStarts('poker')">🃏 Poker hand</button><button class="${LOBBY.whoStarts === 'random' ? 'on' : ''}" onclick="CATAN.lobbyWhoStarts('random')">🎲 Random</button></div>${LOBBY.whoStarts === 'poker' ? '<div class="lvsub small" style="margin-top:6px">Everyone is dealt 5 cards, holds the ones they like and draws new ones for the rest, once. Best hand wins and picks when to go.</div>' : ''}</div>
+        ${tcSettingsHTML(n)}`;
     } else if (s === 'colour') {
       const mine = LOBBY.myPref(), others = LOBBY.tableMembers().filter((p) => p.id !== AUTH.me.id && pmode(p) === 'ready');
       body = `<div class="lvst">${LOBBY.mode === 'ready' ? 'Your seat' : 'Your colour this game'}</div>
@@ -7801,8 +7977,8 @@
     // the chat tab only re-renders when its join strip changes (a rebuild would steal the keyboard)
     const g = LV.tab === 'chat' && lvGathering()[0];
     const live = LV.tab === 'chat' ? [LOBBY.table, g ? g.code + ':' + g.ready.length : '']
-      : all.map((p) => p.id + ':' + (p.table || '') + ':' + pmode(p) + ':' + p.name + ':' + (p.readyAt || 0) + ':' + (p.target || '') + ':' + (p.ws || '') + ':' + (p.created || '') + ':' + (p.pref || '') + ':' + (p.away ? 'a' : '') + ':' + (p.avatar ? 1 : 0)).sort();
-    const sig = JSON.stringify([PRACTICE.room, PRACTICE.room && !!LIVE.room, LV.tab, LV.sheet, LV.roster.length, lvGoKey(), LOBBY.friendly, LOBBY.table, LOBBY.inProgress, LOBBY.mode, LOBBY.targetPoints, LOBBY.whoStarts, LOBBY.cup, LOBBY.cupRow && LOBBY.cupRow.version, LOBBY.prefGame, LV.last && LV.last.at, live]);
+      : all.map((p) => p.id + ':' + (p.table || '') + ':' + pmode(p) + ':' + p.name + ':' + (p.readyAt || 0) + ':' + (p.target || '') + ':' + (p.ws || '') + ':' + (p.tc || '') + ':' + (p.created || '') + ':' + (p.pref || '') + ':' + (p.away ? 'a' : '') + ':' + (p.avatar ? 1 : 0)).sort();
+    const sig = JSON.stringify([PRACTICE.room, PRACTICE.room && !!LIVE.room, LV.tab, LV.sheet, LV.roster.length, lvGoKey(), LOBBY.friendly, LOBBY.autoPass, LOBBY.turnSec, LOBBY.table, LOBBY.inProgress, LOBBY.mode, LOBBY.targetPoints, LOBBY.whoStarts, LOBBY.cup, LOBBY.cupRow && LOBBY.cupRow.version, LOBBY.prefGame, LV.last && LV.last.at, live]);
     if (sig === lobbySig) return;
     const ae = document.activeElement;
     if (ae && ae.tagName === 'INPUT' && ae.closest && (ae.closest('#lv-sheet') || ae.id === 'lchatIn')) return;   // typing (a name, a chat message): redraw once you're done
@@ -7874,6 +8050,8 @@
     };
     if (STATS.loaded) go(); else STATS.load().then(go);
   };
+  window.CATAN.lobbyAutoPass = (v) => { LOBBY.autoPass = v === 'y' ? true : v === 'n' ? false : null; LOBBY.track(); lobbySig = null; renderLobby(); };
+  window.CATAN.lobbyTurnSec = (v) => { LOBBY.turnSec = TC_SECS.includes(v) ? v : TC_DEF_S; LOBBY.track(); lobbySig = null; renderLobby(); };
   window.CATAN.lobbyFriendly = (on) => { LOBBY.friendly = !!on; LOBBY.track(); lobbySig = null; renderLobby(); };
   window.CATAN.lobbyTargetAuto = () => { LOBBY.targetPoints = null; LOBBY.track(); lobbySig = null; renderLobby(); };
   window.CATAN.lobbyWhoStarts = (v) => { LOBBY.whoStarts = v === 'rps' || v === 'poker' ? v : 'random'; try { localStorage.setItem('catanWhoStarts', LOBBY.whoStarts); } catch (_) { } LOBBY.track(); lobbySig = null; renderLobby(); };

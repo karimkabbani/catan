@@ -357,6 +357,23 @@ describe('dev card dead ends (v199)', () => {
     expect(applyAction(r2.state, { type: 'endTurn' }, me).ok).toBe(true);
   });
 
+  it('a timed-out turn can end mid Road Building (forfeit), a plain endTurn cannot', () => {
+    const s = mainOf(), me = currentColor(s);
+    s.players.find((p) => p.color === me)!.devCards.push('road_building');
+    const r = applyAction(s, { type: 'playRoadBuilding' }, me);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.state.turnPhase).toBe('placeRoad');
+    expect(applyAction(r.state, { type: 'endTurn' }, me).ok).toBe(false);
+    const r2 = applyAction(r.state, { type: 'endTurn', forfeit: true }, me);
+    expect(r2.ok).toBe(true);
+    if (!r2.ok) return;
+    expect(r2.state.freeRoads).toBe(0);
+    expect(r2.state.turnPhase).toBe('roll');
+    expect(currentColor(r2.state)).not.toBe(me);
+    expect(conserved(r2.state)).toBe(true);
+  });
+
   it('Year of Plenty never takes more than the bank holds', () => {
     const s = mainOf(), me = currentColor(s);
     s.players.find((p) => p.color === me)!.devCards.push('year_of_plenty');
