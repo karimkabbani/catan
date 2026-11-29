@@ -45,7 +45,8 @@ export type Action =
   | { type: 'counterTrade'; give: Partial<Record<Resource, number>>; want: Partial<Record<Resource, number>>; tid?: number }
   | { type: 'confirmTrade'; with: PlayerColor; tid?: number; cv?: number }
   | { type: 'cancelTrade' }
-  | { type: 'endTurn' };
+  // forfeit: the app's turn timer ran out mid Road Building; the free roads not yet placed are lost
+  | { type: 'endTurn'; forfeit?: boolean };
 
 export type ApplyResult =
   | { ok: true; state: GameState }
@@ -674,6 +675,7 @@ export function applyAction(state: GameState, action: Action, byColor: PlayerCol
 
     case 'endTurn': {
       if (!s.hasRolledThisTurn) return err('You must roll before ending your turn.');
+      if (action.forfeit && s.phase === 'play' && s.turnPhase === 'placeRoad') { s.freeRoads = 0; s.turnPhase = 'main'; }
       if (s.turnPhase !== 'main') return err('Resolve the current step before ending your turn.');
       // Cards bought this turn become playable next turn.
       player.devCards.push(...player.newDevCards);
