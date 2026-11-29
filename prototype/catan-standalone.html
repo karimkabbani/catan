@@ -4410,21 +4410,25 @@
     if (s.turnPhase === 'moveRobber' || s.turnPhase === 'steal') return 'R';
     return 'T';
   }
+  // q counts the steps within the turn, so the turn resumed after a 7 or a Knight is not the same step as before it
+  function tcKey(k) { return k.t + '|' + k.step + '|' + (k.q || 0); }
   function tcStamp(s, now) {
     if (!s || !s.tc) return;
     const step = tcStep(s); if (!step) return;
     now = now || Date.now();
     const t = tcTurnId(s), k = s.tk && s.tk.t === t ? s.tk : null;
-    if (!k) { s.tk = { t, step, at: now, used: 0 }; return; }
+    if (!k) { s.tk = { t, step, at: now, used: 0, q: 0 }; return; }
     if (k.step === step) return;
-    s.tk = { t, step, at: now, used: (k.used || 0) + (k.step === 'T' ? Math.max(0, now - k.at) : 0) };
+    let inc = k.step === 'T' ? Math.max(0, now - k.at) : 0;
+    if (inc && tcSeen.key === tcKey(k)) inc = Math.min(inc, now - tcSeen.at);   // never more than this phone watched (clock skew)
+    s.tk = { t, step, at: now, used: (k.used || 0) + inc, q: (k.q || 0) + 1 };
   }
   // where the clock is now: { step, owner, left (ms; below 0 = overdue), key } or null (no timer running)
   const tcSeen = { key: null, at: 0 };
   function tcNow() {
     const s = state, step = tcStep(s); if (!step) return null;
     const t = tcTurnId(s), k = s.tk, fresh = !!(k && k.t === t && k.step === step), now = Date.now();
-    const key = t + '|' + step + '|' + (fresh ? k.at : 'local');
+    const key = fresh ? tcKey(k) : t + '|' + step + '|local';
     if (tcSeen.key !== key) { tcSeen.key = key; tcSeen.at = now; }
     // never more than this phone has watched itself, so a phone whose clock runs fast can't pass a turn early
     // (a stamp an older build didn't move along: this phone's own count)
@@ -4434,7 +4438,8 @@
     if (step === 'R') return { step, owner: activeColor(), left: TC_ROB_MS - e, key };
     return { step, owner: step.slice(1), left: TC_DISC_MS - e, key };
   }
-  function tcGuard(s) { return tcTurnId(s) + '|' + tcStep(s); }   // an auto move is only written onto the same step
+  // an auto move is only written onto the same step (the same turn, step and step count)
+  function tcGuard(s) { const st = tcStep(s), k = s.tk; return tcTurnId(s) + '|' + st + '|' + (k && k.t === tcTurnId(s) && k.step === st ? (k.q || 0) : '-'); }
   // the robber on a timeout: a desert nobody can be robbed at, else any hex nobody can be robbed at (the 5-6 player
   // island has two deserts; buildings of players with no cards don't count), else anywhere (then a random steal)
   function tcRobberHex(s, who) {
@@ -4499,8 +4504,11 @@
     dispatch(a, who, 'timeout', guard);
   }
   const tcFired = {}, tcWarned = {};
+  // a phone back from the background acts only once it has heard the server again (its state may be old)
+  let tcWakeAt = 0;
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) tcWakeAt = Date.now(); });
   function tcTick() {
-    if (!state || !online || !inGame() || ARCHIVE || endView) return;
+    if (!state || !online || !inGame() || ARCHIVE || endView || document.hidden) return;
     const i = tcNow();
     const dl = $('tcdisc');   // the clock in my discard sheet
     if (dl) dl.textContent = i && i.step[0] === 'D' && ui.pending && i.owner === ui.pending.color ? ' · ' + fmtClock(Math.max(0, i.left) + 999) : '';
@@ -4510,6 +4518,7 @@
       try { if (navigator.vibrate) navigator.vibrate([80, 60, 80]); } catch (_) { }
     }
     if (i.left > 0 || ui.svEnding || APPGATE.outdated || ui.spinning) return;
+    if (!PRACTICE.on && tcWakeAt && (Date.now() - tcWakeAt < 1500 || !(NET.heardAt > tcWakeAt))) return;
     if (ui.diceRevealing || ui.discardAnimating || ui.robberFlying) return;   // let this phone's animation land first
     if (i.owner !== myColor) {   // the stand-in: the seat after the owner first, then the next, 1.5 s apart
       const n = state.players.length, oi = state.players.findIndex((p) => p.color === i.owner), mi = state.players.findIndex((p) => p.color === myColor);
@@ -10184,7 +10193,8 @@
     const isMe = host && host.id === AUTH.me.id;
     const tgt = isMe ? LOBBY.targetPoints : (host ? host.target : null);
     const w = isMe ? { cup: LOBBY.cup, ws: LOBBY.whoStarts, friendly: LOBBY.friendly } : wsInfo(host && host.ws);
-    const tc = isMe ? { ap: LOBBY.autoPass, s: LOBBY.turnSec } : tcParse(host && host.tc), tcTxt = tcAutoFor(tc.ap, n) ? ` · ⏳ ${tc.s} s turns` : '';
+    // a guest only knows the host's timer once presence carries it (server/migrate-turnclock.sql); until then, say nothing
+    const tc = isMe ? { ap: LOBBY.autoPass, s: LOBBY.turnSec } : (host && host.tc ? tcParse(host.tc) : null), tcTxt = tc && tcAutoFor(tc.ap, n) ? ` · ⏳ ${tc.s} s turns` : '';
     const pts = tgt != null ? tgt : (n >= 2 ? targetForN(n) + ' (auto)' : 'auto');
     return (w.cup ? `🏆 ${isMe && (LOBBY.cupName || '').trim() ? escapeHtml(LOBBY.cupName.trim()) : 'Tournament'} · ${w.cup} games to ${pts}` : `🎯 Win at ${pts} · One game`) + ' · <span class="nw">' + ({ rps: '✊ Rock-paper-scissors to start', poker: '🃏 Poker hand to start' }[w.ws] || '🎲 Random start') + '</span>' + (w.friendly ? ' · 🤝 Friendly' : '') + tcTxt;
   }
