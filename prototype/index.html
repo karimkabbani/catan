@@ -2309,7 +2309,7 @@
   /* robbed count and cup points hang under the plaque as badges, the white flag sits on its corner, dice below them */
   .corner.sa .probbed, .corner.sb .probbed, .corner.sc .probbed, .corner.sd .probbed{top:auto; bottom:-15px; left:3px; right:auto; height:22px; z-index:9;}
   .corner.sa .pcup, .corner.sb .pcup, .corner.sc .pcup, .corner.sd .pcup{top:auto; bottom:-15px; right:3px; left:auto; height:22px; z-index:9;}
-  .corner.sa .pflag, .corner.sb .pflag, .corner.sc .pflag, .corner.sd .pflag{left:auto; right:-6px; top:-8px; font-size:19px;}
+  .corner.sa .pflag, .corner.sb .pflag, .corner.sc .pflag, .corner.sd .pflag{left:auto; right:-2px; top:-4px; font-size:19px;}   /* vNEXT: was right -6 / top -8, a hair off the screen */
   .corner.sa .tbadge, .corner.sb .tbadge, .corner.sc .tbadge, .corner.sd .tbadge{bottom:-13px;}
   .corner.sa .pdice, .corner.sb .pdice, .corner.sc .pdice, .corner.sd .pdice{top:calc(100% + 16px);}
   .corner.sc .pdice{left:auto; right:0;}   /* inner-right seat: dice toward the screen edge, away from a watcher's face */
@@ -2354,6 +2354,45 @@
     body.np5 .corner.bl .pcol .pstat:nth-child(n), body.np5 .corner.br .pcol .pstat:nth-child(n){display:flex;}
     body.np5 .corner.sa .pcol, body.np5 .corner.sb .pcol, body.np5 .corner.sc .pcol, body.np5 .corner.sd .pcol{display:flex; flex-direction:column; gap:2px;}
     body.np5 .corner.sb{left:calc(var(--sa-l) * 0.15 + 104px);} }
+  /* vNEXT: on a call the top-row seats copy the bottom seats: a big square picture (80 px, 64 px on mid-width phones;
+     was 48 / 40) with the stats in one column beside it. Same plaque, same contents; it only grows downward, into the
+     sea, and only while the call is on. Small phones keep the chips, 48 px instead of 40. (HANDOVER §8)
+     Each rule is written for np6 from 700 px and np5 from 710 px (below that both are chips). */
+  @media (min-width:700px){
+    body.vlive.np6 .corner.sa, body.vlive.np6 .corner.sb, body.vlive.np6 .corner.sc, body.vlive.np6 .corner.sd{gap:5px; max-width:none;}
+    body.vlive.np6 .corner.sa .pava, body.vlive.np6 .corner.sb .pava, body.vlive.np6 .corner.sc .pava, body.vlive.np6 .corner.sd .pava{width:80px; height:80px;}
+    body.vlive.np6 .corner.sa .pname, body.vlive.np6 .corner.sb .pname, body.vlive.np6 .corner.sc .pname, body.vlive.np6 .corner.sd .pname{max-width:80px;}
+    body.vlive.np6 .corner.sa .pcol, body.vlive.np6 .corner.sb .pcol, body.vlive.np6 .corner.sc .pcol, body.vlive.np6 .corner.sd .pcol{display:flex; flex-direction:column; gap:3px; justify-content:center;}
+    body.vlive.np6 .corner.sa .pstat, body.vlive.np6 .corner.sb .pstat, body.vlive.np6 .corner.sc .pstat, body.vlive.np6 .corner.sd .pstat{font-size:11px; gap:2px;}
+    body.vlive.np6 .corner.sa .pstat img, body.vlive.np6 .corner.sb .pstat img, body.vlive.np6 .corner.sc .pstat img, body.vlive.np6 .corner.sd .pstat img{width:13px; height:13px; flex:0 0 13px;}
+    body.vlive.np6 .corner.sb .pdice{right:auto; left:0;} }   /* inner-left seat: dice toward the screen edge, off the board's harbours */
+  @media (min-width:700px) and (max-width:819px){
+    body.vlive.np6 .corner.sa .pava, body.vlive.np6 .corner.sb .pava, body.vlive.np6 .corner.sc .pava, body.vlive.np6 .corner.sd .pava{width:64px; height:64px;}
+    body.vlive.np6 .corner.sa .pname, body.vlive.np6 .corner.sb .pname, body.vlive.np6 .corner.sc .pname, body.vlive.np6 .corner.sd .pname{max-width:64px;}
+    body.vlive.np6 .corner.sa .pcol, body.vlive.np6 .corner.sb .pcol, body.vlive.np6 .corner.sc .pcol, body.vlive.np6 .corner.sd .pcol{gap:1px;}
+    body.vlive.np6 .corner.sa .pstat, body.vlive.np6 .corner.sb .pstat, body.vlive.np6 .corner.sc .pstat, body.vlive.np6 .corner.sd .pstat{font-size:10px;}
+    body.vlive.np6 .corner.sa .pstat img, body.vlive.np6 .corner.sb .pstat img, body.vlive.np6 .corner.sc .pstat img, body.vlive.np6 .corner.sd .pstat img{width:12px; height:12px; flex:0 0 12px;} }
+  @media (max-width:699px){
+    body.vlive.np6 .corner.sa .pava, body.vlive.np6 .corner.sb .pava, body.vlive.np6 .corner.sc .pava, body.vlive.np6 .corner.sd .pava{width:48px; height:48px;}
+    body.vlive.np6 .corner.sb{left:calc(var(--sa-l) * 0.15 + 112px);} body.vlive.np6 .corner.sc{right:calc(var(--sa-r) * 0.15 + 112px);} }
+  @media (min-width:710px){
+    body.vlive.np5 .corner.sa, body.vlive.np5 .corner.sb, body.vlive.np5 .corner.sc, body.vlive.np5 .corner.sd{gap:5px; max-width:none;}
+    body.vlive.np5 .corner.sa .pava, body.vlive.np5 .corner.sb .pava, body.vlive.np5 .corner.sc .pava, body.vlive.np5 .corner.sd .pava{width:80px; height:80px;}
+    body.vlive.np5 .corner.sa .pname, body.vlive.np5 .corner.sb .pname, body.vlive.np5 .corner.sc .pname, body.vlive.np5 .corner.sd .pname{max-width:80px;}
+    body.vlive.np5 .corner.sa .pcol, body.vlive.np5 .corner.sb .pcol, body.vlive.np5 .corner.sc .pcol, body.vlive.np5 .corner.sd .pcol{display:flex; flex-direction:column; gap:3px; justify-content:center;}
+    body.vlive.np5 .corner.sa .pstat, body.vlive.np5 .corner.sb .pstat, body.vlive.np5 .corner.sc .pstat, body.vlive.np5 .corner.sd .pstat{font-size:11px; gap:2px;}
+    body.vlive.np5 .corner.sa .pstat img, body.vlive.np5 .corner.sb .pstat img, body.vlive.np5 .corner.sc .pstat img, body.vlive.np5 .corner.sd .pstat img{width:13px; height:13px; flex:0 0 13px;}
+    body.vlive.np5 .corner.sb .pdice{right:auto; left:0;} }   /* inner-left seat: dice toward the screen edge, off the board's harbours */
+  @media (min-width:710px) and (max-width:819px){
+    body.vlive.np5 .corner.sa .pava, body.vlive.np5 .corner.sb .pava, body.vlive.np5 .corner.sc .pava, body.vlive.np5 .corner.sd .pava{width:64px; height:64px;}
+    body.vlive.np5 .corner.sa .pname, body.vlive.np5 .corner.sb .pname, body.vlive.np5 .corner.sc .pname, body.vlive.np5 .corner.sd .pname{max-width:64px;}
+    body.vlive.np5 .corner.sa .pcol, body.vlive.np5 .corner.sb .pcol, body.vlive.np5 .corner.sc .pcol, body.vlive.np5 .corner.sd .pcol{gap:1px;}
+    body.vlive.np5 .corner.sa .pstat, body.vlive.np5 .corner.sb .pstat, body.vlive.np5 .corner.sc .pstat, body.vlive.np5 .corner.sd .pstat{font-size:10px;}
+    body.vlive.np5 .corner.sa .pstat img, body.vlive.np5 .corner.sb .pstat img, body.vlive.np5 .corner.sc .pstat img, body.vlive.np5 .corner.sd .pstat img{width:12px; height:12px; flex:0 0 12px;}
+    body.vlive.np5 .corner.sb{left:calc(var(--sa-l) * 0.15 + 118px);} }
+  @media (max-width:709px){
+    body.vlive.np5 .corner.sa .pava, body.vlive.np5 .corner.sb .pava, body.vlive.np5 .corner.sc .pava, body.vlive.np5 .corner.sd .pava{width:48px; height:48px;}
+    body.vlive.np5 .corner.sb{left:calc(var(--sa-l) * 0.15 + 112px);} }
 </style>
 </head>
 <body>

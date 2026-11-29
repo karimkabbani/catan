@@ -1018,6 +1018,7 @@
     ALL_SEATS.forEach((k) => { if (!usedSeats[k]) { const el = $('p-' + k); if (el) el.style.display = 'none'; } });
     document.body.classList.toggle('np5', state.players.length === 5); document.body.classList.toggle('np6', state.players.length === 6);   // layout D sizing (index.html)
     fitDockSoon();
+    if (state.players.length >= 5) setTimeout(fitDockSoon, 400);   // vNEXT: again once the player-up plaque has grown (.35 s), so the far-right top seat's dice clear the menu at once
   }
   // v221: with the bigger voice corners, keep the bottom bar (your resources, or the watcher's strip) between the
   // two bottom corners and their luck gauges, so nothing from a corner sits on it. Squeezes the gaps first.
@@ -1033,7 +1034,7 @@
     const m = $('radialtab'), et = $('endtab');
     let mr = m && m.offsetWidth ? m.getBoundingClientRect() : null;
     if (mr && et && et.offsetWidth) { const er = et.getBoundingClientRect(); mr = { left: Math.min(mr.left, er.left), top: Math.min(mr.top, er.top), bottom: Math.max(mr.bottom, er.bottom) }; }   // the right dice clear End turn too
-    const dice = [...document.querySelectorAll('.corner.tr .pdice, .corner.br .pdice')].map((x) => ({ x, r: x.getBoundingClientRect(), ml: parseFloat(x.style.marginLeft) || 0 }));
+    const dice = [...document.querySelectorAll('.corner.tr .pdice, .corner.br .pdice, .corner.sd .pdice')].map((x) => ({ x, r: x.getBoundingClientRect(), ml: parseFloat(x.style.marginLeft) || 0 }));
     let lim = 0;
     if (vl) document.querySelectorAll('.corner.bl, .corner.br').forEach((c) => {
       if (c.style.display === 'none' || !c.offsetWidth) return;
@@ -4726,6 +4727,12 @@
     x = Math.max(EDGE, Math.min(W - EDGE - w, x));
     el.style.right = ''; el.style.left = x + 'px';
     el.style.top = (TOP_ROW[k.seat] ? r.bottom + 10 : Math.max(4, r.top - 6 - el.offsetHeight)) + 'px';   // under a top-row plaque / above my seat
+    // vNEXT: the far-right top seat's hand steps left of the round menu button (it sat on it, worse with the camera cutout on that side)
+    const mt = TOP_ROW[k.seat] && k.pos[1] === 'r' && $('radialtab');
+    if (mt && mt.offsetWidth) { const m = mt.getBoundingClientRect(), t = el.offsetTop; if (x + w > m.left - 6 && t + el.offsetHeight > m.top - 4 && t < m.bottom + 4) {
+      const nx = Math.max(EDGE, m.left - 6 - w), hit = [...document.querySelectorAll('.rpsb, .pkb')].some((o) => o !== el && nx < o.offsetLeft + o.offsetWidth && o.offsetLeft < nx + w && t < o.offsetTop + o.offsetHeight && o.offsetTop < t + el.offsetHeight);
+      if (!hit) el.style.left = nx + 'px';   // no room beside the neighbour's hand (narrow phone, cutout on the right): stays as before
+    } }
     // narrow phones (top seats as chips): two hands can meet. A top-row hand drops below the one it would cover, mine
     // moves right of it. Laid-out boxes (offset*), not getBoundingClientRect: the pop-in animation scales them.
     const box = (e) => ({ l: e.offsetLeft, t: e.offsetTop, r: e.offsetLeft + e.offsetWidth, b: e.offsetTop + e.offsetHeight });
@@ -5776,6 +5783,10 @@
     if (side) { }
     else if (left) b.style.left = Math.max(6, avCx - tail) + 'px';
     else b.style.right = Math.max(6, window.innerWidth - avCx - tail) + 'px';
+    // vNEXT: a top-row bubble never covers the round menu button (a two-line bubble under a tall call plaque reached it).
+    // Laid-out box (offset*): the pop-in starts at 70% scale.
+    const mt = top && !left && $('radialtab');
+    if (mt && mt.offsetWidth) { const m = mt.getBoundingClientRect(), qr = b.offsetLeft + b.offsetWidth, qb = b.offsetTop + b.offsetHeight; if (qr > m.left - 6 && qb > m.top - 4) b.style.right = (window.innerWidth - m.left + 6) + 'px'; }
     const kill = () => { b.classList.add('out'); setTimeout(() => b.remove(), 200); };
     const t = setTimeout(kill, isVoice ? 13000 : 7000);   // voice lingers longer so there's time to tap play
     b.querySelector('.bcclose').onclick = () => { clearTimeout(t); b.remove(); };
