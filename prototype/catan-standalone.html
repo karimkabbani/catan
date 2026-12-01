@@ -29,7 +29,7 @@
      context: anything mounted on <body> instead would paint above ALL of it whatever its z-index (that put watcher
      faces on the podium). Only the video sink #vholder and the update gate #appgate stay on body.
      Numbers inside a component (a corner's badges, a card's buttons) are local and can stay small. */
-  :root{--z-watch:12; --z-rps:14; --z-rps-seat:15; --z-rps-hand:16; --z-bar:18; --z-pill:19; --z-rmbar:21; --z-bubble:22;
+  :root{--z-watch:12; --z-rps:14; --z-rps-hand:16; --z-bar:18; --z-pill:19; --z-rmbar:21; --z-bubble:22;
     --z-reveal:25; --z-fly:26; --z-mono:27; --z-drag:28; --z-emo:29; --z-sheet:30; --z-radial:31; --z-radial-top:32; --z-podfx:33;
     --z-title:40; --z-pop:44; --z-card:46; --z-ghost:47; --z-note:48; --z-count:50; --z-modal:60; --z-coach:80; --z-gate:200;}
   @font-face{
@@ -175,8 +175,10 @@
   /* talk while deciding who starts: the dim lets taps through (only the card catches them) and the corners
      (chat bubble, mic, portraits) plus the chat layers sit above it */
   #rpsroot{pointer-events:none;} #rpsroot .rpscard{pointer-events:auto;}
-  body.rpsup .corner{z-index:var(--z-rps-seat);}   /* v237: body.rpsup/.rpsstrip are set by rpsBodySync (no :has(), which re-matched on every DOM change) */
-  /* (bubbles, the walkie pill, the tray and message history already sit above the who-starts dim on the layer scale) */
+  /* v237's "corners above the dim" lift is gone (vNEXT): it never applied while #rpsroot lived on <body>, and with one
+     layer scale it put the plaques over the who-starts card and its buttons. Bubbles, the walkie pill, the tray and
+     message history sit above the dim on the scale; the cup pill goes under it, as before. */
+  body.rpsup #cuppill{z-index:var(--z-watch);}
   .rpscard{width:min(470px,92vw); box-sizing:border-box; padding:16px 18px 14px; border-radius:16px; border:1.5px solid var(--gold);
     background:linear-gradient(180deg, rgba(74,46,18,0.97), rgba(36,20,7,0.97)); box-shadow:0 10px 34px rgba(0,0,0,0.6); color:var(--ink);
     display:flex; flex-direction:column; align-items:center; gap:10px;}
@@ -1219,6 +1221,7 @@
   .emohint{flex-basis:100%; text-align:center; font-size:11px; color:var(--muted); padding:3px 0 1px;}
   .emoghost{position:fixed; z-index:var(--z-ghost); font-size:38px; line-height:1; transform:translate(-50%,-70%); pointer-events:none; filter:drop-shadow(0 4px 6px rgba(0,0,0,0.5));}
   .emothrow{position:fixed; z-index:var(--z-emo); font-size:32px; line-height:1; pointer-events:none;}
+  #emotray ~ .emothrow{z-index:var(--z-ghost);}   /* your own throw flies over your open tray (the tray stays open after a throw) */
   .emosplat{position:fixed; z-index:var(--z-emo); font-size:34px; line-height:1; pointer-events:none; animation:splat 3.2s ease forwards;}
   @keyframes splat{0%{transform:translate(-50%,-50%) scale(1.9);} 8%{transform:translate(-50%,-50%) scale(0.85);} 14%{transform:translate(-50%,-50%) scale(1.05);}
     20%,80%{transform:translate(-50%,-50%) scale(1); opacity:1;} 100%{transform:translate(-50%,-50%) scale(1); opacity:0;}}
@@ -2253,7 +2256,11 @@
   #overlay.endmode:not(.hidden) ~ .bcbubble, #overlay.endmode:not(.hidden) ~ .emofloat, #overlay.endmode:not(.hidden) ~ .emocombo,
   #overlay.endmode:not(.hidden) ~ .emothrow, #overlay.endmode:not(.hidden) ~ .emosplat{z-index:var(--z-podfx);}
   #overlay.podmode:not(.hidden) ~ #watchrail{visibility:hidden;}
-  #overlay.endmode:not(.hidden) ~ #rmbar{visibility:hidden;}   /* the podium and the cup card carry the rematch / ready controls themselves */
+  /* the pinned bar carries the votes the end screens point at ("Ready for game N" between cup games, "Rematch the cup"
+     answers, the quit vote "at the top ↑"): over the end screen it stays on top, and the cup card moves down under it */
+  #overlay.endmode:not(.hidden) ~ #rmbar{z-index:var(--z-podfx);}
+  body.rmup #overlay.endmode:not(.podmode){padding-top:var(--rmh, 0px); box-sizing:border-box;}
+  body.rmup #overlay.endmode:not(.podmode) > .sheet{max-height:calc(100% - 8px);}
   #watchrail.zfade{opacity:0.18;} #watchrail.zfade .wseat{pointer-events:none;}
   body:not(.ingame) #watchrail{display:none;}
   #watchrail .wseat{position:absolute; left:0; top:0; width:44px; display:flex; flex-direction:column; align-items:center; pointer-events:auto;}
@@ -7181,7 +7188,7 @@
     const corner = pos ? $('p-' + pos) : null;
     const wface = inGameView && isWKey(msg.color) ? cornerOf(msg.color) : null;
     const shown = (el) => !!el && el.getBoundingClientRect().width > 0;   // trading sheets hide the corners (body.trading): banner then
-    if (wface && shown(wface.el)) showBroadcastBubble(msg, wface.el.closest('.wseat') || wface.el, wface.pos === 'wr' ? 'mr' : 'ml');
+    if (wface && shown(wface.el)) showBroadcastBubble(msg, wface.el.closest('.wseat') || wface.el, wface.pos === 'wr' ? 'mr' : wface.pos === 'wl' ? 'ml' : wface.pos);   // tl/tr: a podium face
     else if (corner && corner.style.display !== 'none' && shown(corner)) showBroadcastBubble(msg, corner, seatSide(pos));   // a top-row seat hangs its bubble like a top corner
     else showBroadcastBanner(msg);
   }
@@ -7819,6 +7826,7 @@
     rmChime();
     const onPod = podOn() && state && state.phase === 'ended' && !cupBetween(state) && !qvOpen(state);   // the podium shows the vote itself
     const m = onPod ? null : rmBarModel(); let el = $('rmbar');
+    document.body.classList.toggle('rmup', !!m);
     if (!m) { if (el) { el.classList.remove('show'); el.style.top = el.style.width = ''; } return; }
     if (!el) { el = document.createElement('div'); el.id = 'rmbar'; fxHost().appendChild(el); }
     const k = m.cls + '|' + m.html;
@@ -7833,6 +7841,12 @@
   // No room between them (narrow phones, 5-6 players): it hangs just under the top row instead, over the finished board.
   function fitRmBar() {
     const el = $('rmbar'); if (!el || !el.classList.contains('show')) return;
+    const o = $('overlay'), endUp = o && !o.classList.contains('hidden') && o.classList.contains('endmode');
+    if (endUp) {   // cup card / quit vote on the podium: the bar carries the vote, pinned at the top above the card
+      el.style.top = el.style.width = '';
+      if (!o.classList.contains('podmode')) document.documentElement.style.setProperty('--rmh', (el.offsetHeight + 14) + 'px');   // the cup card moves down under it
+      return;
+    }
     const tops = [...document.querySelectorAll('.corner.tl, .corner.tr, .corner.sa, .corner.sb, .corner.sc, .corner.sd')]
       .filter((c) => c.style.display !== 'none' && c.offsetWidth).map((c) => c.getBoundingClientRect());
     if (!tops.length) { el.style.top = el.style.width = ''; return; }
@@ -7987,6 +8001,10 @@
     return i < 0 ? null : { el: $('p-' + seatKey(i)), pos: seatKey(i) };
   }
   function cornerOf(color) {
+    if (isWKey(color) && podOn()) {   // on the podium the floating faces are hidden: the watcher's small face beside the title
+      const f = document.querySelector('#podwatch .pwf[data-vid="' + CSS.escape(color.slice(2)) + '"]'); if (!f || !f.getBoundingClientRect().width) return null;
+      const q = f.getBoundingClientRect(); return { el: f, pos: q.left + q.width / 2 > window.innerWidth / 2 ? 'tr' : 'tl' };
+    }
     if (isWKey(color)) { const w = document.querySelector('#watchrail .wseat[data-w="' + CSS.escape(color.slice(2)) + '"] .wpic'); if (!w) return null; const q = w.getBoundingClientRect(); return { el: w, pos: q.left + q.width / 2 > window.innerWidth / 2 ? 'wr' : 'wl' }; }
     const i = state ? state.players.findIndex((p) => p.color === color) : -1;
     const el = i < 0 ? null : $('p-' + seatKey(i));

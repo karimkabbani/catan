@@ -4600,7 +4600,7 @@
     const corner = pos ? $('p-' + pos) : null;
     const wface = inGameView && isWKey(msg.color) ? cornerOf(msg.color) : null;
     const shown = (el) => !!el && el.getBoundingClientRect().width > 0;   // trading sheets hide the corners (body.trading): banner then
-    if (wface && shown(wface.el)) showBroadcastBubble(msg, wface.el.closest('.wseat') || wface.el, wface.pos === 'wr' ? 'mr' : 'ml');
+    if (wface && shown(wface.el)) showBroadcastBubble(msg, wface.el.closest('.wseat') || wface.el, wface.pos === 'wr' ? 'mr' : wface.pos === 'wl' ? 'ml' : wface.pos);   // tl/tr: a podium face
     else if (corner && corner.style.display !== 'none' && shown(corner)) showBroadcastBubble(msg, corner, seatSide(pos));   // a top-row seat hangs its bubble like a top corner
     else showBroadcastBanner(msg);
   }
@@ -5238,6 +5238,7 @@
     rmChime();
     const onPod = podOn() && state && state.phase === 'ended' && !cupBetween(state) && !qvOpen(state);   // the podium shows the vote itself
     const m = onPod ? null : rmBarModel(); let el = $('rmbar');
+    document.body.classList.toggle('rmup', !!m);
     if (!m) { if (el) { el.classList.remove('show'); el.style.top = el.style.width = ''; } return; }
     if (!el) { el = document.createElement('div'); el.id = 'rmbar'; fxHost().appendChild(el); }
     const k = m.cls + '|' + m.html;
@@ -5252,6 +5253,12 @@
   // No room between them (narrow phones, 5-6 players): it hangs just under the top row instead, over the finished board.
   function fitRmBar() {
     const el = $('rmbar'); if (!el || !el.classList.contains('show')) return;
+    const o = $('overlay'), endUp = o && !o.classList.contains('hidden') && o.classList.contains('endmode');
+    if (endUp) {   // cup card / quit vote on the podium: the bar carries the vote, pinned at the top above the card
+      el.style.top = el.style.width = '';
+      if (!o.classList.contains('podmode')) document.documentElement.style.setProperty('--rmh', (el.offsetHeight + 14) + 'px');   // the cup card moves down under it
+      return;
+    }
     const tops = [...document.querySelectorAll('.corner.tl, .corner.tr, .corner.sa, .corner.sb, .corner.sc, .corner.sd')]
       .filter((c) => c.style.display !== 'none' && c.offsetWidth).map((c) => c.getBoundingClientRect());
     if (!tops.length) { el.style.top = el.style.width = ''; return; }
@@ -5406,6 +5413,10 @@
     return i < 0 ? null : { el: $('p-' + seatKey(i)), pos: seatKey(i) };
   }
   function cornerOf(color) {
+    if (isWKey(color) && podOn()) {   // on the podium the floating faces are hidden: the watcher's small face beside the title
+      const f = document.querySelector('#podwatch .pwf[data-vid="' + CSS.escape(color.slice(2)) + '"]'); if (!f || !f.getBoundingClientRect().width) return null;
+      const q = f.getBoundingClientRect(); return { el: f, pos: q.left + q.width / 2 > window.innerWidth / 2 ? 'tr' : 'tl' };
+    }
     if (isWKey(color)) { const w = document.querySelector('#watchrail .wseat[data-w="' + CSS.escape(color.slice(2)) + '"] .wpic'); if (!w) return null; const q = w.getBoundingClientRect(); return { el: w, pos: q.left + q.width / 2 > window.innerWidth / 2 ? 'wr' : 'wl' }; }
     const i = state ? state.players.findIndex((p) => p.color === color) : -1;
     const el = i < 0 ? null : $('p-' + seatKey(i));
