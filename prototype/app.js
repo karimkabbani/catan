@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const C = window.Catan;
-  const APP_VERSION = 'v274';   // shown in the corner so you can confirm the live build (bump with the SW version)
+  const APP_VERSION = 'v275';   // shown in the corner so you can confirm the live build (bump with the SW version)
   let ARCHIVE = null;   // { at } while a past game (Stats → Recent games) is on screen: read-only, nothing is written
   const RES = ['brick', 'wood', 'sheep', 'wheat', 'ore'];
   const ICON = { brick: '🧱', wood: '🪵', sheep: '🐑', wheat: '🌾', ore: '🪨' };
@@ -7405,16 +7405,15 @@
     curSeason() { const s = STATS.seasons(); return s[s.length - 1]; },
     years() { return [...new Set(STATS.games.map((g) => +g.ym.split('-')[0]))].sort((a, b) => b - a); },   // desc
     monthsIn(year) { return STATS.seasons().filter((ym) => +ym.split('-')[0] === year).sort().reverse(); },   // yms in a year, newest first
-    latestMonthIn(year) { return STATS.monthsIn(year)[0]; },
     monthShort(ym) { return MONTH_ABBR[(+ym.split('-')[1]) - 1]; },   // "Jul" (the year is shown separately in the year row)
-    filter(season) { return season === 'all' ? STATS.games : STATS.games.filter((g) => g.ym === season); },
-    board(games) {
+    filter(season) { return season === 'all' ? STATS.games : String(season).length === 4 ? STATS.games.filter((g) => g.ym.startsWith(season + '-')) : STATS.games.filter((g) => g.ym === season); },
+    board(games, min = STATS_MIN_GAMES) {
       const m = {}, get = (k) => (m[k] = m[k] || { key: k, gp: 0, w: 0, ps: 0, lr: 0, la: 0, pen: 0 });
       games.forEach((g) => {
         g.standings.forEach((s, i) => { const p = get(pkey(s)); p.gp++; p.ps += i + 1; if (i === 0) p.w++; if (s.lr) p.lr++; if (s.la) p.la++; if (s.pen) p.pen++; });
       });
       // ranked by win % (ties: more wins, then better average place); fewer than STATS_MIN_GAMES games sit below, unranked
-      return Object.values(m).map((p) => ({ key: p.key, name: STATS.nameFor(p.key), gp: p.gp, w: p.w, lr: p.lr, la: p.la, pen: p.pen, winpct: Math.round((100 * p.w) / p.gp), rate: p.w / p.gp, ranked: p.gp >= STATS_MIN_GAMES, avg: p.ps / p.gp }))
+      return Object.values(m).map((p) => ({ key: p.key, name: STATS.nameFor(p.key), gp: p.gp, w: p.w, lr: p.lr, la: p.la, pen: p.pen, winpct: Math.round((100 * p.w) / p.gp), rate: p.w / p.gp, ranked: p.gp >= min, avg: p.ps / p.gp }))
         .sort((a, b) => (b.ranked - a.ranked) || b.rate - a.rate || b.w - a.w || a.avg - b.avg);
     },
     streak(key, games = STATS.games) {
@@ -7499,7 +7498,8 @@
   }
   function closePastGame() { ARCHIVE = null; showLobby(); }
   const ROAD_ICO = (ASSETS.pieces && ASSETS.pieces['road-eastwest'] && (ASSETS.pieces['road-eastwest'].yellow || ASSETS.pieces['road-eastwest'].red)) || '';
-  let statsSeason = null;   // null = current season, 'all' = all-time
+  let statsSeason = null;   // null = latest month with games, 'all' = all time, 'YYYY' = a whole year, 'YYYY-MM' = a month
+  let ST3 = null;   // { view: 'main' | 'nights' | 'custom', key, a, b, cal: 'YYYY-MM' }
   let statsMore = 12;       // recent-games items on screen; "Show more games" adds 12, a new filter resets it
   let statsCount = 'big';   // 'big' = 3 & 4 players (the default: the group doesn't count 2-player games); null = all sizes; 2 | 3 | 4 = only that many
   function recentRowsHTML(games, limit) {
@@ -7512,6 +7512,7 @@
   }
   // the stats screens draw into the Stats tab when the lobby frame is up, else as their own card
   function statsOut(html) {
+    ST3 = null;   // any redraw closes the range sheet
     if (lvOn()) { LV.tab = 'stats'; LV.sheet = null; const sh = $('lv-sheet'); if (sh) sh.innerHTML = ''; const d = $('lobby-dyn'); if (d) d.innerHTML = `<div class="lvstats">${html}</div>`; lvChrome(); return; }
     titleCard(html);
   }
@@ -7572,10 +7573,125 @@
   function sizeGames(gs) { return statsCount === 'big' ? gs.filter((g) => g.standings.length >= 3) : statsCount ? gs.filter((g) => g.standings.length === statsCount) : gs; }
   function bigLabel() { return STATS.games.some((g) => g.standings.length >= 5) ? '3+ players' : '3 & 4 players'; }   // 'big' = 3 or more (5-6 count too)
   function sizeLabel() { return statsCount === 'big' ? bigLabel() : statsCount ? statsCount + ' players' : 'all sizes'; }
-  function sizeSelHTML(sizes, key) {
-    if (sizes.length < 2) return '';
-    const opt = (v, on, lbl) => `<option value="${v}"${on ? ' selected' : ''}>${lbl}</option>`;
-    return `<select class="st2size" onchange="CATAN.statsCount(this.value === 'big' ? 'big' : this.value ? +this.value : null${key ? `, '${stArg(key)}'` : ''})">${opt('big', statsCount === 'big', bigLabel())}${opt('', statsCount === null, 'All sizes')}${sizes.map((n) => opt(n, statsCount === n, n + ' players')).join('')}</select>`;
+  // ---- Stats filters (2026-12, option H on the design canvas, boards 26-27): one bar, the same on the Stats screen and a
+  // player's page, pinned while the list scrolls. Row 1: ‹ November 2026 ▾ › (the arrows step month by month, year by year
+  // or night by night; a range with nothing to step to shows × = back to this month). Tapping the name opens one sheet with
+  // every range: game nights, last 30 days / 3 months, months and years, all time, custom dates (a calendar). Row 2: Players.
+  // statsSeason encodes the range: null = latest month · 'YYYY-MM' · 'YYYY' · 'all' · 'n:YYYY-MM-DD' (a game night) ·
+  // 'r:30' / 'r:3m' (up to today) · 'c:YYYY-MM-DD:YYYY-MM-DD' (custom, by night, both ends included)
+  const NIGHT_SHIFT = 6 * 3600e3;   // a game night runs until 6 in the morning
+  const WEEKDAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  function ymdOf(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function ymdDate(s) { const p = s.split('-'); return new Date(+p[0], p[1] - 1, +p[2]); }
+  function gNight(g) { return g.nt || (g.nt = ymdOf(new Date(g.at - NIGHT_SHIFT))); }
+  function nightNow() { return ymdOf(new Date(Date.now() - NIGHT_SHIFT)); }
+  function dayLbl(s) { const d = ymdDate(s); return WEEKDAY[d.getDay()] + ' ' + d.getDate() + ' ' + MONTH_ABBR[d.getMonth()] + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : ''); }
+  function shortDay(s) { const d = ymdDate(s); return d.getDate() + ' ' + MONTH_ABBR[d.getMonth()] + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : ''); }
+  function nightName(s) { const t = nightNow(), y = ymdOf(new Date(ymdDate(t).getTime() - 864e5 + 7200e3)); return s === t ? 'Tonight' : s === y ? 'Last night' : dayLbl(s); }
+  function hhmm(at) { const d = new Date(at); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+  function nightsOf(gs) { return [...new Set(gs.map(gNight))].sort(); }   // oldest first
+  function rollFrom(r) {   // 3 months back on the same day (clamped: 31 May -> 28/29 Feb), at the same time of day
+    const d = new Date(); if (r === '30') return d.getTime() - 30 * 864e5;
+    const t = new Date(d.getFullYear(), d.getMonth() - 3, 1, d.getHours(), d.getMinutes()); t.setDate(Math.min(d.getDate(), new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate())); return t.getTime();
+  }
+  function gamesWord(n) { return n + ' game' + (n === 1 ? '' : 's'); }
+  // the range on screen: what it holds, what to call it, where the arrows go
+  function statsPeriod() {
+    const s0 = statsSeason || '', all = STATS.games, months = STATS.seasons(), years = STATS.years().map(String);
+    let P = null, m;
+    if (s0 === 'all') P = { kind: 'all', games: all };
+    else if (/^\d{4}$/.test(s0) && years.includes(s0)) P = { kind: 'year', games: STATS.filter(s0), list: years.slice().sort() };
+    else if (/^\d{4}-\d\d$/.test(s0) && months.includes(s0)) P = { kind: 'month', games: STATS.filter(s0), list: months };
+    else if ((m = /^n:(\d{4}-\d\d-\d\d)$/.exec(s0))) P = { kind: 'night', d: m[1], games: all.filter((g) => gNight(g) === m[1]), list: nightsOf(sizeGames(all)).map((n) => 'n:' + n) };
+    else if (s0 === 'r:30' || s0 === 'r:3m') { const from = rollFrom(s0.slice(2)); P = { kind: 'roll', from, games: all.filter((g) => g.at >= from) }; }
+    else if ((m = /^c:(\d{4}-\d\d-\d\d):(\d{4}-\d\d-\d\d)$/.exec(s0)) && m[1] <= m[2]) P = { kind: 'custom', a: m[1], b: m[2], games: all.filter((g) => gNight(g) >= m[1] && gNight(g) <= m[2]) };
+    const s = P ? s0 : STATS.curSeason();
+    if (!P) P = { kind: 'month', games: STATS.filter(s), list: months };
+    P.s = s;
+    const n = sizeGames(P.games).length;
+    if (P.kind === 'month') { P.label = MONTH_FULL[STATS.monthShort(s)] + ' ' + s.split('-')[0]; P.head = P.label; P.small = gamesWord(n); P.inTxt = 'in ' + P.label; }
+    else if (P.kind === 'year') { P.label = 'All of ' + s; P.head = s; P.small = gamesWord(n); P.inTxt = 'in ' + s; }
+    else if (P.kind === 'all') { const f = all.length ? new Date(all[all.length - 1].at) : new Date(); P.label = 'All time'; P.head = 'All time'; P.small = 'since ' + MONTH_ABBR[f.getMonth()] + ' ' + f.getFullYear() + ' · ' + gamesWord(n); P.inTxt = 'recorded yet'; }
+    else if (P.kind === 'night') { const gs = sizeGames(P.games), nm = nightName(P.d); P.label = nm; P.head = dayLbl(P.d); P.inTxt = 'on ' + P.head;
+      P.small = (nm !== P.head ? P.head + ' · ' : '') + gamesWord(n) + (gs.length ? ' · ' + hhmm(gs[gs.length - 1].at) + (gs.length > 1 ? '–' + hhmm(gs[0].at) : '') : ''); }
+    else if (P.kind === 'roll') { P.label = s === 'r:30' ? 'Last 30 days' : 'Last 3 months'; P.head = P.label; P.small = shortDay(ymdOf(new Date(P.from))) + ' – today · ' + gamesWord(n); P.inTxt = 'in the ' + P.label.toLowerCase(); }
+    else { P.label = P.a === P.b ? dayLbl(P.a) : shortDay(P.a) + ' – ' + shortDay(P.b); P.head = P.label; P.small = 'Custom · ' + gamesWord(n); P.inTxt = P.a === P.b ? 'on ' + P.label : 'between ' + shortDay(P.a) + ' and ' + shortDay(P.b); }
+    if (P.list) { P.prev = P.list.filter((x) => x < s).pop() || null; P.next = P.list.find((x) => x > s) || null; }
+    // short ranges can't wait for 5 games: a night (or a week or less of custom dates) ranks everyone who played
+    P.min = P.kind === 'night' || (P.kind === 'custom' && Math.round((ymdDate(P.b) - ymdDate(P.a)) / 864e5) <= 6) ? 1 : STATS_MIN_GAMES;
+    return P;
+  }
+  function statsBarHTML(P, key) {
+    const k = key ? `, '${stArg(key)}'` : '', ka = key ? `'${stArg(key)}'` : "''";
+    const arrow = (to, lbl, ch) => `<button class="st3arr" aria-label="${lbl}"${to ? ` onclick="CATAN.statsSeason('${to}'${k})"` : ' disabled'}>${ch}</button>`;
+    const unit = P.kind === 'year' ? 'Year' : P.kind === 'night' ? 'Night' : 'Month';
+    const left = P.list ? arrow(P.prev, unit + ' before', '‹') : `<button class="st3arr st3x" aria-label="Back to this month" onclick="CATAN.statsSeason(''${k})">×</button>`;
+    const right = P.list ? arrow(P.next, unit + ' after', '›') : '<span class="st3arr" aria-hidden="true"></span>';
+    const sizes = statsSizes();
+    const seg = (v, on, lbl) => `<button class="st3seg${on ? ' on' : ''}" onclick="CATAN.statsCount(${v === null ? 'null' : typeof v === 'number' ? v : `'${v}'`}${k})">${lbl}</button>`;
+    const segs = sizes.length < 2 ? '' : `<div class="st3row"><span class="st3lab">Players</span><div class="st3segs">${seg('big', statsCount === 'big', '3+')}${sizes.filter((x) => x >= 3).map((x) => seg(x, statsCount === x, x)).join('')}${sizes.includes(2) ? seg(2, statsCount === 2, '2') : ''}${seg(null, statsCount === null, 'All')}</div></div>`;
+    return `<div class="st3bar"><div class="st3row"><div class="st3per">${left}<button class="st3pick" onclick="CATAN.statsSheet('main', ${ka})"><span class="st3lb"><span>${escapeHtml(P.label)}</span><i>▾</i></span><small>${escapeHtml(P.small)}</small></button>${right}</div></div>${segs}</div>`;
+  }
+  // ---- the range sheet (drawn into the lobby's sheet slot; any stats redraw closes it)
+  function stSheetDraw() {
+    let host = $('lv-sheet');
+    if (!host) { host = $('st3host') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'st3host' })); }
+    host.innerHTML = ST3 ? `<div class="lvdim" onclick="CATAN.statsSheet(null)"></div><div class="lvsheet st3sh" role="dialog" aria-label="Show games from">${stSheetBody()}</div>` : '';
+  }
+  function stNightSum(gs) {   // "Ramzi won 3" / "Nasam & Lapen won 2 each"
+    const b = STATS.board(gs, 1).sort((x, y) => y.w - x.w || x.avg - y.avg), top = b.filter((p) => p.w === b[0].w);
+    return top.length === 1 ? `${top[0].name} won ${top[0].w}` : top.length === 2 ? `${top[0].name} & ${top[1].name} won ${top[0].w} each` : `${top.length} players won ${top[0].w} each`;
+  }
+  function stSheetBody() {
+    const P = statsPeriod(), k = ST3.key ? `, '${stArg(ST3.key)}'` : '', ka = ST3.key ? `'${stArg(ST3.key)}'` : "''";
+    const sz = sizeGames(STATS.games), go = (s) => `CATAN.statsSeason('${s}'${k})`;
+    const opt = (s, title, sub) => `<button class="st3opt${P.s === s ? ' on' : ''}" onclick="${go(s)}"><b>${escapeHtml(title)}</b><span>${escapeHtml(sub)}</span></button>`;
+    const view = (v, title, sub) => `<button class="st3opt" onclick="CATAN.statsSheet('${v}', ${ka})"><b>${escapeHtml(title)} ›</b><span>${escapeHtml(sub)}</span></button>`;
+    const head = (title) => `<div class="lvgrab"></div><div class="st3shh">${ST3.view !== 'main' ? `<button class="st3back" onclick="CATAN.statsSheet('main', ${ka})" aria-label="Back">‹</button>` : ''}<span class="lvst">${title}</span></div>`;
+    const nights = nightsOf(sz).reverse();
+    if (ST3.view === 'nights') {
+      let mo = '';
+      return head('Pick a night') + `<div class="st3nights">${nights.map((n) => { const gs = sz.filter((g) => gNight(g) === n), d = ymdDate(n), mk = MONTH_FULL[MONTH_ABBR[d.getMonth()]] + ' ' + d.getFullYear();
+        const h = mk !== mo ? `<div class="st3sg">${escapeHtml(mk.toUpperCase())}</div>` : ''; mo = mk;
+        return h + `<button class="st3nrow${P.s === 'n:' + n ? ' on' : ''}" onclick="${go('n:' + n)}"><b>${escapeHtml(dayLbl(n))}</b><span>${gamesWord(gs.length)} · ${escapeHtml(stNightSum(gs))}</span></button>`; }).join('') || '<p class="muted">No games for this size yet.</p>'}</div>`;
+    }
+    if (ST3.view === 'custom') {
+      const first = STATS.games.length ? gNight(STATS.games[STATS.games.length - 1]) : nightNow(), today = nightNow();
+      const cal = ST3.cal, cy = +cal.slice(0, 4), cm = +cal.slice(5, 7) - 1, played = new Set(sz.map(gNight));
+      const a = ST3.a, b = ST3.b || ST3.a;
+      const lead = (new Date(cy, cm, 1).getDay() + 6) % 7, days = new Date(cy, cm + 1, 0).getDate(), cells = [];
+      for (let i = 0; i < lead; i++) cells.push('<span></span>');
+      for (let dd = 1; dd <= days; dd++) {
+        const s = cal + '-' + String(dd).padStart(2, '0'), off = s > today, inR = a && s >= a && s <= b;
+        const cls = 'st3day' + (inR ? ' in' : '') + (s === a ? ' a' : '') + (s === b && a ? ' b' : '') + (played.has(s) ? ' g' : '') + (s === today ? ' now' : '');
+        cells.push(`<button class="${cls}"${off ? ' disabled' : ` onclick="CATAN.statsDay('${s}')"`} aria-label="${escapeHtml(dayLbl(s))}">${dd}</button>`);
+      }
+      const prevM = ymdOf(new Date(cy, cm - 1, 1)).slice(0, 7), nextM = ymdOf(new Date(cy, cm + 1, 1)).slice(0, 7);
+      const n = a ? sz.filter((g) => gNight(g) >= a && gNight(g) <= b).length : 0;
+      return head('Custom dates') + `<div class="st3flds"><div class="st3fld${!a || ST3.b ? ' on' : ''}"><span>FROM</span>${a ? escapeHtml(dayLbl(a)) : 'Tap a day'}</div><div class="st3fld${a && !ST3.b ? ' on' : ''}"><span>TO</span>${ST3.b ? escapeHtml(dayLbl(ST3.b)) : a ? 'Tap the last day' : '–'}</div></div>
+        <div class="st3calh"><button class="st3arr" aria-label="Month before"${prevM >= first.slice(0, 7) ? ` onclick="CATAN.statsCal('${prevM}')"` : ' disabled'}>‹</button><b>${MONTH_FULL[MONTH_ABBR[cm]]} ${cy}</b><button class="st3arr" aria-label="Month after"${nextM <= today.slice(0, 7) ? ` onclick="CATAN.statsCal('${nextM}')"` : ' disabled'}>›</button></div>
+        <div class="st3cal">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((x) => `<span class="st3dw">${x}</span>`).join('')}${cells.join('')}</div>
+        <div class="st3hint">A gold dot = a day you played. Tap the first day, then the last.</div>
+        <button class="btn full st3go"${a ? ` onclick="${go(a === b ? 'n:' + a : 'c:' + a + ':' + b)}"` : ' disabled'}>${a ? 'Show ' + gamesWord(n) : 'Pick the first day'}</button>`;
+    }
+    const lastN = nights[0];
+    const mos = STATS.years().map((y) => `<div class="st3yr"><b>${y}</b><div class="st3mos">${STATS.monthsIn(y).slice().reverse().map((ym) => { const c = sz.filter((g) => g.ym === ym).length;
+      return `<button class="st3mo${P.s === ym ? ' on' : ''}${c ? '' : ' dim'}" onclick="${go(ym)}">${STATS.monthShort(ym)}</button>`; }).join('')}<button class="st3mo${P.s === String(y) ? ' on' : ''}" onclick="${go(String(y))}">All of ${y}</button></div></div>`).join('');
+    return head('Show games from') + `<div class="st3sg">GAME NIGHTS</div><div class="st3opts">${lastN ? opt('n:' + lastN, nightName(lastN) === dayLbl(lastN) ? 'Last game night' : nightName(lastN), dayLbl(lastN) + ' · ' + gamesWord(sz.filter((g) => gNight(g) === lastN).length)) : ''}${view('nights', 'Pick a night', nights.length + ' night' + (nights.length === 1 ? '' : 's') + ' so far')}</div>
+      <div class="st3sg">UP TO TODAY</div><div class="st3opts">${opt('r:30', 'Last 30 days', gamesWord(sz.filter((g) => g.at >= rollFrom('30')).length))}${opt('r:3m', 'Last 3 months', gamesWord(sz.filter((g) => g.at >= rollFrom('3m')).length))}</div>
+      <div class="st3sg">MONTHS AND YEARS</div>${mos}
+      <div class="st3sg">EVERYTHING ELSE</div><div class="st3opts">${opt('all', 'All time', gamesWord(sz.length))}${view('custom', 'Custom dates', 'pick a start and end')}</div>`;
+  }
+  // one game night: who won it (most wins, then best average place), a small table, then its games
+  function stNightHTML(games, board) {
+    const b = board.slice().sort((x, y) => y.w - x.w || x.avg - y.avg), top = b.filter((p) => p.w === b[0].w);
+    const t = top[0], avg = (p) => p.avg.toFixed(1);
+    const names = top.map((p) => p.name), title = top.length === 1 ? `${t.name} won the night` : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}, ${t.w} win${t.w === 1 ? '' : 's'} each`;
+    const sub = gamesWord(games.length) + ' · ' + (top.length === 1 ? `${t.w} of ${t.gp}` : avg(top[0]) !== avg(top[1]) ? `${top[0].name} ahead on average place (${avg(top[0])} vs ${avg(top[1])})` : 'level on average place too');
+    const rows = b.map((p, i) => `<button class="st3nr" onclick="CATAN.statsPlayer('${stArg(p.key)}')"><span class="st2rk">${i + 1}</span>${stAv(p.name, 'sm')}<b>${escapeHtml(p.name)}</b><span class="w">${p.w}</span><span>${p.gp}</span><span>${avg(p)}</span></button>`).join('');
+    return `<div class="st2champ big">${stAv(t.name, 'md')}<div><b>${escapeHtml(title)}</b><span>${escapeHtml(sub)}</span></div></div>
+      <div class="st2sect"><span>THE NIGHT</span><span class="st3nh"><span>WON</span><span>OF</span><span>AVG</span></span></div><div class="st2list">${rows}</div>
+      <div class="st2note">A night runs until 6 in the morning. Ranked by wins, then average place (1 = first).</div>`;
   }
   function statsScreen() {
     const back = lvOn() ? '' : `<div class="lobhead"><button class="lobback" onclick="CATAN.showLobby()" title="Back to lobby">←</button><h3>🏆 Stats</h3></div>`;
@@ -7585,25 +7701,10 @@
       STATS.load(true).then(() => { if ((STATS.games[0] || {}).at + ':' + STATS.games.length !== sig && LV.tab === 'stats' && lvOn() && !$('st2player')) statsScreen(); });
     }
     if (!STATS.games.length) { statsOut(`${back}<p class="muted" style="text-align:center;padding:22px 8px;line-height:1.5">No games recorded yet.<br>Finish an online game and it'll show up here.</p>`); return; }
-    const isAll = statsSeason === 'all';
-    let season = isAll ? 'all' : (statsSeason || STATS.curSeason());
-    if (!isAll && !STATS.seasons().includes(season)) season = STATS.curSeason();
-    const seasonGames = STATS.filter(season);
-    const sizes = statsSizes();
-    const games = sizeGames(seasonGames);
-    const board = STATS.board(games);
-    const selLbl = isAll ? 'All-time' : MONTH_FULL[STATS.monthShort(season)] + ' ' + season.split('-')[0];   // always with the year
-    // chips: All-time + months (one year), or All-time + years and that year's months
-    const years = STATS.years().slice().reverse();
-    const chip = (on, js, lbl) => `<button class="st2chip${on ? ' on' : ''}" onclick="${js}">${lbl}</button>`;
-    let chips;
-    if (years.length <= 1) chips = chip(isAll, "CATAN.statsSeason('all')", 'All-time') + `<span class="st2yr">${years[0] || ''}</span>` + STATS.seasons().map((ym) => chip(!isAll && season === ym, `CATAN.statsSeason('${ym}')`, STATS.monthShort(ym))).join('');
-    else {
-      const selYear = isAll ? years[years.length - 1] : +season.split('-')[0];
-      chips = chip(isAll, "CATAN.statsSeason('all')", 'All-time') + years.map((y) => chip(!isAll && selYear === y, `CATAN.statsYear(${y})`, y)).join('')
-        + (isAll ? '' : STATS.monthsIn(selYear).slice().reverse().map((ym) => chip(season === ym, `CATAN.statsSeason('${ym}')`, STATS.monthShort(ym) + " '" + String(selYear).slice(2))).join(''));
-    }
-    const sizeSel = sizeSelHTML(sizes, '');
+    const P = statsPeriod(), night = P.kind === 'night';
+    const games = sizeGames(P.games);
+    const board = STATS.board(games, P.min);
+    const selLbl = P.head;   // always with the year
     const ranked = board.filter((p) => p.ranked), unranked = board.filter((p) => !p.ranked), tw = cupWins(games);
     const pod = ranked.slice(0, 3), order = [pod[1], pod[0], pod[2]].filter(Boolean);
     const podium = pod.length ? `<div class="st2pod">${order.map((p) => { const i = pod.indexOf(p);
@@ -7620,29 +7721,29 @@
       const c = gCup(g);
       if (c) { if (seen.has(c.id)) continue; seen.add(c.id); const cup = STATS.cups().find((x) => x.id === c.id); if (cup) { items.push(cupCardHTML(cup, firstCup)); firstCup = false; continue; } }
       const w = g.standings[0], open = g.snap && g.gid ? ` onclick="CATAN.openPast('${encodeURIComponent(g.gid)}')"` : '';
-      items.push(`<div class="st2g${open ? ' tap' : ''}"${open}>${stAv(w.n, 'sm')}<span class="st2gt"><b>${escapeHtml(w.n)} won</b><span>beat ${escapeHtml(g.standings.slice(1).map((x) => x.n).join(', '))} · ${g.standings.length} players</span></span><span class="st2gw">${stWhen(g.at)}${open ? '<span class="st2gv">🗺️ board ›</span>' : ''}</span></div>`);
+      items.push(`<div class="st2g${open ? ' tap' : ''}"${open}>${stAv(w.n, 'sm')}<span class="st2gt"><b>${escapeHtml(w.n)} won</b><span>beat ${escapeHtml(g.standings.slice(1).map((x) => x.n).join(', '))} · ${g.standings.length} players</span></span><span class="st2gw">${night ? hhmm(g.at) : stWhen(g.at)}${open ? '<span class="st2gv">🗺️ board ›</span>' : ''}</span></div>`);
     }
     const recent = items.join('');
-    const body = games.length
-      ? `${podium}
+    const gamesHTML = `<div class="st2sect">${night ? 'GAMES' : 'RECENT GAMES · ' + escapeHtml(selLbl.toUpperCase())}</div><div class="st2list">${recent}${more ? '<button class="st2more" onclick="CATAN.statsMore()">Show more games</button>' : ''}</div>`;
+    const body = !games.length ? `<p class="muted" style="text-align:center;padding:22px 8px">No ${statsCount === 'big' ? '3 or 4-player ' : statsCount ? statsCount + '-player ' : ''}games ${escapeHtml(P.inTxt)}.</p>`
+      : night ? stNightHTML(games, board) + gamesHTML
+      : `${podium}
          ${rows ? `<div class="st2sect"><span>LEADERBOARD · ${escapeHtml(selLbl.toUpperCase())}</span><span>WIN %</span></div><div class="st2list">${rows}</div>` : ''}
-         <div class="st2note">Ranked by win %, from ${STATS_MIN_GAMES} games. Cup games count too. Tap anyone for head to head.</div>
-         <div class="st2sect">RECENT GAMES · ${escapeHtml(selLbl.toUpperCase())}</div><div class="st2list">${recent}${more ? '<button class="st2more" onclick="CATAN.statsMore()">Show more games</button>' : ''}</div>`
-      : `<p class="muted" style="text-align:center;padding:22px 8px">No ${statsCount === 'big' ? '3 or 4-player ' : statsCount ? statsCount + '-player ' : ''}games ${isAll ? 'recorded' : 'in ' + selLbl} yet.</p>`;
-    statsOut(`${back}<div class="st2">
-      <div class="st2filters"><div class="st2chips">${chips}</div>${sizeSel}</div>
+         <div class="st2note">Ranked by win %, from ${P.min === 1 ? '1 game' : P.min + ' games'}. Cup games count too. Tap anyone for head to head.</div>
+         ${gamesHTML}`;
+    statsOut(`${back}<div class="st2">${statsBarHTML(P, '')}
       ${body}</div>`);
-    requestAnimationFrame(() => { const strip = document.querySelector('.st2chips'), on = strip && strip.querySelector('.on'); if (on) strip.scrollLeft = on.offsetLeft - strip.clientWidth / 2 + on.clientWidth / 2; });
   }
   function statsPlayerScreen(key) {
     if (!STATS.games.some((g) => g.standings.some((x) => pkey(x) === key))) { statsScreen(); return; }
-    const sizeSel = sizeSelHTML(statsSizes(), key), games = sizeGames(STATS.games), d = STATS.detail(key, games);
-    const head = (name) => `<div class="st2phead"><button class="lobback" onclick="CATAN.openStats()" title="Back to stats">←</button><h3>${escapeHtml(name)}</h3>${sizeSel ? `<span class="st2pfs">${sizeSel}</span>` : ''}</div>`;
-    if (!d) { statsOut(`<div class="st2" id="st2player">${head(STATS.nameFor(key))}<p class="muted" style="text-align:center;padding:22px 8px">No ${escapeHtml(sizeLabel().replace('players', 'player'))} games for ${escapeHtml(STATS.nameFor(key))} yet.</p></div>`); return; }
+    const P = statsPeriod(), games = sizeGames(P.games), d = STATS.detail(key, games);
+    const when = P.kind === 'all' ? 'all time' : P.head;
+    const head = (name) => `<div class="st2phead"><button class="lobback" onclick="CATAN.openStats()" title="Back to stats">←</button><h3>${escapeHtml(name)}</h3></div>${statsBarHTML(P, key)}`;
+    if (!d) { statsOut(`<div class="st2" id="st2player">${head(STATS.nameFor(key))}<p class="muted" style="text-align:center;padding:22px 8px">No ${escapeHtml(sizeLabel().replace('players', 'player'))} games for ${escapeHtml(STATS.nameFor(key))} ${P.kind === 'all' ? 'yet' : escapeHtml(P.inTxt)}.</p></div>`); return; }
     const mine = games.filter((g) => g.standings.some((x) => pkey(x) === key));
     const form = mine.slice(0, 10).reverse().map((g) => pkey(g.standings[0]) === key ? '<i class="w">W</i>' : '<i class="l">L</i>').join('');
     const seconds = mine.filter((g) => g.standings[1] && pkey(g.standings[1]) === key).length;
-    const rank = STATS.board(games).filter((p) => p.ranked).findIndex((p) => p.key === key);
+    const rank = STATS.board(games, P.min).filter((p) => p.ranked).findIndex((p) => p.key === key);
     const cups = cupsIn(games).filter((c) => c.fin), myCups = cups.filter((c) => c.rows.some((r) => pkey(r) === key)), cupsWon = myCups.filter((c) => pkey(c.rows[0]) === key).length;
     const tiles = [[d.avg.toFixed(1), 'AVG PLACE'], [d.cur, 'STREAK · BEST ' + d.best], [myCups.length ? cupsWon + ' / ' + myCups.length : '–', 'CUPS WON'],
       [d.lr, '🛣️ LONGEST ROAD'], [d.la, '⚔️ LARGEST ARMY'], [seconds, 'TIMES 2ND']].map((t) => `<div class="st2tile"><b>${t[0]}</b><span>${t[1]}</span></div>`).join('');
@@ -7652,7 +7753,7 @@
       <div class="st2ptop">${stAv(d.name, 'xl')}<div class="st2big"><b>${d.winpct}%</b><span>${d.w} win${d.w === 1 ? '' : 's'} from ${d.gp} game${d.gp === 1 ? '' : 's'}${rank >= 0 ? ' · #' + (rank + 1) : ' · not ranked yet'}</span><div class="st2form">${form}</div></div></div>
       <div class="st2tiles">${tiles}</div>
       <div class="st2sect">HEAD TO HEAD</div><div class="st2list">${h2h}</div>
-      <div class="st2note">Head to head: who finished higher, in every game you both played (${escapeHtml(sizeLabel())}, all time).</div></div>`);
+      <div class="st2note">Head to head: who finished higher, in every game you both played (${escapeHtml(sizeLabel())}, ${escapeHtml(when)}).</div></div>`);
   }
   // ===== Lobby (v170): three tabs (Play · Chat · Stats) over the SAME tables/presence plumbing.
   // Play shows one card for what's happening now; a table is a "room" of four seats. Taking a seat
@@ -8011,9 +8112,19 @@
     voiceMountVideos();   // live camera pictures survive the redraw
   }
   window.CATAN.openStats = () => statsScreen();
-  window.CATAN.statsSeason = (s) => { statsSeason = s; statsMore = 12; statsScreen(); };
-  window.CATAN.statsYear = (y) => { statsSeason = STATS.latestMonthIn(y) || 'all'; statsMore = 12; statsScreen(); };   // pick a year -> its most recent month
-  window.CATAN.statsCount = (n, key) => { statsCount = n; statsMore = 12; if (key) statsPlayerScreen(decodeURIComponent(key)); else statsScreen(); };
+  const statsRedraw = (key) => { statsMore = 12; if (key) statsPlayerScreen(decodeURIComponent(key)); else statsScreen(); };
+  window.CATAN.statsSeason = (s, key) => { statsSeason = s || null; ST3 = null; statsRedraw(key); };
+  // the range sheet: 'main' | 'nights' | 'custom' (null closes it); the custom view starts on the range on screen
+  window.CATAN.statsSheet = (v, key) => {
+    if (!v) { ST3 = null; stSheetDraw(); return; }
+    const P = statsPeriod(), was = ST3;
+    ST3 = { view: v, key: key ? decodeURIComponent(key) : '', a: was && was.a, b: was && was.b, cal: was && was.cal };
+    if (v === 'custom' && !ST3.cal) { ST3.a = P.kind === 'custom' ? P.a : null; ST3.b = P.kind === 'custom' ? P.b : null; ST3.cal = (ST3.b || (STATS.games[0] ? gNight(STATS.games[0]) : nightNow())).slice(0, 7); }   // the newest month with games
+    stSheetDraw(); const sh = document.querySelector('.st3sh'); if (sh && was && was.view !== v) sh.scrollTop = 0;
+  };
+  window.CATAN.statsCal = (ym) => { if (ST3) { ST3.cal = ym; stSheetDraw(); } };
+  window.CATAN.statsDay = (s) => { if (!ST3) return; if (!ST3.a || ST3.b) { ST3.a = s; ST3.b = null; } else if (s < ST3.a) ST3.a = s; else ST3.b = s; stSheetDraw(); };   // first tap = start, next = end
+  window.CATAN.statsCount = (n, key) => { statsCount = n; statsRedraw(key); };
   window.CATAN.statsMore = () => { const d = $('lobby-dyn'), y = d ? d.scrollTop : 0; statsMore += 12; statsScreen(); if (d) d.scrollTop = y; };
   window.CATAN.statsPlayer = (n) => statsPlayerScreen(decodeURIComponent(n));
   window.CATAN.statsCup = (id) => statsCupScreen(decodeURIComponent(id));
