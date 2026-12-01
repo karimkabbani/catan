@@ -243,6 +243,11 @@
   let animateDice = false;   // set true on a roll, consumed by dice()
   let justPlaced = null;     // {kind:'v'|'e', id} of the most recent placement, for pop-in
   const $ = (id) => document.getElementById(id);
+  // Every pop-up layer (watchers, bubbles, tray, popovers, flights, tips, bars...) mounts here, inside #app, so the
+  // z-index scale in index.html (--z-*) is one scale. #app is position:fixed, i.e. its own stacking context: a layer
+  // on <body> would paint above all of #app (sheets, podium, rotate gate) whatever its z-index. Body keeps only the
+  // video sink (#vholder) and the update gate (#appgate).
+  const fxHost = () => $('app') || document.body;
   const vX = (id) => state.board.vertices[id].x;
   const vY = (id) => state.board.vertices[id].y;
 
@@ -437,9 +442,9 @@
         <button class="qbtn" onclick="CATAN.qRoll()">Throw the dice</button>
         <button class="qbtn" onclick="CATAN.qMap()">Show game map</button>
       </div></div>`;
-    o.classList.remove('hidden', 'menu', 'devmode', 'trademode');
+    o.classList.remove('hidden', 'menu', 'devmode', 'trademode', 'podmode', 'podintro', 'endmode');
     o.classList.add('qmode');
-    document.body.classList.remove('trading');
+    document.body.classList.remove('trading'); closePopovers();
     $('radialtab').classList.add('hidden');   // no left-arrow tab behind the question
     endHide();
   }
@@ -858,7 +863,7 @@
     img.src = ASSETS.robber; img.className = 'robberdrag';
     img.style.width = (m ? 0.84 * m.a : 60) + 'px'; img.style.height = (m ? 0.95 * m.a : 68) + 'px';
     img.style.left = e.clientX + 'px'; img.style.top = e.clientY + 'px';
-    document.body.appendChild(img);
+    fxHost().appendChild(img);
     robberDrag = { img, over: undefined };
     // v237: never redraw the board here: that removed the robber under the finger, and inside a frame (the sideways
     // board) Chrome then delivered no more moves or the lift, stranding the copy in the sea. Hide it by class instead,
@@ -1008,7 +1013,7 @@
     // which game of the cup this is, under the banner
     let pill = $('cuppill');
     if ((state.cup || state.friendly) && state.phase !== 'ended') {
-      if (!pill) { pill = document.createElement('div'); pill.id = 'cuppill'; document.body.appendChild(pill); }
+      if (!pill) { pill = document.createElement('div'); pill.id = 'cuppill'; fxHost().appendChild(pill); }
       pill.innerHTML = state.cup ? `🏆 ${escapeHtml(cupTitle(state.cup))} · game <span class="rpsn">${state.cup.n}</span> of <span class="rpsn">${state.cup.games}</span>${state.friendly ? ' · 🤝 friendly' : ''}`
         : PRACTICE.on ? '🧪 Practice game · only you see this' : '🤝 Friendly game · not in stats';
       if (state.tc) pill.innerHTML += ` · ⏳ <span class="rpsn">${state.tc.s}</span> s turns`;
@@ -1023,7 +1028,7 @@
   // v221: with the bigger voice corners, keep the bottom bar (your resources, or the watcher's strip) between the
   // two bottom corners and their luck gauges, so nothing from a corner sits on it. Squeezes the gaps first.
   let fitDockQ = 0;   // v237: many redraws in one frame share one fit
-  function fitDockSoon() { if (fitDockQ) return; fitDockQ = requestAnimationFrame(() => { fitDockQ = 0; fitDock(); }); }
+  function fitDockSoon() { if (fitDockQ) return; fitDockQ = requestAnimationFrame(() => { fitDockQ = 0; fitDock(); if ($('p-sb') && $('p-sb').style.display !== 'none') fitBanner(); }); }   // the top seats settle after a redraw: re-fit the bar between them
   function fitDock() {
     // v237: READ everything first, then WRITE once, and skip when nothing moved. The old version reset styles, measured,
     // set, measured again in a loop, every second and after every redraw: each measure forced a full page layout
@@ -1036,14 +1041,14 @@
     if (mr && et && et.offsetWidth) { const er = et.getBoundingClientRect(); mr = { left: Math.min(mr.left, er.left), top: Math.min(mr.top, er.top), bottom: Math.max(mr.bottom, er.bottom) }; }   // the right dice clear End turn too
     const dice = [...document.querySelectorAll('.corner.tr .pdice, .corner.br .pdice, .corner.sd .pdice')].map((x) => ({ x, r: x.getBoundingClientRect(), ml: parseFloat(x.style.marginLeft) || 0 }));
     let lim = 0;
-    if (vl) document.querySelectorAll('.corner.bl, .corner.br').forEach((c) => {
+    document.querySelectorAll('.corner.bl, .corner.br').forEach((c) => {   // vNEXT: without a call too (long names widen the plaques)
       if (c.style.display === 'none' || !c.offsetWidth) return;
       [c, c.querySelector('.pluck')].forEach((e) => { if (!e) return; const r = e.getBoundingClientRect(); if (r.width) lim = Math.max(lim, c.classList.contains('bl') ? r.right : W - r.left); });
     });
     const spec = !!h.querySelector('.spechand'), kids = spec ? [] : [...h.children];
     const cs = kids.length ? getComputedStyle(h) : null;
     const pad = cs ? (parseFloat(cs.borderLeftWidth) || 0) + (parseFloat(cs.borderRightWidth) || 0) : 0;
-    const kw = kids.reduce((a, k) => a + k.getBoundingClientRect().width, 0);
+    const zc = parseFloat(h.style.zoom) || 1, kw = kids.reduce((a, k) => a + k.getBoundingClientRect().width, 0) / zc;   // natural widths (zoom undone)
     const sel = h.querySelector('.specsel'), selMore = !!sel && sel.scrollWidth > sel.clientWidth + 2;
     // writes (only when they change)
     const set = (el, k, v) => { if (el.style[k] !== v) el.style[k] = v; };
@@ -1052,7 +1057,7 @@
       if (mr) { const right = r.right - ml; if (right > mr.left - 6 && r.bottom > mr.top - 4 && r.top < mr.bottom + 4) want = -(right - mr.left + 8) + 'px'; }
       set(x, 'marginLeft', want);
     });
-    if (!vl || !lim) { set(d, 'maxWidth', ''); set(h, 'gap', ''); set(h, 'paddingLeft', ''); set(h, 'paddingRight', ''); return; }
+    if (!lim) { set(d, 'maxWidth', ''); set(h, 'gap', ''); set(h, 'paddingLeft', ''); set(h, 'paddingRight', ''); set(h, 'zoom', ''); return; }
     const room = W - 2 * (lim + 8);
     set(d, 'maxWidth', room + 'px');
     if (!spec) {
@@ -1060,8 +1065,12 @@
       for (const g of [30, 24, 18, 14, 10]) { if (kw + g * Math.max(0, kids.length - 1) + 2 * 38 + pad <= room) { gap = g; break; } gap = g; }
       if (kw + gap * Math.max(0, kids.length - 1) + 2 * 38 + pad > room) sidePad = 12;
       set(h, 'gap', gap + 'px'); set(h, 'paddingLeft', sidePad === 38 ? '' : sidePad + 'px'); set(h, 'paddingRight', sidePad === 38 ? '' : sidePad + 'px');
-      if (sidePad === 12 && h.scrollWidth > room) { set(h, 'paddingLeft', '6px'); set(h, 'paddingRight', '6px'); }   // one check, only on the tightest phones
-    }
+      if (sidePad === 12 && kw + gap * Math.max(0, kids.length - 1) + 24 + pad > room) { sidePad = 6; set(h, 'paddingLeft', '6px'); set(h, 'paddingRight', '6px'); }   // only on the tightest phones
+      // vNEXT: still wider than the gap between the plaques (long names, 568-wide phones): shrink the whole bar a little
+      // rather than run it under a plaque (OVERLAP-AUDIT G9)
+      const need = kw + gap * Math.max(0, kids.length - 1) + 2 * sidePad + pad;
+      set(h, 'zoom', need > room ? Math.max(0.7, room / need).toFixed(3) : '');
+    } else set(h, 'zoom', '');
     if (sel) sel.classList.toggle('more', selMore);
   }
   window.addEventListener('resize', () => fitDockSoon());
@@ -1245,7 +1254,7 @@
   }
   function coachPaint() {
     let el = $('coach');
-    if (!el) { el = document.createElement('div'); el.id = 'coach'; el.innerHTML = '<div class="coachspot"></div><div class="coachtip"></div>'; document.body.appendChild(el); }
+    if (!el) { el = document.createElement('div'); el.id = 'coach'; el.innerHTML = '<div class="coachspot"></div><div class="coachtip"></div>'; fxHost().appendChild(el); }
     const st = coach.steps[coach.i], last = coach.i === coach.steps.length - 1;
     const dots = coach.steps.map((_, k) => `<i class="${k === coach.i ? 'on' : ''}"></i>`).join('');
     const tip = el.querySelector('.coachtip');
@@ -1359,7 +1368,7 @@
     const el = $('countdown');
     if (!el) { if (done) done(); return; }
     if (cdRunning) return;
-    cdRunning = true; el.classList.toggle('overpod', podOn());   // over the results: dim them behind the number
+    cdRunning = true; el.classList.toggle('overpod', podOn() || !inGame());   // over the results or the room: dim them behind the number
     let n = from || 3;
     (function step() {
       if (n <= 0) { el.classList.add('hidden'); el.innerHTML = ''; cdRunning = false; if (done) done(); return; }
@@ -1449,6 +1458,14 @@
   function flyImage(src, sx, sy, tx, ty, delay, opts) {
     if (!src) return;
     opts = opts || {};
+    // a trade / discard / reply sheet hides the corners and the hand (body.trading): their rects read 0,0, so a card
+    // would fly from or to the top-left. Skip the flight; the counts still settle at the same moments (OVERLAP-AUDIT T5).
+    if (!opts.arc && document.body.classList.contains('trading')) {
+      const d0 = delay * aScale();
+      if (opts.onlift) setTimeout(opts.onlift, d0);
+      if (opts.onland) setTimeout(opts.onland, d0 + 60);
+      return;
+    }
     const hw = opts.w ? opts.w / 2 : (opts.card ? 20 : 22), hh = opts.h ? opts.h / 2 : (opts.card ? 28 : 22);
     const img = document.createElement('img');
     img.src = src;
@@ -1469,7 +1486,7 @@
       wrap.style.setProperty('--dy', (ty - sy).toFixed(1) + 'px');
       wrap.style.animation = `robbertravel ${dur}s ${Math.round(d)}ms cubic-bezier(.4,.1,.3,1) both`;
       img.style.animation = `robberhop ${dur}s ${Math.round(d)}ms ease-in-out both`;
-      wrap.appendChild(img); document.body.appendChild(wrap);
+      wrap.appendChild(img); fxHost().appendChild(wrap);
       hits();
       setTimeout(() => wrap.remove(), d + 1050 * sc);
       return;
@@ -1479,7 +1496,7 @@
     img.style.setProperty('--dx', (tx - sx).toFixed(1) + 'px');
     img.style.setProperty('--dy', (ty - sy).toFixed(1) + 'px');
     img.style.animation = `flyto ${dur}s ${Math.round(d)}ms ease both`;
-    document.body.appendChild(img);
+    fxHost().appendChild(img);
     hits();
     setTimeout(() => img.remove(), d + 1050 * sc);
   }
@@ -1641,9 +1658,9 @@
         <p class="qtext">${DEV_TITLE[card] || 'Development'} Card bought.</p>
         <button class="devboughtok" onclick="CATAN.devBoughtOk()"><img src="assets/hud/confirm.png" alt="OK"></button>
       </div></div>`;
-    o.classList.remove('hidden', 'menu', 'devmode', 'trademode');
+    o.classList.remove('hidden', 'menu', 'devmode', 'trademode', 'podmode', 'podintro', 'endmode');
     o.classList.add('qmode');
-    document.body.classList.remove('trading');
+    document.body.classList.remove('trading'); closePopovers();
     $('radialtab').classList.add('hidden');   // no left-arrow tab behind the dialog
     endHide();
   }
@@ -1698,7 +1715,7 @@
         <div class="mline">${who} ${mine ? 'take' : 'takes'} every</div>
         <div class="mres"><img src="${resImg}" alt=""><span>${rn}</span></div>
         <div class="mtally"><span class="mnum">0</span></div></div>`;
-    document.body.appendChild(box);
+    fxHost().appendChild(box);
     playSound('robber', 0.55);   // the "you're being robbed" sound, so it no longer sounds like a Knight
     const tally = box.querySelector('.mtally'), num = box.querySelector('.mnum');
     let got = 0;
@@ -1716,13 +1733,13 @@
     };
     // a coloured ring + count badge over a player's corner (an overlay, so a panel re-render can't drop it)
     function ring(panel, label, kind) {
-      const r = panel.getBoundingClientRect();
+      const r = panel.getBoundingClientRect(); if (!r.width) return;   // corner hidden (a trade/discard sheet is up)
       const el = document.createElement('div');
       el.className = 'monoring ' + kind;
       el.style.left = (r.left - 4) + 'px'; el.style.top = (r.top - 4) + 'px';
       el.style.width = (r.width + 8) + 'px'; el.style.height = (r.height + 8) + 'px';
       el.innerHTML = `<b>${label}</b>`;
-      document.body.appendChild(el);
+      fxHost().appendChild(el);
       setTimeout(() => el.remove(), T(kind === 'gain' ? 1900 : 1400));
     }
     let t = T(1500);   // the announcement holds the stage first
@@ -1920,7 +1937,7 @@
     if (announceCur) return `<span class="bevent">${escapeHtml(announceCur)}</span>${watchingTag()}`;
     if (state.rps && (!state.rps.done || rpsBanner)) return `${rpsBanner || '✊ Deciding who starts…'}${watchingTag()}`;   // no turn, clock or poke until it's settled
     const p = activePlayer();
-    if (online && !myColor) return `<span class="bdot" style="background:${PCOLOR[p.color]}"></span> 👁 Spectating — ${escapeHtml(p.name)}'s turn${clockHTML()}${watchingTag()}`;
+    if (online && !myColor) return `<span class="bdot" style="background:${PCOLOR[p.color]}"></span> <span class="bphase">👁 Spectating —</span> <span class="bname bsname">${escapeHtml(p.name)}'s turn</span>${clockHTML()}${watchingTag()}`;
     const phase = state.phase === 'setup' ? 'Setup' : (isMyTurn() ? 'your turn' : 'to play');
     return `<span class="bdot" style="background:${PCOLOR[p.color]}"></span> <span class="bname">${escapeHtml(p.name)}</span><span class="bphase">— ${phase}</span>${clockHTML()}${watchingTag()}`;
   }
@@ -2141,7 +2158,7 @@
     playSound('knight', 0.9);
     try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch (_) { }
     const c = cornerOf(myColor); if (c) { c.el.classList.remove('poked'); void c.el.offsetWidth; c.el.classList.add('poked'); }
-    let n = $('pokenote'); if (!n) { n = document.createElement('div'); n.id = 'pokenote'; document.body.appendChild(n); }
+    let n = $('pokenote'); if (!n) { n = document.createElement('div'); n.id = 'pokenote'; fxHost().appendChild(n); }
     // pokes landing within POKE_MERGE_MS of each other share one notice: "Sam & Alex: khalesna!"
     const who = msg.name || 'Someone', now = Date.now();
     if (now - pokePile.at > POKE_MERGE_MS) pokePile.names = [];
@@ -2152,7 +2169,19 @@
     n.classList.remove('show'); void n.offsetWidth; n.classList.add('show');
     clearTimeout(n._t); n._t = setTimeout(() => n.classList.remove('show'), 2400);
   }
-  function renderBanner() { const b = $('banner'); if (b && state) { b.innerHTML = banner(); renderWatchRail(); voiceMountVideos(); } }
+  function renderBanner() { const b = $('banner'); if (b && state) { b.innerHTML = banner(); fitBanner(); renderWatchRail(); voiceMountVideos(); } }
+  // 5-6 players: the top-centre bar sits between the two inner top seats (sb, sc). When it's wider than that gap
+  // (667-740 wide phones, a spectator's longer line, an event) it drops the "— your turn" words and ellipsizes
+  // instead of covering two players' plaques (OVERLAP-AUDIT G7/G8).
+  function fitBanner() {
+    const b = $('banner'); if (!b) return;
+    b.classList.remove('bfit'); b.style.maxWidth = '';
+    const sb = $('p-sb'); if (!sb || sb.style.display === 'none' || !sb.offsetWidth) return;
+    const sc = $('p-sc'), L = sb.getBoundingClientRect().right, R = sc && sc.style.display !== 'none' && sc.offsetWidth ? sc.getBoundingClientRect().left : window.innerWidth - L;
+    const room = Math.floor(2 * Math.min(window.innerWidth / 2 - L, R - window.innerWidth / 2) - 12);
+    if (b.offsetWidth > room) { b.classList.add('bfit'); b.style.maxWidth = Math.max(110, room) + 'px'; }
+  }
+  window.addEventListener('resize', () => setTimeout(fitBanner, 80));
   // ---- watchers around the island: everyone spectating floats as a round face in the sea beside the board ----
   // One size on every phone (44px). Spots in order: left of the island at mid-height, right of it, lower right, upper
   // right (clear of the corners and their dice); a fifth+ watcher folds the last spot into "+N". On a watcher's own
@@ -2169,6 +2198,7 @@
     return R > L ? { L, T, R, B } : null;
   }
   function renderWatchRail() {
+    podWatchSync();
     let r = $('watchrail');
     const me = AUTH.me && AUTH.me.id, list = online && state && inGame() ? LOBBY.spectators().slice() : [];
     const all = wHidden ? list.filter((w) => w.id === me && !myColor) : list;   // hidden: the others go, your own face (your controls) stays
@@ -2182,7 +2212,7 @@
       return `<div class="wseat${mine ? ' mine' : ''}" data-w="${escapeHtml(w.id)}"><span class="wpic vpic" data-vid="${escapeHtml(w.id)}" onclick="${mine && voiceOn() && !LIVE.room ? 'CATAN.voiceCard(this)' : `CATAN.showMsgs('${escapeHtml(k)}')`}">${faceHTML(w.name, w.avatar)}${voiceBadges(w.id)}${!mine && UNREAD[k] ? '<span class="wdot"></span>' : ''}</span>`
         + `<span class="wname">${escapeHtml(w.name || '?')}</span>${chat}</div>`;
     }).join('') + (more ? `<div class="wseat"><button class="wpic wmore" onclick="CATAN.wrailMore()">+${more}</button><span class="wname">watching</span></div>` : '');
-    if (!r) { r = document.createElement('div'); r.id = 'watchrail'; document.body.appendChild(r); }
+    if (!r) { r = document.createElement('div'); r.id = 'watchrail'; fxHost().appendChild(r); }
     if (html !== wrailSig) { wrailSig = html; r.innerHTML = html; }
     placeWatchers();
   }
@@ -2196,11 +2226,18 @@
     const gap = 26, cx = (bb.L + bb.R) / 2, cy = (bb.T + bb.B) / 2;
     const rx = (bb.R - bb.L) / 2 + gap + WSZ / 2, ry = (bb.B - bb.T) / 2 + gap * 0.4 + WSZ / 2;
     const et = $('endtab'), er = et && et.offsetWidth ? et.getBoundingClientRect() : null;   // small phones: keep clear of End turn
+    // vNEXT: and of the dice, the corner's 😀 💬 🎤 buttons and the ✓ / ✗ bar (OVERLAP-AUDIT G10): step up or down off them
+    const obs = [...document.querySelectorAll('.corner .pdice, .corner .pemo, .corner .pchat, .corner .pwt, #confirmbar:not(.hidden)')].filter((e) => e.offsetWidth).map((e) => e.getBoundingClientRect());
+    const hs = [...r.children].map((el) => el.offsetHeight || WSZ);
     [...r.children].forEach((el, i) => {
       const a = (state && state.players.length >= 5 ? WSPOTS_BIG : WSPOTS)[i] * Math.PI / 180;
       let x = Math.round(Math.max(4, Math.min(window.innerWidth - WSZ - 4, cx + rx * Math.cos(a) - WSZ / 2)));
-      const y = Math.round(cy + ry * Math.sin(a) - WSZ / 2);
+      let y = Math.round(cy + ry * Math.sin(a) - WSZ / 2);
       if (er && x + WSZ > er.left - 6 && x < er.right && y + WSZ > er.top && y < er.bottom) x = Math.round(er.left - 6 - WSZ);
+      const h = hs[i];
+      obs.forEach((o) => { if (x + WSZ > o.left - 4 && x < o.right + 4 && y + h > o.top - 4 && y < o.bottom + 4) y = y + h / 2 < (o.top + o.bottom) / 2 ? Math.round(o.top - 4 - h) : Math.round(o.bottom + 4); });
+      y = Math.max(4, Math.min(window.innerHeight - h - 4, y));
+      obs.push({ left: x, right: x + WSZ, top: y, bottom: y + h });   // the next face steps off this one too
       const v = `translate(${x}px,${y}px)`; if (el.style.transform !== v) el.style.transform = v;
     });
   }
@@ -2233,8 +2270,15 @@
   }
 
   // ---- overlays (unchanged logic) -----------------------------------------
-  function showOverlay(html) { const o = $('overlay'); o.onclick = null; o.innerHTML = `<div class="sheet">${html}</div>`; o.classList.remove('hidden', 'menu', 'devmode', 'trademode', 'qmode', 'podmode', 'podintro'); document.body.classList.remove('trading'); const rr = $('radialroot'); rr.classList.remove('open'); rr.classList.add('hidden'); $('radialtab').classList.add('hidden'); $('settingstab').classList.add('hidden'); $('dicetab').classList.add('hidden'); $('trophytab').classList.add('hidden'); closeEmojiTray(); hideChip(); }
-  function showFullMenu(html) { const o = $('overlay'); o.onclick = null; o.innerHTML = html; o.classList.remove('hidden', 'devmode', 'trademode', 'qmode'); o.classList.add('menu'); document.body.classList.remove('trading'); }
+  function showOverlay(html) { const o = $('overlay'); o.onclick = null; o.innerHTML = `<div class="sheet">${html}</div>`; o.classList.remove('hidden', 'menu', 'devmode', 'trademode', 'qmode', 'podmode', 'podintro', 'endmode'); document.body.classList.remove('trading'); const rr = $('radialroot'); rr.classList.remove('open'); rr.classList.add('hidden'); $('radialtab').classList.add('hidden'); $('settingstab').classList.add('hidden'); $('dicetab').classList.add('hidden'); $('trophytab').classList.add('hidden'); closePopovers(); }
+  function showFullMenu(html) { const o = $('overlay'); o.onclick = null; o.innerHTML = html; o.classList.remove('hidden', 'devmode', 'trademode', 'qmode', 'endmode'); o.classList.add('menu'); document.body.classList.remove('trading'); closePopovers(); }
+  // a sheet, the end screen or leaving the game: the personal pop-ups (tray, reaction chip, voice card, message history)
+  // and a first-time tip close, so nothing of the old screen floats over the new one (OVERLAP-AUDIT.md R2). The tip is
+  // not marked seen: it comes back another time.
+  function closePopovers() {
+    closeEmojiTray(); hideChip(); coachEnd(false);
+    ['vcard', 'msghist'].forEach((id) => { const e = $(id); if (e) { if (e._kill) e._kill(); else e.remove(); } });
+  }
   // Re-render a menu sheet without replaying its slide-up / reloading images: if the
   // same view is already open, swap only its inner content; otherwise mount fresh.
   function paintMenu(view, html) {
@@ -2248,7 +2292,7 @@
       const ms = o.querySelector('.menuscreen'); if (ms) ms.dataset.view = view;
     }
   }
-  function hideOverlay() { document.body.classList.remove('vwin'); const o = $('overlay'); o.classList.add('hidden'); o.classList.remove('menu', 'devmode', 'trademode', 'qmode', 'podmode', 'podintro'); document.body.classList.remove('trading'); o.innerHTML = ''; o.onclick = null; }
+  function hideOverlay() { document.body.classList.remove('vwin'); const o = $('overlay'); o.classList.add('hidden'); o.classList.remove('menu', 'devmode', 'trademode', 'qmode', 'podmode', 'podintro', 'endmode'); document.body.classList.remove('trading'); o.innerHTML = ''; o.onclick = null; }
   // discard order: starting from the player AFTER the roller, around the table,
   // with the roller last (matches the original app).
   function discardOrder() {
@@ -2859,7 +2903,7 @@
   // tapped (ui.tradeSel), it shows THAT player's terms + a Trade (confirm) button.
   function showTradePrompt(pt) {
     let bar = $('tradeprompt');
-    if (!bar) { bar = document.createElement('div'); bar.id = 'tradeprompt'; ($('app') || document.body).appendChild(bar); }
+    if (!bar) { bar = document.createElement('div'); bar.id = 'tradeprompt'; fxHost().appendChild(bar); }
     const sel = ui.tradeSel, ctrSel = sel && pt.counters && pt.counters[sel], accSel = sel && pt.acceptedBy.includes(sel);
     if (sel && !ctrSel && !accSel) ui.tradeSel = null;   // that response is gone (withdrawn) -> back to default
     if (ui.tradeSel && (ctrSel || accSel)) {
@@ -2876,7 +2920,22 @@
         <div class="tpmsg">${msg}</div>
         <div class="tpbtns"><button class="btn ghost" onclick="CATAN.tradeReoffer()">New offer</button><button class="btn ghost" onclick="CATAN.tradeCancel()">Cancel</button></div>`;
     }
-    bar.style.display = 'flex';
+    bar.style.display = 'flex'; fitTradePrompt(bar);
+  }
+  // the offer bar keeps clear of your own 😀 💬 🎤 buttons beside the bottom-left plaque (OVERLAP-AUDIT G12): centred on
+  // the screen when that fits, else centred in the free gap between them and the bottom-right plaque, else lifted
+  // above them.
+  function fitTradePrompt(bar) {
+    bar.style.left = bar.style.bottom = '';
+    const obst = (sel) => [...document.querySelectorAll(sel)].filter((e) => e.offsetWidth).map((e) => e.getBoundingClientRect());
+    const lefts = obst('.corner.bl, .corner.bl .pemo, .corner.bl .pchat, .corner.bl .pwt, .corner.bl .pluck'), rights = obst('.corner.br, .corner.br .pluck');
+    const b = bar.getBoundingClientRect(); if (!b.width || !lefts.length) return;
+    const hit = (r) => r.right > b.left && r.left < b.right && r.bottom > b.top && r.top < b.bottom;
+    if (!lefts.some(hit) && !rights.some(hit)) return;
+    const L = Math.max(...lefts.map((r) => r.right)) + 6, R = (rights.length ? Math.min(...rights.map((r) => r.left)) : window.innerWidth) - 6;
+    if (R - L >= b.width) { bar.style.left = Math.round((L + R) / 2) + 'px'; return; }
+    const btns = obst('.corner.bl .pemo, .corner.bl .pchat, .corner.bl .pwt'); if (!btns.length) return;
+    bar.style.bottom = Math.round(window.innerHeight - Math.min(...btns.map((r) => r.top)) + 6) + 'px';
   }
   function hideTradePrompt() { const bar = $('tradeprompt'); if (bar) bar.style.display = 'none'; }
   // responder's view (non-proposer): the offer under the offerer's face + your resources on the same
@@ -2989,7 +3048,7 @@
       <h2>${victoryTitle()}</h2><div class="podinsub">${wr ? wr.vp : ''} VP</div>
       ${dom ? '<div class="dombadge">DOMINATION<span>every rival held under 10</span></div>' : ''}
       <div class="podskip">tap to skip</div></div>`);
-    const o = $('overlay'); o.classList.add('podmode', 'podintro');
+    const o = $('overlay'); o.classList.add('podmode', 'podintro', 'endmode');
     o.onclick = () => { if (tok === podTok) podMain(); };
     spawnConfetti(o, dom ? 120 : 64);
     if (dom) setTimeout(() => playSound('win', 0.55), 500);
@@ -2998,7 +3057,7 @@
   function podMain() {
     podTok++; podSel = null;
     showOverlay(podHTML());   // replaces the intro (and its confetti)
-    const o = $('overlay'); o.classList.add('podmode');
+    const o = $('overlay'); o.classList.add('podmode', 'endmode');
     // tap empty space = look at the board (anything that does something, a player or the strip keeps its own tap)
     o.onclick = (e) => { if (!podOn() || (e.target.closest && e.target.closest('button, a, .pslot, .pdrow, #podpanel, .pstrip, .pnotes, .pasks'))) return; CATAN.viewBoard(); };
     podFit(); voiceMountVideos(); podRefresh(); syncRmBar();
@@ -3061,12 +3120,26 @@
       + (PRACTICE.on ? `<div class="pnote">🧪 Practice game: nothing recorded.</div><div id="podprac">${podPracHTML()}</div>` : state.friendly ? '<div class="pnote">🤝 Friendly game: not recorded in Stats.</div>' : '')
       + quitNoteHTML();
     return `<div class="pod${n >= 6 ? ' n6' : ''}${rest.length ? '' : ' norest'}">
-      <div class="phead"><h2 id="vtitle">${victoryTitle()}</h2>${dom ? '<span class="pdom">DOMINATION</span>' : ''}</div>
+      <div class="phead"><h2 id="vtitle">${victoryTitle()}</h2>${dom ? '<span class="pdom">DOMINATION</span>' : ''}<div class="podwatch" id="podwatch">${podWatchHTML()}</div></div>
       <div class="pasks" id="podask"></div>
       <div class="ppodium${n < 3 ? ' two' : ''}">${slots}<div class="pground"></div></div>
       <div class="pside">${notes ? `<div class="pnotes">${notes}</div>` : ''}${rowsH}<div id="podpanel">${podPanelHTML()}</div></div>
       <div class="pstrip" id="podstrip"></div>
     </div>`;
+  }
+  // Karim (2026-12-01): the watchers sit small on the podium, beside the title, live camera included (the floating
+  // faces in the sea step aside while it's up: they used to paint over the cards). Tap = their messages, as in the game.
+  function podWatchHTML() {
+    if (!online || !state) return '';
+    const me = AUTH.me && AUTH.me.id, all = LOBBY.spectators().filter((w) => !wHidden || (w.id === me && !myColor));
+    if (!all.length) return '';
+    const shown = all.slice(0, 5), more = all.length - shown.length;
+    return '<span class="pwl" aria-hidden="true">👁</span>' + shown.map((w) => `<span class="pwf vpic" data-vid="${escapeHtml(w.id)}" title="${escapeHtml(w.name || '?')}" onclick="event.stopPropagation();CATAN.showMsgs('w:${escapeHtml(w.id)}')">${faceHTML(w.name, w.avatar)}</span>`).join('')
+      + (more ? `<span class="pwmore">+${more}</span>` : '');
+  }
+  function podWatchSync() {
+    const el = podOn() && $('podwatch'); if (!el) return;
+    const h = podWatchHTML(); if (el._k !== h && el.innerHTML !== h) { el._k = h; el.innerHTML = h; voiceMountVideos(); }
   }
   // the right-hand panel: the awards, or (after a tap on someone) how that player scored
   function podPanelHTML() {
@@ -3211,7 +3284,7 @@
       ${fin ? cupAwardsHTML() : awardsHTML()}
       <div class="winrow"><button class="btn wood" onclick="CATAN.viewBoard()">🗺️ View board</button><button class="btn wood" onclick="CATAN.openDiceStats('victory')">📊 Dice stats</button></div>
       ${btns}</div>`);
-    refreshGG(); syncRmBar();
+    $('overlay').classList.add('endmode'); refreshGG(); syncRmBar();
     $('overlay').onclick = (e) => { if (e.target.id === 'overlay') CATAN.viewBoard(); };
     if (quiet) return;
     spawnConfetti($('overlay'), fin ? 140 : 50);
@@ -3606,12 +3679,13 @@
   function wtShowListen(color) {
     WT.listenFor = color;
     let b = $('wtlisten');
-    if (!b) { b = document.createElement('div'); b.id = 'wtlisten'; document.body.appendChild(b); }
+    if (!b) { b = document.createElement('div'); b.id = 'wtlisten'; fxHost().appendChild(b); }
+    document.body.classList.add('haswt');   // the top-centre pills stack under it instead of sharing its spot
     const pl = state && state.players.find((x) => x.color === color);
     b.innerHTML = `<b class="wtldot"></b><span>${escapeHtml((pl && pl.name) || 'Someone')} is talking</span><button onclick="CATAN.wtListen()">${WT_SPK}Listen</button>`;
     clearTimeout(WT.listenT); WT.listenT = setTimeout(wtHideListen, 20000);
   }
-  function wtHideListen() { WT.listenFor = null; clearTimeout(WT.listenT); const b = $('wtlisten'); if (b) b.remove(); }
+  function wtHideListen() { WT.listenFor = null; clearTimeout(WT.listenT); const b = $('wtlisten'); if (b) b.remove(); document.body.classList.remove('haswt'); }
   function wtListen() { unlockAudio(); setTimeout(wtFlushPending, 60); wtHideListen(); }
   // corner glow / badges / mic state, without a full re-render (renderPanels draws the same from WT)
   function wtPaint() {
@@ -4029,7 +4103,7 @@
       <p class="vasknote">We'll remember your choice. Change it any time with the 📷 and 🎤 next to your name.</p>
       <button class="vasklater">Decide later</button>
       ${LIVE_IOS ? '<p class="vasknote">On iPhone, while your mic is on, music plays at call volume and AirPods switch to call quality.</p>' : ''}</div>`;
-    document.body.appendChild(d);
+    fxHost().appendChild(d);
     d.addEventListener('click', (e) => { if (e.target === d) { d.remove(); LIVE.askOpen = false; } });   // not now: asked again at the next table
     d.querySelector('.vasklater').onclick = () => { d.remove(); LIVE.askOpen = false; };   // asked again at the next table
     d.querySelectorAll('.vopt').forEach((b) => b.onclick = () => {
@@ -4066,11 +4140,11 @@
     if (state && online && myColor && document.body.classList.contains('ingame')) { if ((MSGLOG[myColor] || []).length) c.innerHTML += `<button class="vclink" data-a="msgs">My recent messages ›</button>`; }   // nothing to open when you sent none
     else if (LOBBY.table && !state) c.innerHTML += `<button class="vclink" data-a="colour">Change my colour ›</button>`;
     c.innerHTML = POPX + c.innerHTML;
-    document.body.appendChild(c);
+    fxHost().appendChild(c);
     const ar = anchor && anchor.getBoundingClientRect();
     if (ar && ar.width) popAt(c, ar);
     else { c.style.top = '50%'; c.style.left = '50%'; c.style.transform = 'translate(-50%,-50%)'; }
-    const kill = () => { c.remove(); document.removeEventListener('pointerdown', outside, true); };
+    const kill = () => { c.remove(); document.removeEventListener('pointerdown', outside, true); }; c._kill = kill;
     const outside = (e) => { if (!c.contains(e.target)) kill(); };
     setTimeout(() => document.addEventListener('pointerdown', outside, true), 0);
     c.querySelectorAll('[data-a]').forEach((b) => b.onclick = async () => {
@@ -4092,10 +4166,10 @@
     const c = document.createElement('div'); c.id = 'vcard';
     const watching = LOBBY.spectators().some((w) => w.id === id);
     c.innerHTML = `${POPX}<div class="vch">${escapeHtml(voiceNameOf(id) || '')}${watching ? ' · watching' : ''}</div>${row}`;
-    document.body.appendChild(c);
+    fxHost().appendChild(c);
     popAt(c, anchor.getBoundingClientRect());
     c.querySelector('.popx').onclick = () => kill();
-    const kill = () => { c.remove(); document.removeEventListener('pointerdown', outside, true); };
+    const kill = () => { c.remove(); document.removeEventListener('pointerdown', outside, true); }; c._kill = kill;
     const outside = (e) => { if (!c.contains(e.target)) kill(); };
     setTimeout(() => document.addEventListener('pointerdown', outside, true), 0);
     c.querySelector('.vmuterow').addEventListener('click', kill);
@@ -4497,13 +4571,13 @@
     const b = document.createElement('div');
     b.id = 'msghist';
     b.innerHTML = `<button class="popx" aria-label="Close">×</button><div class="mhscroll"><div class="mhhead">${escapeHtml((pl && pl.name) || '')}</div>${voiceMuteRow(isWKey(color) ? color.slice(2) : seatPlayerId(color))}${rows}</div>`;
-    document.body.appendChild(b);
+    fxHost().appendChild(b);
     // anchor to the player's picture (fall back to centred if no corner, e.g. offline)
     const pic = corner && (corner.querySelector('.pava') || corner);
     if (pic && pic.getBoundingClientRect().width) popAt(b, pic.getBoundingClientRect());
     else { b.style.top = '50%'; b.style.left = '50%'; b.style.transform = 'translate(-50%,-50%)'; }
     b.querySelectorAll('.mhplay').forEach((btn) => wireVoicePlay(btn, btn.getAttribute('data-url')));
-    const kill = () => { b.remove(); document.removeEventListener('pointerdown', outside, true); };
+    const kill = () => { b.remove(); document.removeEventListener('pointerdown', outside, true); }; b._kill = kill;
     const outside = (e) => { if (!b.contains(e.target)) kill(); };
     b.querySelector('.popx').onclick = kill;
     setTimeout(() => document.addEventListener('pointerdown', outside, true), 0);   // tap outside to dismiss
@@ -4521,8 +4595,9 @@
     const pos = seat >= 0 ? seatKey(seat) : null;   // 'tl' | 'tr' | 'br' | 'bl'
     const corner = pos ? $('p-' + pos) : null;
     const wface = inGameView && isWKey(msg.color) ? cornerOf(msg.color) : null;
-    if (wface) showBroadcastBubble(msg, wface.el.closest('.wseat') || wface.el, wface.pos === 'wr' ? 'mr' : 'ml');
-    else if (corner && corner.style.display !== 'none') showBroadcastBubble(msg, corner, seatSide(pos));   // a top-row seat hangs its bubble like a top corner
+    const shown = (el) => !!el && el.getBoundingClientRect().width > 0;   // trading sheets hide the corners (body.trading): banner then
+    if (wface && shown(wface.el)) showBroadcastBubble(msg, wface.el.closest('.wseat') || wface.el, wface.pos === 'wr' ? 'mr' : 'ml');
+    else if (corner && corner.style.display !== 'none' && shown(corner)) showBroadcastBubble(msg, corner, seatSide(pos));   // a top-row seat hangs its bubble like a top corner
     else showBroadcastBanner(msg);
   }
   // ---- rock-paper-scissors decides who starts (online, when the host picked it in the lobby) ----
@@ -4762,7 +4837,7 @@
       }
       el.style.top = (top ? Math.max(4, avatarCentre(k).y - 40) : avatarCentre(k).y - 40) + 'px';   // level with the player's portrait
       if (left) el.style.left = (r.right + 12) + 'px'; else el.style.right = (window.innerWidth - r.left + 12) + 'px';
-      document.body.appendChild(el);
+      fxHost().appendChild(el);
       handSpot(el, k, r);
     });
   }
@@ -4778,7 +4853,7 @@
       el.innerHTML = `<span class="rpsbh">${RPS_HAND[V.picks[c]]}</span>${auto ? '<span class="rpsdice">🎲</span><span class="rpsbtag">random</span>' : ''}`;
       el.style.top = (avatarCentre(k).y - 36) + 'px';   // level with the player's own portrait
       if (left) el.style.left = (r.right + 12) + 'px'; else el.style.right = (window.innerWidth - r.left + 12) + 'px';
-      document.body.appendChild(el);
+      fxHost().appendChild(el);
       handSpot(el, k, r);
     });
   }
@@ -4789,7 +4864,7 @@
       const av = k.el.querySelector('.pava') || k.el, r = av.getBoundingClientRect(), el = document.createElement('div');
       el.className = 'rpscrown'; el.textContent = '👑';
       el.style.left = (r.left + r.width / 2) + 'px'; el.style.top = (r.top + 6) + 'px';
-      document.body.appendChild(el);
+      fxHost().appendChild(el);
     }, 550);
   }
   let rpsBanner = null;   // the banner's line while the showdown runs (null = "Deciding who starts…")
@@ -4828,7 +4903,7 @@
             : `<div class="pkbtns"><button class="btn pkgo" onclick="CATAN.pkSwap()"${rpsLocal.swapping ? ' disabled' : ''}>${sel.size === 5 ? 'Keep all 5' : `Draw ${5 - sel.size} new card${5 - sel.size > 1 ? 's' : ''}`}</button></div>`;
           const legend = rpsLocal.legend ? `<div class="pklegend">Best to worst: Straight flush · Four of a kind · Full house · Flush · Straight · Three of a kind · Two pair · Pair · High card</div>` : '';
           let el = root;
-          if (!el) { el = document.createElement('div'); el.id = 'rpsroot'; document.body.appendChild(el); }
+          if (!el) { el = document.createElement('div'); el.id = 'rpsroot'; fxHost().appendChild(el); }
           el.classList.remove('strip');
           el.innerHTML = `<div class="rpscard pkcard"><div class="rpshead"><b>🃏 ${R.round > 1 ? 'Deal again' : 'Your hand'}</b><span class="pkhand">${escapeHtml(nm)}</span><button class="pkinfo" onclick="CATAN.pkLegend()" aria-label="Hand rankings">ⓘ</button><span class="rpstime" id="rps-t">0:${String(left).padStart(2, '0')}</span></div>`
             + `<div class="pkrow">${cards}</div>${legend}${act}${done ? '' : `<div class="rpsnote">Tap the cards you want to keep (HELD). Draw replaces the rest, once.</div>`}</div>`;
@@ -4852,7 +4927,7 @@
           const btns = `<div class="rpsbtns">${'rps'.split('').map((v) => `<button class="rpsbtn${mine === v ? ' on' : ''}" onclick="CATAN.rps('${v}')" aria-label="${{ r: 'Rock', p: 'Paper', s: 'Scissors' }[v]}">${RPS_HAND[v]}</button>`).join('')}</div>`;
           const chips = R.alive.map((c) => rpsChip(c, R.picks[c] ? 'picked' : 'deciding…', R.picks[c] ? 'ok' : '')).join('');
           let el = root;
-          if (!el) { el = document.createElement('div'); el.id = 'rpsroot'; document.body.appendChild(el); }
+          if (!el) { el = document.createElement('div'); el.id = 'rpsroot'; fxHost().appendChild(el); }
           el.classList.remove('strip');
           el.innerHTML = `<div class="rpscard"><div class="rpshead"><b>Who starts?</b>${R.round > 1 ? `<span class="rpsround">Round <span class="rpsn">${R.round}</span></span>` : ''}<span class="rpstime" id="rps-t">0:${String(left).padStart(2, '0')}</span></div>${btns}`
             + `<div class="rpschips">${chips}</div><div class="rpsnote">Hidden until everyone's picked. You can change it until the last person picks.</div></div>`;
@@ -4901,7 +4976,7 @@
         rpsBoardClear(); renderPanels(); rpsCrown(w);
         if (mine) {
           let el = root;
-          if (!el) { el = document.createElement('div'); el.id = 'rpsroot'; document.body.appendChild(el); }
+          if (!el) { el = document.createElement('div'); el.id = 'rpsroot'; fxHost().appendChild(el); }
           el.innerHTML = `<div class="rpscard"><div class="rpshead"><b>👑 You won!<br>When do you go?</b><span class="rpstime" id="rps-t">0:${String(left).padStart(2, '0')}</span></div>`
             + `<div class="rpspos">${Array.from({ length: n }, (_, i) => i + 1).map((k) => `<button class="rpsposbtn" onclick="CATAN.rpsChoose(${k})"><b>${ORD[k - 1]}</b><span>${rpsPosHint(k, n)}</span></button>`).join('')}</div><div class="rpsnote">no pick in time: 1st</div></div>`;
           el.classList.add('strip');   // docked at the bottom, no dim: the winner reads the map while choosing
@@ -4923,7 +4998,7 @@
         const first = state.order[0];
         // everyone gets the same reveal card: what the winner chose, and the turn order it makes
         let el = root;
-        if (!el) { el = document.createElement('div'); el.id = 'rpsroot'; document.body.appendChild(el); }
+        if (!el) { el = document.createElement('div'); el.id = 'rpsroot'; fxHost().appendChild(el); }
         el.classList.remove('strip');
         const head = R.chooseAuto ? `👑 ${escapeHtml(nameOf(w))} didn't choose, so goes <span class="rpsn">1st</span>`
           : `👑 ${escapeHtml(nameOf(w))} chose to go <span class="rpsn">${ORD[(R.position || 1) - 1]}</span>`;
@@ -5159,15 +5234,35 @@
     rmChime();
     const onPod = podOn() && state && state.phase === 'ended' && !cupBetween(state) && !qvOpen(state);   // the podium shows the vote itself
     const m = onPod ? null : rmBarModel(); let el = $('rmbar');
-    if (!m) { if (el) el.classList.remove('show'); return; }
-    if (!el) { el = document.createElement('div'); el.id = 'rmbar'; document.body.appendChild(el); }
+    if (!m) { if (el) { el.classList.remove('show'); el.style.top = el.style.width = ''; } return; }
+    if (!el) { el = document.createElement('div'); el.id = 'rmbar'; fxHost().appendChild(el); }
     const k = m.cls + '|' + m.html;
     if (el._k !== k) { el._k = k; el.innerHTML = m.html; }
     el.className = 'show' + (m.cls ? ' ' + m.cls : '');
     const t = $('rmbsecs'), rm = state.rm;
     if (t && m.timer && rm) { if (!rmSeen[rm.id]) rmSeen[rm.id] = Date.now(); t.textContent = podTm(RM_MS - (Date.now() - rmSeen[rm.id])); }
     if (t && m.qtimer) { const left = Math.max(0, m.qtimer - Date.now()); t.textContent = Math.floor(left / 60000) + ':' + String(Math.floor((left % 60000) / 1000)).padStart(2, '0'); }
+    fitRmBar();
   }
+  // the pinned bar sits between the top plaques, under the turn bar, so no player's plaque is covered (OVERLAP-AUDIT G6).
+  // No room between them (narrow phones, 5-6 players): it hangs just under the top row instead, over the finished board.
+  function fitRmBar() {
+    const el = $('rmbar'); if (!el || !el.classList.contains('show')) return;
+    const tops = [...document.querySelectorAll('.corner.tl, .corner.tr, .corner.sa, .corner.sb, .corner.sc, .corner.sd')]
+      .filter((c) => c.style.display !== 'none' && c.offsetWidth).map((c) => c.getBoundingClientRect());
+    if (!tops.length) { el.style.top = el.style.width = ''; return; }
+    const mid = window.innerWidth / 2, ls = tops.filter((r) => r.right <= mid + 1).map((r) => r.right), rs = tops.filter((r) => r.left >= mid - 1).map((r) => r.left);
+    const room = Math.floor(2 * Math.min(mid - (ls.length ? Math.max(...ls) : 0), (rs.length ? Math.min(...rs) : window.innerWidth) - mid) - 12);
+    const bn = $('banner'), bb = bn && bn.offsetWidth ? bn.getBoundingClientRect().bottom : 0;
+    if (room >= 560) { el.style.width = Math.min(620, room) + 'px'; el.style.top = Math.round(bb + 6) + 'px'; }   // it needs ~560px for one row
+    else {   // and stays clear of the round buttons on the side edges (🏆 results, menu, End turn)
+      const side = ['radialtab', 'trophytab', 'endtab', 'dicetab', 'leavetab'].map((k) => $(k)).filter((e) => e && e.offsetWidth && !e.classList.contains('hidden')).map((e) => e.getBoundingClientRect());
+      const sl = side.filter((r) => r.right <= mid).map((r) => r.right), sr = side.filter((r) => r.left >= mid).map((r) => r.left);
+      const w = Math.floor(2 * Math.min(mid - (sl.length ? Math.max(...sl) : 0), (sr.length ? Math.min(...sr) : window.innerWidth) - mid) - 12);
+      el.style.width = Math.min(620, Math.round(window.innerWidth * 0.94), w) + 'px'; el.style.top = Math.round(Math.max(...tops.map((r) => r.bottom)) + 6) + 'px';
+    }
+  }
+  window.addEventListener('resize', () => setTimeout(fitRmBar, 90));
   function rmChime() {
     if (!state || !myColor) return; const rm = state.rm;   // watchers don't vote
     // a quit vote just opened and I haven't voted -> chime + buzz, once
@@ -5331,7 +5426,7 @@
       e.style.setProperty('--dy', ((top ? 1 : -1) * (90 + Math.random() * 70)).toFixed(0) + 'px');
       e.style.setProperty('--rot', (Math.random() * 40 - 20).toFixed(0) + 'deg');
       e.style.animationDelay = (i * 0.09).toFixed(2) + 's';
-      document.body.appendChild(e);
+      fxHost().appendChild(e);
       setTimeout(() => e.remove(), 1900 + i * 90);
     }
     if (combo > 1) comboTag(color, emoji + ' ×' + combo);
@@ -5342,7 +5437,7 @@
     const o = avatarCentre(c), top = c.pos[0] === 't', left = c.pos[1] === 'l';
     {
       const id = 'emocombo-' + color; let t = document.getElementById(id);
-      if (!t) { t = document.createElement('span'); t.id = id; t.className = 'emocombo'; document.body.appendChild(t); }
+      if (!t) { t = document.createElement('span'); t.id = id; t.className = 'emocombo'; fxHost().appendChild(t); }
       t.textContent = label;
       const r = c.el.getBoundingClientRect();   // beside the corner, over the sea — never on its stats
       t.style.left = (left ? r.right + 34 : r.left - 34) + 'px'; t.style.top = o.y + 'px';
@@ -5361,7 +5456,7 @@
     const lift = -Math.min(150, 60 + Math.abs(dx) * 0.18), spin = (Math.random() < 0.5 ? -1 : 1) * 360;
     const e = document.createElement('span');
     e.className = 'emothrow'; e.textContent = emoji; e.style.left = o.x + 'px'; e.style.top = o.y + 'px';
-    document.body.appendChild(e);
+    fxHost().appendChild(e);
     const anim = e.animate([
       { transform: 'translate(-50%,-50%) translate(0px,0px) scale(0.7) rotate(0deg)' },
       { transform: `translate(-50%,-50%) translate(${dx * 0.5}px,${dy * 0.5 + lift}px) scale(1.35) rotate(${spin / 2}deg)` },
@@ -5380,7 +5475,7 @@
     const s = document.createElement('span');
     s.className = 'emosplat'; s.dataset.c = color; s.textContent = emoji;
     s.style.left = (o.x + Math.random() * 18 - 9) + 'px'; s.style.top = (o.y + Math.random() * 18 - 9) + 'px';
-    document.body.appendChild(s);
+    fxHost().appendChild(s);
     setTimeout(() => s.remove(), 3200);
     c.el.classList.remove('hit'); void c.el.offsetWidth; c.el.classList.add('hit');
     playSound('click', color === myColor ? 0.6 : 0.35);
@@ -5463,7 +5558,7 @@
     const c = myCorner(); if (!c || !c.el) { openQuickChat(); return; }
     hideChip();
     let t = t0;
-    if (!t) { t = document.createElement('div'); t.id = 'emotray'; t.className = 'from-left'; document.body.appendChild(t); wireTraySwipe(t); requestAnimationFrame(() => t.classList.add('in')); }
+    if (!t) { t = document.createElement('div'); t.id = 'emotray'; t.className = 'from-left'; fxHost().appendChild(t); wireTraySwipe(t); requestAnimationFrame(() => t.classList.add('in')); }
     const flip = t0 && trayMode && trayMode !== mode;
     trayDraft = null; trayMode = mode;
     trayMain(t);
@@ -5646,7 +5741,7 @@
           held = true; t._held = true; t.classList.add('holding'); b.classList.add('lift');
           try { b.setPointerCapture(pid); } catch (_) { }
           ghost = document.createElement('span'); ghost.className = 'emoghost'; ghost.textContent = e;
-          ghost.style.left = sx + 'px'; ghost.style.top = sy + 'px'; document.body.appendChild(ghost);
+          ghost.style.left = sx + 'px'; ghost.style.top = sy + 'px'; fxHost().appendChild(ghost);
           clearTimeout(trayT);
         }, HOLD_MS);
         const move = (m) => {
@@ -5753,7 +5848,7 @@
       b.classList.add('sent');   // solid for a beat: your suggestion just became a real message
       setTimeout(() => { sendEmoji(emoji, key); hideChip(); }, 170);
     };
-    document.body.appendChild(b);
+    fxHost().appendChild(b);
     requestAnimationFrame(() => b.classList.add('in'));
     chipT = setTimeout(hideChip, CHIP_MS);
   }
@@ -5775,7 +5870,7 @@
     b.innerHTML = isVoice
       ? `<button class="bcclose" aria-label="Close">×</button><button class="bcplay" aria-label="Play">▶</button><span class="bctext">🎤 0:${String(msg.dur || 1).padStart(2, '0')}</span>`
       : `<button class="bcclose" aria-label="Close">×</button><span class="bctext">${escapeHtml(String(msg.text).slice(0, 50))}</span>`;
-    document.body.appendChild(b);
+    fxHost().appendChild(b);
     const gap = 8, tail = 20;   // tail sits ~20px from the bubble's near edge
     if (side) { b.style.top = (ar.top + ar.height / 2 - 20) + 'px'; if (pos === 'mr') b.style.right = (window.innerWidth - ar.left + 14) + 'px'; else b.style.left = (ar.right + 14) + 'px'; }
     else if (top) b.style.top = (cr.bottom + gap + (corner.classList.contains('sb') || corner.classList.contains('sc') ? 38 : 0)) + 'px';   // an inner top-row seat: one row lower, so two neighbours can talk at once
@@ -5783,10 +5878,13 @@
     if (side) { }
     else if (left) b.style.left = Math.max(6, avCx - tail) + 'px';
     else b.style.right = Math.max(6, window.innerWidth - avCx - tail) + 'px';
-    // vNEXT: a top-row bubble never covers the round menu button (a two-line bubble under a tall call plaque reached it).
-    // Laid-out box (offset*): the pop-in starts at 70% scale.
-    const mt = top && !left && $('radialtab');
-    if (mt && mt.offsetWidth) { const m = mt.getBoundingClientRect(), qr = b.offsetLeft + b.offsetWidth, qb = b.offsetTop + b.offsetHeight; if (qr > m.left - 6 && qb > m.top - 4) b.style.right = (window.innerWidth - m.left + 6) + 'px'; }
+    // vNEXT: a right-hand bubble never covers the controls on that edge: menu button, End turn, dice / results tabs and
+    // the ✓ / ✗ of a placement (OVERLAP-AUDIT T3). Laid-out box (offset*): the pop-in starts at 70% scale.
+    if (!side && !left) ['radialtab', 'endtab', 'dicetab', 'trophytab', 'confirmbar'].forEach((k) => {
+      const e = $(k); if (!e || !e.offsetWidth || e.classList.contains('hidden')) return;
+      const m = e.getBoundingClientRect(), L = b.offsetLeft, R = L + b.offsetWidth, T = b.offsetTop, B = T + b.offsetHeight;
+      if (R > m.left - 6 && L < m.right + 6 && B > m.top - 4 && T < m.bottom + 4) b.style.right = (window.innerWidth - m.left + 6) + 'px';
+    });
     const kill = () => { b.classList.add('out'); setTimeout(() => b.remove(), 200); };
     const t = setTimeout(kill, isVoice ? 13000 : 7000);   // voice lingers longer so there's time to tap play
     b.querySelector('.bcclose').onclick = () => { clearTimeout(t); b.remove(); };
@@ -6001,7 +6099,7 @@
     document.body.classList.toggle('spectating', !!(online && !myColor));   // drives the spectator chrome
     document.body.classList.toggle('gameover', state.phase === 'ended');   // final-reveal hand bar layout
     renderPanels();
-    $('banner').innerHTML = banner();
+    $('banner').innerHTML = banner(); fitBanner();
     // Static terrain is built once per game; only the dynamic layer (pieces, roads,
     // robber, placement spots) is rebuilt each action — so the terrain never reloads.
     const area = $('board-area');
@@ -6971,7 +7069,7 @@
       if (!el) {
         el = document.createElement('div'); el.id = 'appgate';
         el.innerHTML = '<span>A new version is out. Update to keep playing.</span><button class="btn wood" onclick="location.reload()">Update</button>';
-        document.body.appendChild(el);
+        document.body.appendChild(el);   // stays on body: above everything, the rotate gate included
       }
       el.classList.add('show');
     },
@@ -7635,7 +7733,7 @@
   // ---- the range sheet (drawn into the lobby's sheet slot; any stats redraw closes it)
   function stSheetDraw() {
     let host = $('lv-sheet');
-    if (!host) { host = $('st3host') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'st3host' })); }
+    if (!host) { host = $('st3host') || fxHost().appendChild(Object.assign(document.createElement('div'), { id: 'st3host' })); }
     host.innerHTML = ST3 ? `<div class="lvdim" onclick="CATAN.statsSheet(null)"></div><div class="lvsheet st3sh" role="dialog" aria-label="Show games from">${stSheetBody()}</div>` : '';
   }
   function stNightSum(gs) {   // "Ramzi won 3" / "Nasam & Lapen won 2 each"
@@ -8455,10 +8553,12 @@
     endHide();
     ['leavetab', 'radialtab', 'settingstab', 'dicetab', 'trophytab', 'dicereveal', 'toast', 'confirmbar', 'countdown'].forEach((id) => { const e = $(id); if (e) e.classList.add('hidden'); });
     const rr = $('radialroot'); if (rr) { rr.classList.remove('open'); rr.classList.add('hidden'); }
-    document.querySelectorAll('.flyres, .robberdrag, .emofloat, .emocombo, .emothrow, .emosplat, .emoghost, #cuppill, #rmbar, #watchrail').forEach((el) => el.remove());
+    // every game layer goes, whatever is mid-animation (OVERLAP-AUDIT.md T2): flights, Monopoly, bubbles, tips, pills
+    monoRun++;   // a Monopoly show still running settles its card counts without flying (see showMonopolyFly)
+    document.querySelectorAll('.flyres, .flywrap, .monoshow, .monoring, .robberdrag, .emofloat, .emocombo, .emothrow, .emosplat, .emoghost, .bcbubble, #pokenote, #cuppill, #rmbar, #watchrail').forEach((el) => el.remove());
     wrailSig = '';
     document.body.classList.remove('inlobby');
-    closeEmojiTray(); hideChip(); const mp = $('momentpill'); if (mp) mp.classList.add('hidden'); const rpr = $('rpsroot'); if (rpr) rpr.classList.add('hidden'); rpsBodySync(); rpsBoardClear();
+    closePopovers(); wtHideListen(); hideTradePrompt(); const mp = $('momentpill'); if (mp) mp.classList.add('hidden'); const rpr = $('rpsroot'); if (rpr) rpr.classList.add('hidden'); rpsBodySync(); rpsBoardClear();
     document.body.classList.remove('ingame', 'trading', 'gameover');
     hideOverlay();
   }

@@ -24,6 +24,14 @@
      on the wrong edges (corners pushed off the phone's long sides). Framed: all zero. */
   :root{--sa-t:env(safe-area-inset-top,0px); --sa-r:env(safe-area-inset-right,0px); --sa-b:env(safe-area-inset-bottom,0px); --sa-l:env(safe-area-inset-left,0px);}
   html.framed{--sa-t:0px; --sa-r:0px; --sa-b:0px; --sa-l:0px;}
+  /* LAYERS (v-NEXT overlap fix, OVERLAP-AUDIT.md). Every screen layer lives inside #app (app.js mounts pop-ups with
+     fxHost()), so these numbers are one scale, bottom to top. #app is position:fixed and therefore its own stacking
+     context: anything mounted on <body> instead would paint above ALL of it whatever its z-index (that put watcher
+     faces on the podium). Only the video sink #vholder and the update gate #appgate stay on body.
+     Numbers inside a component (a corner's badges, a card's buttons) are local and can stay small. */
+  :root{--z-watch:12; --z-rps:14; --z-rps-seat:15; --z-rps-hand:16; --z-bar:18; --z-pill:19; --z-rmbar:21; --z-bubble:22;
+    --z-reveal:25; --z-fly:26; --z-mono:27; --z-drag:28; --z-emo:29; --z-sheet:30; --z-radial:31; --z-radial-top:32; --z-podfx:33;
+    --z-title:40; --z-pop:44; --z-card:46; --z-ghost:47; --z-note:48; --z-count:50; --z-modal:60; --z-coach:80; --z-gate:200;}
   @font-face{
     font-family:'Fertigo'; font-display:swap;
     src:url('assets/fonts/fertigo_pro-webfont.woff') format('woff'),
@@ -82,6 +90,10 @@
     border:1px solid var(--gold-edge); border-radius:20px; padding:6px 16px; font-size:14px; font-weight:600;
     display:flex; align-items:center; gap:8px; box-shadow:0 3px 10px rgba(0,0,0,0.4); max-width:70vw; z-index:6;}
   .bdot{width:12px;height:12px;border-radius:50%;display:inline-block;border:1px solid #0008;}
+  #banner.bfit{white-space:nowrap; overflow:hidden; padding-left:12px; padding-right:12px;}   /* 5-6 players, narrow: fits between the inner seats (fitBanner) */
+  #banner.bfit .bphase{display:none;}
+  #banner.bfit .bname, #banner.bfit .bevent{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  #banner.bfit > *{flex:none;} #banner.bfit .bname, #banner.bfit .bevent{flex:0 1 auto;}
   /* soft turn timer + poke */
   .btimer{font-size:12.5px; font-weight:800; color:var(--muted); padding:1px 7px; border-radius:10px; background:rgba(255,255,255,0.06); font-variant-numeric:tabular-nums;}
   .btimer.low{color:#ffd76b;}
@@ -93,7 +105,7 @@
   @keyframes pokepulse{50%{transform:scale(1.08); box-shadow:0 0 12px rgba(233,196,90,0.9);}}
   .corner.poked{animation:pokeshake .6s ease;}
   @keyframes pokeshake{0%,100%{translate:0 0;} 20%{translate:-7px 0;} 40%{translate:7px 0;} 60%{translate:-5px 0;} 80%{translate:5px 0;}}
-  #pokenote{position:fixed; left:50%; top:36%; z-index:40; transform:translate(-50%,-50%) scale(0.6); opacity:0; pointer-events:none;
+  #pokenote{position:fixed; left:50%; top:36%; z-index:var(--z-note); transform:translate(-50%,-50%) scale(0.6); opacity:0; pointer-events:none;
     font-family:var(--serif); font-size:26px; color:#fff; padding:10px 22px; border-radius:16px; white-space:nowrap;
     background:rgba(120,30,20,0.92); border:1.5px solid var(--gold); box-shadow:0 6px 24px rgba(0,0,0,0.6); transition:opacity .2s, transform .25s cubic-bezier(.3,1.6,.6,1);}
   #pokenote.show{opacity:1; transform:translate(-50%,-50%) scale(1);}
@@ -158,14 +170,13 @@
   @keyframes robbump{0%{scale:1;} 25%{scale:1.45; rotate:-6deg;} 50%{scale:1.25; rotate:5deg;} 100%{scale:1; rotate:0deg;}}
   .robtoken{cursor:pointer;}
   /* rock-paper-scissors: who starts */
-  #rpsroot{position:fixed; inset:0; z-index:37; display:flex; align-items:center; justify-content:center; background:rgba(4,10,20,0.45);}
+  #rpsroot{position:fixed; inset:0; z-index:var(--z-rps); display:flex; align-items:center; justify-content:center; background:rgba(4,10,20,0.45);}
   #rpsroot.hidden{display:none;}
   /* talk while deciding who starts: the dim lets taps through (only the card catches them) and the corners
      (chat bubble, mic, portraits) plus the chat layers sit above it */
   #rpsroot{pointer-events:none;} #rpsroot .rpscard{pointer-events:auto;}
-  body.rpsup .corner{z-index:38;}   /* v237: body.rpsup/.rpsstrip are set by rpsBodySync (no :has(), which re-matched on every DOM change) */
-  body.rpsup .bcbubble, body.rpsup #wtlisten{z-index:39;}
-  body.rpsup #emotray, body.rpsup #msghist{z-index:40;}
+  body.rpsup .corner{z-index:var(--z-rps-seat);}   /* v237: body.rpsup/.rpsstrip are set by rpsBodySync (no :has(), which re-matched on every DOM change) */
+  /* (bubbles, the walkie pill, the tray and message history already sit above the who-starts dim on the layer scale) */
   .rpscard{width:min(470px,92vw); box-sizing:border-box; padding:16px 18px 14px; border-radius:16px; border:1.5px solid var(--gold);
     background:linear-gradient(180deg, rgba(74,46,18,0.97), rgba(36,20,7,0.97)); box-shadow:0 10px 34px rgba(0,0,0,0.6); color:var(--ink);
     display:flex; flex-direction:column; align-items:center; gap:10px;}
@@ -247,7 +258,7 @@
   .btn.lvbig{padding:15px; font-size:17px;}
   .lvhero .linkbtn{margin:0 auto;}
   .lvminis{display:flex; justify-content:space-between; gap:6px;}
-  .lvminis.left{justify-content:flex-start; gap:18px;}
+  .lvminis.left{justify-content:flex-start; gap:18px; flex-wrap:wrap; row-gap:10px;}   /* vNEXT: 5-6 playing wrap instead of spilling past the card */
   .lvmini{position:relative; display:flex; flex-direction:column; align-items:center; gap:4px; width:64px;}
   .lvminicrown{position:absolute; top:-13px; font-size:16px; z-index:1;}
   .lvmn{font-size:12px; font-weight:700; max-width:64px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
@@ -275,8 +286,10 @@
   .lvpk > span:first-child{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
   .lvpt{font-size:11.5px; color:#a8957a;}
   .lvlast{padding:8px 12px; border-radius:12px; background:rgba(233,196,90,0.12); border:1px solid rgba(233,196,90,0.35); font-size:13px;}
-  .lvseats{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
-  .lvminis.many{gap:2px;} .lvminis.many .lvmini{width:50px;}
+  .lvseats{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px;}   /* minmax: a long name can't push the right column off a 320 screen */
+  .lvminis.many{gap:2px;} .lvminis.many .lvmini{width:auto; flex:1 1 0; min-width:0; max-width:64px;}
+  .lvminis.many .face.md, .lvminis.many .lvopen{width:100%; max-width:48px; height:auto; aspect-ratio:1/1;}   /* 6 faces share the row (320 wide: they shrink) */
+  .lvminis.many .lvmn{max-width:100%;}   /* names stay under their own face */
   .lvseat{position:relative; min-height:132px; border-radius:18px; background:rgba(0,0,0,0.28); border:1.5px solid rgba(255,220,170,0.16); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; font-size:14.5px; padding:10px 6px;}
   .lvseat b{max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
   .lvseat.host{border-color:var(--gold);}
@@ -321,7 +334,7 @@
   .lvrdy.ok{color:#a8e09a;}
   .lvcpts{text-align:right; font-size:17px; color:#ffd76b;}
   #lv-sheet{position:absolute; inset:0; pointer-events:none; z-index:5;}
-  #st3host{position:fixed; inset:0; pointer-events:none; z-index:50;}   /* the Stats range sheet when Stats opens from the sign-in screen */
+  #st3host{position:fixed; inset:0; pointer-events:none; z-index:var(--z-count);}   /* the Stats range sheet when Stats opens from the sign-in screen */
   .lvdim{position:absolute; inset:0; background:rgba(5,3,1,0.6); pointer-events:auto;}
   .lvsheet{position:absolute; left:0; right:0; bottom:0; max-height:88%; overflow-y:auto; pointer-events:auto; border-radius:22px 22px 0 0;
     background:linear-gradient(180deg, #5a3618, #2e190b); border-top:1.5px solid #b8913f; padding:10px 18px calc(22px + var(--sa-b));
@@ -345,7 +358,7 @@
   .lvpts button.on{background:linear-gradient(180deg, #d8b258, #a9802a); color:#3a2400; border-color:#d8b258;}
   .lvpts button.auto{font-size:13.5px;}
   .lvpts.tcsecs{margin-top:8px;} .lvpts.tcsecs button{flex:1 1 0;}
-  .lvsw{display:grid; grid-template-columns:repeat(5, 1fr); gap:6px;}
+  .lvsw{display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:6px;}
   .lvswb{display:flex; flex-direction:column; align-items:center; gap:6px; background:none; border:none; color:var(--muted); font-size:11px; font-weight:700; cursor:pointer; font-family:inherit;}
   .lvswb i{width:48px; height:48px; border-radius:50%; border:3px solid transparent; display:flex; align-items:center; justify-content:center; font-style:normal;}
   .lvswb i.any{background:rgba(0,0,0,0.3); border:2px dashed #b8913f; color:var(--gold); font-size:12px; font-weight:800;}
@@ -373,7 +386,7 @@
   .quitnote{margin:6px 0 2px; padding:8px 12px; border-radius:10px; background:rgba(0,0,0,0.3); border:1px solid rgba(255,220,170,0.18); font-size:13px; line-height:1.4; color:var(--ink); text-align:left;}
   .quittag{font-size:11.5px; color:#f0a08f; font-weight:700; margin-left:4px;}
   /* the pinned rematch bar (over the results card and the board) */
-  #rmbar{position:fixed; z-index:45; left:50%; top:calc(var(--sa-t) + 8px); width:min(620px, 94vw); box-sizing:border-box;
+  #rmbar{position:fixed; z-index:var(--z-rmbar); left:50%; top:calc(var(--sa-t) + 8px); width:min(620px, 94vw); box-sizing:border-box;
     display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:16px; border:2px solid #ffd76b;
     background:linear-gradient(180deg, #6a4318, #3a2208); box-shadow:0 10px 30px rgba(0,0,0,0.6), 0 0 24px rgba(255,215,107,0.35); color:var(--ink);
     font-family:-apple-system, system-ui, 'Segoe UI', Roboto, sans-serif;
@@ -573,7 +586,7 @@
   .btn.pkgo[disabled]{opacity:0.6;}
   .pkwait{font-size:13.5px; font-weight:700; color:#e9dcc0; padding:6px 0;}
   .pklegend{font-size:12px; line-height:1.45; color:#e9dcc0; background:rgba(0,0,0,0.3); border-radius:10px; padding:7px 10px; text-align:center;}
-  .pkb{position:fixed; z-index:36; display:flex; flex-direction:column; align-items:center; gap:5px; pointer-events:none; animation:pkin .45s cubic-bezier(.3,1.5,.5,1);}
+  .pkb{position:fixed; z-index:var(--z-rps-hand); display:flex; flex-direction:column; align-items:center; gap:5px; pointer-events:none; animation:pkin .45s cubic-bezier(.3,1.5,.5,1);}
   @keyframes pkin{from{transform:scale(0.6) translateY(10px); opacity:0;} to{transform:none; opacity:1;}}
   .pkfan{display:flex;}
   .pkfan .pkc{margin-left:-7px;} .pkfan .pkc:first-child{margin-left:0;}
@@ -610,7 +623,7 @@
   .pcup b{font-family:-apple-system, system-ui, 'Segoe UI', Roboto, sans-serif; color:#ffd76b; font-size:14px; font-weight:800;}
   .corner.tl .pcup, .corner.bl .pcup, .corner.sa .pcup, .corner.sb .pcup{left:calc(100% + 28px);}
   .corner.tr .pcup, .corner.br .pcup, .corner.sc .pcup, .corner.sd .pcup{right:calc(100% + 28px);}
-  #cuppill{position:fixed; z-index:30; top:calc(var(--sa-t) + 50px); left:50%; transform:translateX(-50%); padding:3px 12px; border-radius:12px;
+  #cuppill{position:fixed; z-index:var(--z-pill); top:calc(var(--sa-t) + 50px); left:50%; transform:translateX(-50%); padding:3px 12px; border-radius:12px;
     background:rgba(0,0,0,0.55); border:1px solid rgba(233,196,90,0.5); font-size:12px; font-weight:800; color:#ffd76b; white-space:nowrap; pointer-events:none;}
   /* the choice, revealed to everyone: headline + the turn order it makes */
   .rpsfinal{width:min(560px,92vw); gap:12px; animation:rpsin .35s cubic-bezier(.3,1.6,.6,1);}
@@ -643,7 +656,7 @@
   .rpsorder{display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:center; font-size:13px; padding:7px 12px; border-radius:10px; background:rgba(0,0,0,0.3);}
   .rpsord{display:inline-flex; align-items:center; gap:4px; font-weight:700;} .rpsarr{color:var(--muted);}
   /* the reveal happens on the board: hands beside each corner, losers fade, winners glow */
-  .rpsb{position:fixed; z-index:36; width:72px; height:72px; border-radius:20px; display:flex; align-items:center; justify-content:center;
+  .rpsb{position:fixed; z-index:var(--z-rps-hand); width:72px; height:72px; border-radius:20px; display:flex; align-items:center; justify-content:center;
     background:rgba(40,22,8,0.92); border:1.5px solid rgba(255,255,255,0.3); box-shadow:0 6px 18px rgba(0,0,0,0.55); pointer-events:none;
     animation:rpsthrow .45s cubic-bezier(.3,1.6,.6,1);}
   @keyframes rpsthrow{0%{transform:scale(0.2) rotate(-25deg); opacity:0;} 100%{transform:scale(1) rotate(0); opacity:1;}}
@@ -655,7 +668,7 @@
   .rpsbtag{position:absolute; bottom:-18px; left:50%; transform:translateX(-50%); font-size:11px; color:#f3e6c8; background:rgba(0,0,0,0.6); border-radius:7px; padding:0 6px; white-space:nowrap;}
   .corner.rps-out{opacity:0.4 !important; filter:grayscale(0.8) !important;}
   .corner.rps-won{box-shadow:0 0 0 2px var(--gold), 0 0 18px rgba(233,196,90,0.8);}
-  .rpscrown{position:fixed; z-index:36; font-size:34px; line-height:1; transform:translate(-50%,-100%); pointer-events:none; animation:crownpop .6s cubic-bezier(.3,1.7,.6,1);
+  .rpscrown{position:fixed; z-index:var(--z-rps-hand); font-size:34px; line-height:1; transform:translate(-50%,-100%); pointer-events:none; animation:crownpop .6s cubic-bezier(.3,1.7,.6,1);
     filter:drop-shadow(0 3px 5px rgba(0,0,0,0.6));}
   @keyframes crownpop{0%{transform:translate(-50%,-40%) scale(0.2); opacity:0;} 100%{transform:translate(-50%,-100%) scale(1); opacity:1;}}
   .lobws{display:flex; flex-direction:column; gap:6px; margin:4px 2px;}
@@ -722,7 +735,7 @@
   .setbtn{padding:6px 12px; border-radius:10px; border:1px solid var(--gold-edge); background:rgba(0,0,0,0.3); color:var(--ink); font-size:13px; font-weight:700; cursor:pointer;}
   .setbtn:disabled{opacity:0.45; cursor:default;}
   /* coach marks: a spotlight on the real thing + a bubble pointing at it */
-  #coach{position:fixed; inset:0; z-index:80;}
+  #coach{position:fixed; inset:0; z-index:var(--z-coach);}
   .coachspot{position:fixed; border-radius:12px; pointer-events:none; transition:left .35s ease, top .35s ease, width .35s ease, height .35s ease;
     box-shadow:0 0 0 9999px rgba(6,4,2,0.74), 0 0 0 2px var(--gold), 0 0 22px 6px rgba(233,196,90,0.55); animation:coachglow 1.8s ease-in-out infinite;}
   @keyframes coachglow{50%{box-shadow:0 0 0 9999px rgba(6,4,2,0.74), 0 0 0 2px #fff3d6, 0 0 30px 10px rgba(233,196,90,0.75);}}
@@ -847,7 +860,7 @@
   @keyframes wteq{from{height:4px;} to{height:12px;}}
   .pwtmute{display:flex; background:#2b1b0b; border:1.5px solid #f0dcb0; color:#f0dcb0;}
   .pwtmute svg{width:13px; height:13px;}
-  #wtlisten{position:fixed; top:46px; left:50%; transform:translateX(-50%); z-index:30; display:flex; align-items:center; gap:9px;
+  #wtlisten{position:fixed; top:46px; left:50%; transform:translateX(-50%); z-index:var(--z-pill); display:flex; align-items:center; gap:9px;
     padding:4px 4px 4px 13px; border-radius:22px; background:linear-gradient(180deg,rgba(58,34,14,0.98),rgba(28,15,5,0.98));
     border:1.5px solid var(--gold-edge); box-shadow:0 8px 22px rgba(0,0,0,0.6); color:#f3e6c8; white-space:nowrap;
     font:700 14px/1 -apple-system, system-ui, 'Segoe UI', Roboto, sans-serif;}
@@ -857,7 +870,7 @@
   #wtlisten button svg{width:16px; height:16px;}
   @media (prefers-reduced-motion: reduce){ .pwteq i{animation:none; height:9px;} }
   /* recent-messages popover, anchored to a corner */
-  #msghist{position:fixed; z-index:34; width:max-content; min-width:170px; max-width:min(240px,60vw); background:linear-gradient(180deg,#3a220e,#1c0f05); color:#f3e6c8; box-sizing:border-box;
+  #msghist{position:fixed; z-index:var(--z-pop); width:max-content; min-width:170px; max-width:min(240px,60vw); background:linear-gradient(180deg,#3a220e,#1c0f05); color:#f3e6c8; box-sizing:border-box;
     border-radius:16px; padding:9px 12px 7px; box-shadow:0 8px 22px rgba(0,0,0,0.6); border:2px solid var(--gold-edge);}
   .mhscroll{max-height:52vh; overflow-y:auto;}
   .bcclose::after{content:''; position:absolute; inset:-9px;}   /* a bigger finger target than the drawn button */
@@ -918,11 +931,11 @@
   .logo{max-width:78%;max-height:96px;display:block;margin:0 auto 12px;}
 
   /* ---- resource icons flying from terrain to the producing player ---- */
-  .flyres{position:fixed; width:44px; height:44px; z-index:26; pointer-events:none; opacity:0;
+  .flyres{position:fixed; width:44px; height:44px; z-index:var(--z-fly); pointer-events:none; opacity:0;
     filter:drop-shadow(0 3px 6px rgba(0,0,0,0.6)); will-change:transform,opacity;}
   .flyres.fcard{width:40px; height:56px;}
   /* ---- Monopoly show (v250): centred announcement, then a tally while the cards fly in ---- */
-  .monoshow{position:fixed; left:50%; top:42%; z-index:27; pointer-events:none; display:flex; align-items:center; gap:clamp(12px,2.4vw,22px);
+  .monoshow{position:fixed; left:50%; top:42%; z-index:var(--z-mono); pointer-events:none; display:flex; align-items:center; gap:clamp(12px,2.4vw,22px);
     padding:clamp(12px,2.2vh,20px) clamp(16px,3vw,28px); border-radius:16px; border:2px solid var(--gold-edge);
     background:linear-gradient(rgba(74,42,17,0.95),rgba(40,22,8,0.97)), var(--wood-tex); background-size:cover;
     box-shadow:0 0 0 3px var(--pc), 0 18px 60px rgba(0,0,0,0.7); transform:translate(-50%,-50%);
@@ -945,7 +958,7 @@
   .monoshow .mtally.done .mnum{color:#9ef08a; display:inline-block; animation:monobump .5s ease-out;}
   .monoshow .mnone{font-size:clamp(14px,2.4vh,18px); color:#f1e6cf; font-weight:600;}
   @keyframes monobump{0%{transform:scale(1.45)} 100%{transform:scale(1)}}
-  .monoring{position:fixed; z-index:26; pointer-events:none; border-radius:12px; border:3px solid #e8473c;
+  .monoring{position:fixed; z-index:var(--z-fly); pointer-events:none; border-radius:12px; border:3px solid #e8473c;
     box-shadow:0 0 18px rgba(232,71,60,.8), inset 0 0 12px rgba(232,71,60,.5); animation:monoring .9s ease-in-out infinite alternate, monoringin .3s ease-out both;}
   .monoring.zero{border-color:#9aa4ad; box-shadow:0 0 10px rgba(154,164,173,.6);}
   .monoring.gain{border-color:#7ee06a; box-shadow:0 0 22px rgba(126,224,106,.9), inset 0 0 14px rgba(126,224,106,.5);}
@@ -956,7 +969,7 @@
   @keyframes monoring{from{opacity:1} to{opacity:.55}}
   @keyframes monoringin{from{transform:scale(1.25)} to{transform:scale(1)}}
   /* robber: the WRAPPER travels point-to-point as one eased motion; the inner img adds the arc lift + size hop */
-  .flywrap{position:fixed; z-index:26; pointer-events:none; will-change:transform; filter:drop-shadow(0 3px 6px rgba(0,0,0,0.6));}
+  .flywrap{position:fixed; z-index:var(--z-fly); pointer-events:none; will-change:transform; filter:drop-shadow(0 3px 6px rgba(0,0,0,0.6));}
   .flywrap img{position:absolute; left:0; top:0; opacity:1; will-change:transform;}
   @keyframes flyto{
     0%{transform:scale(0.3);opacity:0;}
@@ -975,14 +988,14 @@
 
   /* ---- big dice reveal at turn start, flies to the active corner ---- */
   /* the robber while it's being dragged onto a hex (follows the finger, lifted above it) */
-  .robberdrag{position:fixed; z-index:28; pointer-events:none; transform:translate(-50%,-72%);
+  .robberdrag{position:fixed; z-index:var(--z-drag); pointer-events:none; transform:translate(-50%,-72%);
     filter:drop-shadow(0 5px 7px rgba(0,0,0,0.55));}
   .hit.droptarget{fill-opacity:0.42 !important; stroke:#fff !important; stroke-opacity:0.95 !important; stroke-width:0.09 !important;}
-  #dicereveal{position:fixed; left:50%; top:44%; z-index:25; display:flex; gap:16px; pointer-events:none;}
+  #dicereveal{position:fixed; left:50%; top:44%; z-index:var(--z-reveal); display:flex; gap:16px; pointer-events:none;}
   #dicereveal.hidden{display:none;}
   #dicereveal img{width:78px; height:78px; filter:drop-shadow(0 6px 12px rgba(0,0,0,0.6));}
   /* game-start countdown: a big number pops over the lobby (above the menu, z>40), 3..2..1 */
-  #countdown{position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center; pointer-events:none;}
+  #countdown{position:fixed; inset:0; z-index:var(--z-count); display:flex; align-items:center; justify-content:center; pointer-events:none;}
   #countdown.hidden{display:none;}
   #countdown.overpod{background:radial-gradient(ellipse at 50% 50%, rgba(8,5,2,0.84) 0%, rgba(8,5,2,0.62) 45%, rgba(8,5,2,0.28) 78%);}
   #countdown{flex-direction:column;}
@@ -1040,7 +1053,7 @@
   /* subtle settings gear on the left edge */
   /* clear of the landscape notch/camera (safe-area) and a bit into the ocean (~30% from the edge) */
   /* only shown while the radial menu is open, so it sits ABOVE the radial (z-31) and stays solid */
-  #settingstab{position:fixed; left:calc(var(--sa-l) + 4vw); top:50%; transform:translateY(-50%); z-index:32; width:40px; height:40px;
+  #settingstab{position:fixed; left:calc(var(--sa-l) + 4vw); top:50%; transform:translateY(-50%); z-index:var(--z-radial-top); width:40px; height:40px;
     border-radius:50%; cursor:pointer; transition:transform .1s;
     display:flex; align-items:center; justify-content:center; font-size:22px; line-height:1; color:#f0dcb0;
     background:radial-gradient(circle at 40% 34%, #4a3a26, #170d04);
@@ -1105,7 +1118,7 @@
   #dicetab:active{transform:translateY(-50%) scale(0.92);}
   #dicetab.hidden{display:none;}
   /* ---- express yourself: emoji tray, bursts, reaction pill, suggested chip ---- */
-  #emotray{position:fixed; z-index:34; display:flex; flex-direction:column; gap:6px; padding:10px 12px; border-radius:16px; box-sizing:border-box;
+  #emotray{position:fixed; z-index:var(--z-pop); display:flex; flex-direction:column; gap:6px; padding:10px 12px; border-radius:16px; box-sizing:border-box;
     max-height:calc(100% - 12px); background:linear-gradient(180deg, rgba(58,34,14,0.97), rgba(28,15,5,0.97)); border:1.5px solid var(--gold-edge);
     box-shadow:0 10px 28px rgba(0,0,0,0.6); opacity:0; transform:scale(0.6); transition:opacity .14s, transform .16s cubic-bezier(.3,1.5,.6,1);}
   #emotray.from-left{transform-origin:left bottom;} #emotray.from-right{transform-origin:right bottom;}
@@ -1177,13 +1190,13 @@
     padding:0; cursor:pointer; transition:transform .08s;}
   .emobtn:active{transform:scale(1.3);}
   .emobtn.more{color:var(--gold); font-size:20px; font-weight:800; background:rgba(255,220,170,0.10);}
-  .emofloat{position:fixed; z-index:35; font-size:30px; line-height:1; pointer-events:none; margin:-15px 0 0 -15px;
+  .emofloat{position:fixed; z-index:var(--z-emo); font-size:30px; line-height:1; pointer-events:none; margin:-15px 0 0 -15px;
     animation:emofloat 1.7s cubic-bezier(.2,.7,.3,1) forwards; opacity:0;}
   @keyframes emofloat{
     0%{opacity:0; transform:translate(0,0) scale(0.4) rotate(0);}
     15%{opacity:1; transform:translate(calc(var(--dx)*0.2),calc(var(--dy)*0.2)) scale(1.25) rotate(var(--rot));}
     100%{opacity:0; transform:translate(var(--dx),var(--dy)) scale(0.9) rotate(var(--rot));}}
-  .emocombo{position:fixed; z-index:36; transform:translate(-50%,-50%); pointer-events:none; white-space:nowrap;
+  .emocombo{position:fixed; z-index:var(--z-emo); transform:translate(-50%,-50%); pointer-events:none; white-space:nowrap;
     font-weight:800; font-size:15px; color:#fff; padding:2px 8px; border-radius:12px; background:rgba(0,0,0,0.55); text-shadow:0 1px 2px #000;}
   .emocombo.pop{animation:emopop .22s ease;}
   @keyframes emopop{0%{transform:translate(-50%,-50%) scale(1.5);} 100%{transform:translate(-50%,-50%) scale(1);}}
@@ -1191,8 +1204,11 @@
     padding:4px 12px; border-radius:16px; background:rgba(0,0,0,0.6); border:1px solid rgba(255,220,170,0.25);
     font-size:12.5px; color:var(--ink); white-space:nowrap; max-width:80vw; transition:opacity .25s;}
   body.hascuppill #momentpill{top:78px;}   /* under the cup / friendly pill, not beneath it */
+  /* the walkie "X is talking · Listen" pill takes the top-centre spot; the cup and moment pills step down under it */
+  body.haswt #cuppill{top:calc(var(--sa-t) + 86px);} body.haswt #momentpill{top:84px;} body.haswt.hascuppill #momentpill{top:114px;}
   .btimer,.bpoke,.bphase{white-space:nowrap;}
   .bname{display:inline-block; max-width:8.5em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:bottom;}
+  .bname.bsname{max-width:none;}   /* a spectator's "Kay's turn" */
   #momentpill.hidden{display:none;} #momentpill.out{opacity:0;}
   #momentpill.bump{transform:translateX(-50%) scale(1.06);}
   #momentpill .mpt{color:var(--muted); overflow:hidden; text-overflow:ellipsis;}
@@ -1200,15 +1216,15 @@
   /* text-symbol 'emoji' (♞) take the text colour: keep them light on the dark tray and over the sea */
   .emobtn, .emofloat, .emothrow, .emosplat, .emoghost{color:#f3e6c8;}
   .emohint{flex-basis:100%; text-align:center; font-size:11px; color:var(--muted); padding:3px 0 1px;}
-  .emoghost{position:fixed; z-index:41; font-size:38px; line-height:1; transform:translate(-50%,-70%); pointer-events:none; filter:drop-shadow(0 4px 6px rgba(0,0,0,0.5));}
-  .emothrow{position:fixed; z-index:36; font-size:32px; line-height:1; pointer-events:none;}
-  .emosplat{position:fixed; z-index:36; font-size:34px; line-height:1; pointer-events:none; animation:splat 3.2s ease forwards;}
+  .emoghost{position:fixed; z-index:var(--z-ghost); font-size:38px; line-height:1; transform:translate(-50%,-70%); pointer-events:none; filter:drop-shadow(0 4px 6px rgba(0,0,0,0.5));}
+  .emothrow{position:fixed; z-index:var(--z-emo); font-size:32px; line-height:1; pointer-events:none;}
+  .emosplat{position:fixed; z-index:var(--z-emo); font-size:34px; line-height:1; pointer-events:none; animation:splat 3.2s ease forwards;}
   @keyframes splat{0%{transform:translate(-50%,-50%) scale(1.9);} 8%{transform:translate(-50%,-50%) scale(0.85);} 14%{transform:translate(-50%,-50%) scale(1.05);}
     20%,80%{transform:translate(-50%,-50%) scale(1); opacity:1;} 100%{transform:translate(-50%,-50%) scale(1); opacity:0;}}
   .corner.hit{animation:hitwobble .45s ease;}
   @keyframes hitwobble{0%,100%{rotate:0deg;} 25%{rotate:-4deg;} 50%{rotate:3deg;} 75%{rotate:-2deg;}}
   .corner.throwtarget{outline:3px solid var(--gold); outline-offset:2px;}
-  #reactchip{position:fixed; z-index:34; display:flex; align-items:center; gap:6px; height:34px; padding:0 12px 0 9px; cursor:pointer;
+  #reactchip{position:fixed; z-index:var(--z-pop); display:flex; align-items:center; gap:6px; height:34px; padding:0 12px 0 9px; cursor:pointer;
     border-radius:17px; background:rgba(28,15,5,0.82); border:1.5px dashed rgba(233,196,90,0.9); color:#f3e6c8; font-weight:800; font-size:14px;
     overflow:hidden; opacity:0; transform:scale(0.6); transition:opacity .15s, transform .2s cubic-bezier(.3,1.6,.6,1), background .15s;
     box-shadow:0 3px 10px rgba(0,0,0,0.45);}
@@ -1274,7 +1290,7 @@
   @keyframes tabpulse{
     0%,100%{transform:translateY(-50%) scale(1); filter:drop-shadow(-2px 3px 5px rgba(0,0,0,0.5));}
     50%{transform:translateY(-50%) scale(1.09); filter:drop-shadow(-2px 3px 5px rgba(0,0,0,0.5)) drop-shadow(0 0 7px rgba(233,196,90,0.95));}}
-  #radialroot{position:fixed; inset:0; z-index:31; display:flex; align-items:center; justify-content:center;}
+  #radialroot{position:fixed; inset:0; z-index:var(--z-radial); display:flex; align-items:center; justify-content:center;}
   #radialroot.hidden{display:none;}
   #radialback{position:absolute; inset:0; background:rgba(0,0,0,0.5); animation:fadein .15s ease;}
   #radialwrap{position:relative; width:0; height:0;}
@@ -1468,13 +1484,13 @@
   .lobrow .tnm > span:nth-child(2){overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}   /* the name (a pref dot may follow) */
   /* ===== broadcast message banner (top-centre, ephemeral) ===== */
   /* v254: shown when this build is below version.json's minimum (APPGATE in app.js) */
-  #appgate{position:fixed; left:50%; top:calc(var(--sa-t, 0px) + 58px); transform:translateX(-50%); z-index:10000; display:none;
+  #appgate{position:fixed; left:50%; top:calc(var(--sa-t, 0px) + 58px); transform:translateX(-50%); z-index:10000; display:none; width:max-content; box-sizing:border-box;   /* max-content: left:50% alone caps a box at half the screen */
     align-items:center; gap:12px; max-width:92vw; padding:8px 8px 8px 16px; border-radius:22px; color:#f4e7c8; font-size:14px;
     background:linear-gradient(180deg, rgba(44,30,15,0.98), rgba(24,16,7,0.98)); border:1px solid var(--gold-edge); box-shadow:0 6px 22px rgba(0,0,0,0.55);}
   #appgate.show{display:flex;}
   #appgate .btn{margin:0; padding:8px 16px; white-space:nowrap;}
   #bctoast{position:fixed; left:50%; top:calc(var(--sa-t) + 10px); transform:translateX(-50%) translateY(-14px);
-    z-index:34; display:flex; align-items:center; gap:8px; max-width:86vw; pointer-events:none;
+    z-index:var(--z-note); display:flex; align-items:center; gap:8px; max-width:86vw; pointer-events:none;
     background:linear-gradient(180deg, rgba(44,30,15,0.97), rgba(24,16,7,0.97)); border:1px solid var(--gold-edge);
     border-radius:22px; padding:6px 16px 6px 6px; color:#f4e7c8; font-size:14px; opacity:0; visibility:hidden;
     box-shadow:0 6px 22px rgba(0,0,0,0.55); transition:opacity .2s ease, transform .2s ease, visibility .2s;}
@@ -1482,11 +1498,12 @@
   #bctoast .bcname{font-weight:800; color:var(--gold); flex:0 0 auto;}
   #bctoast .bctext{overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0;}
   /* ===== broadcast chat bubble (anchored to the speaker's corner) ===== */
-  .bcbubble{position:fixed; z-index:33; max-width:min(220px,56vw); background:#f6ecd2; color:#2a1c0c;
+  .bcbubble{position:fixed; z-index:var(--z-bubble); max-width:min(220px,56vw); background:#f6ecd2; color:#2a1c0c;
     border:1.5px solid var(--gold-edge); border-radius:13px; padding:8px 24px 8px 12px; font-size:13px; font-weight:600;
     line-height:1.25; box-shadow:0 6px 18px rgba(0,0,0,0.5); opacity:0; transform:scale(0.7);
     transition:opacity .16s ease, transform .16s cubic-bezier(.2,.9,.3,1.35);}
   .bcbubble.in{opacity:1; transform:scale(1);}
+  .bcbubble{pointer-events:none;} .bcbubble button{pointer-events:auto;}   /* the text lets taps through to the board; × and ▶ still work */
   .bcbubble.out{opacity:0; transform:scale(0.85);}
   .bcbubble .bctext{word-break:break-word;}
   .bcbubble.b-top{transform-origin:top;} .bcbubble.b-bot{transform-origin:bottom;}
@@ -1516,7 +1533,7 @@
   .profname{display:flex; gap:8px; align-items:center;}
   /* preferred-color picker: four swatches + a "no preference" pill */
   .prefrow{display:flex; align-items:center; gap:10px; margin:4px 0 12px;}
-  .prefsw{width:38px; height:38px; border-radius:50%; border:2px solid rgba(0,0,0,0.45); cursor:pointer; padding:0;
+  .prefsw{flex:none; width:38px; height:38px; border-radius:50%; border:2px solid rgba(0,0,0,0.45); cursor:pointer; padding:0;
     box-shadow:inset 0 2px 4px rgba(255,255,255,0.25), 0 2px 5px rgba(0,0,0,0.45);}
   .prefsw.on{border-color:#fff; box-shadow:0 0 0 3px var(--gold), inset 0 2px 4px rgba(255,255,255,0.25), 0 2px 5px rgba(0,0,0,0.45);}
   .prefsw:active{transform:scale(0.92);}
@@ -1533,7 +1550,7 @@
   .profname .authin{flex:1 1 auto; min-width:0; margin:0;}
   .profname .btn{flex:0 0 auto; padding:11px 16px;}
   /* ===== photo cropper ===== */
-  #cropper{position:fixed; inset:0; z-index:60; background:rgba(8,5,2,0.93); display:flex; align-items:center; justify-content:center; padding:16px;}
+  #cropper{position:fixed; inset:0; z-index:var(--z-modal); background:rgba(8,5,2,0.93); display:flex; align-items:center; justify-content:center; padding:16px;}
   #cropper.hidden{display:none;}
   .cropwrap{display:flex; flex-direction:column; align-items:center; gap:14px; width:min(420px,94vw);}
   .cropwrap h3{color:var(--gold); font-family:var(--serif); margin:0;}
@@ -1741,7 +1758,7 @@
   .tbadge.wait{background:#6b6b6b; font-size:12px;}
   /* offerer prompt bar (online): the offer + New offer / Cancel, or a tapped response + Trade */
   #tradeprompt{position:fixed; left:50%; bottom:calc(56px + var(--sa-b));   /* above the hand bar: you still see your cards */
-    transform:translateX(-50%); z-index:30;
+    transform:translateX(-50%); z-index:var(--z-bar);
     display:none; flex-direction:column; align-items:center; gap:7px; max-width:94vw;
     background:linear-gradient(rgba(60,34,12,0.95),rgba(34,19,7,0.97)), var(--wood-tex); background-size:cover;
     border:1.5px solid var(--gold-edge); border-radius:12px; padding:10px 16px; box-shadow:0 6px 20px rgba(0,0,0,0.55);}
@@ -1881,7 +1898,7 @@
     border-radius:10px;padding:8px 14px;text-align:center;}
 
   /* overlays */
-  #overlay{position:fixed; inset:0; background:rgba(0,0,0,0.55); display:flex; align-items:center; justify-content:center; z-index:30;
+  #overlay{position:fixed; inset:0; background:rgba(0,0,0,0.55); display:flex; align-items:center; justify-content:center; z-index:var(--z-sheet);
     animation:fadein .18s ease;}
   #overlay.hidden{display:none;}
   @keyframes fadein{from{opacity:0} to{opacity:1}}
@@ -1957,6 +1974,13 @@
   .pod .phead h2{margin:0; font-family:var(--serif); font-weight:400; font-size:26px; line-height:1.15; color:#ffd76b; text-shadow:0 2px 0 #6b3d0e; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   .pdom{flex:none; font-family:var(--serif); font-size:11px; letter-spacing:1.5px; color:#2a1605; background:linear-gradient(180deg,#ffd76b,#d8a52f); border-radius:7px; padding:2px 7px;}
   .pasks{position:absolute; left:14px; top:44px; z-index:5;} .pasks:empty{display:none;}
+  .podwatch{display:flex; align-items:center; gap:5px; margin-left:auto; flex:none;} .podwatch:empty{display:none;}
+  .podwatch .pwl{font-size:13px; opacity:0.8; margin-right:1px;}
+  .podwatch .pwf{position:relative; width:30px; height:30px; border-radius:50%; overflow:hidden; cursor:pointer; flex:none; border:1.5px solid rgba(255,215,107,0.7); box-shadow:0 2px 5px rgba(0,0,0,0.5);}
+  .podwatch .pwf .face{width:100%; height:100%; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; background:#4a3420; color:#f3e6c8;}
+  .podwatch .pwf .face img{width:100%; height:100%; object-fit:cover;}
+  .podwatch .pwf .vvid{border-radius:50%;}
+  .podwatch .pwmore{font-size:12px; font-weight:800; color:#e9c45a;}
   .pnotes{flex:none; display:flex; flex-direction:column; gap:4px;}
   .pnote{font-size:11px; line-height:1.3; color:rgba(243,230,207,0.8);}
   .pod .pprac{margin:0; padding:2px 0; font-size:11px; text-align:left; color:#ffd76b; text-decoration:underline;}
@@ -2074,8 +2098,8 @@
   .dot{width:12px;height:12px;border-radius:50%;display:inline-block;border:1px solid #000;}
 
   #toast{position:fixed; left:50%; bottom:150px; transform:translateX(-50%) translateY(16px);
-    background:#000d;color:#fff;padding:9px 15px;border-radius:20px;font-size:13px;opacity:0;transition:.2s;z-index:40;
-    pointer-events:none;max-width:86%;text-align:center;border:1px solid var(--gold-edge);}
+    background:#000d;color:#fff;padding:9px 15px;border-radius:20px;font-size:13px;opacity:0;transition:.2s;z-index:var(--z-note);
+    pointer-events:none;max-width:86%;text-align:center;border:1px solid var(--gold-edge);width:max-content;box-sizing:border-box;}
   #toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 
   /* Orientation locks (touch devices only — desktop is unaffected): every pre-game screen
@@ -2089,9 +2113,10 @@
   #rotate p{color:#e8d9bf; max-width:300px;}
   #rotate .r-land, #rotate .r-port{display:none;}
   @media (orientation:portrait) and (pointer:coarse){   /* in a game + portrait -> rotate to landscape */
-    body.ingame #stage, body.ingame #overlay, body.ingame #confirmbar, body.ingame #radialroot,
-    body.ingame #radialtab, body.ingame #endtab, body.ingame #dicetab, body.ingame #trophytab, body.ingame #emotray, body.ingame #reactchip, body.ingame .emoghost, body.ingame #rpsroot, body.ingame .rpsb, body.ingame .rpscrown, body.ingame #cuppill, body.ingame #rmbar, body.ingame .pkb, body.ingame #settingstab, body.ingame #dicereveal, body.ingame .monoshow, body.ingame .monoring, body.ingame #toast, body.ingame #tradeprompt, body.ingame .bcbubble, body.ingame #msghist, body.ingame #pokenote, body.ingame .emofloat, body.ingame .emothrow, body.ingame .emosplat, body.ingame .emocombo, body.ingame #watchrail{display:none !important;}
-    body.ingame #rotate{display:flex !important; position:fixed; inset:0; z-index:200; flex-direction:column; align-items:center; justify-content:center;
+    /* the gate is the top layer of the one scale (every pop-up is mounted inside #app), so it covers them all by itself;
+       the board is still switched off behind it (no point painting it) */
+    body.ingame #stage{display:none !important;}
+    body.ingame #rotate{display:flex !important; position:fixed; inset:0; z-index:var(--z-gate); flex-direction:column; align-items:center; justify-content:center;
       gap:16px; background:radial-gradient(120% 120% at 50% 40%, #1f4f74, #0a2336); text-align:center; padding:24px;}
     body.ingame #rotate .r-land{display:block;}
   }
@@ -2099,7 +2124,7 @@
   @media (orientation:landscape) and (hover:none) and (pointer:coarse) and (max-width:1000px){   /* menu held sideways -> rotate to portrait */
     body:not(.ingame) #title, body:not(.ingame) #overlay, body:not(.ingame) #cropper,
     body:not(.ingame) #toast, body:not(.ingame) #bctoast{display:none !important;}
-    body:not(.ingame) #rotate{display:flex !important; position:fixed; inset:0; z-index:200; flex-direction:column; align-items:center; justify-content:center;
+    body:not(.ingame) #rotate{display:flex !important; position:fixed; inset:0; z-index:var(--z-gate); flex-direction:column; align-items:center; justify-content:center;
       gap:16px; background:radial-gradient(120% 120% at 50% 40%, #5a3a18, #221206); text-align:center; padding:24px;}
     body:not(.ingame) #rotate .r-port{display:block;}
   }
@@ -2127,7 +2152,7 @@
   /* ---- title / menu scene (matches the app: cloth banner + wood table) ---- */
   /* inset:0 pins the title to the viewport; using a 100dvh height instead lets the
      mobile keyboard shrink it and not restore, leaving the blue stage showing below. */
-  #title{position:fixed; inset:0; z-index:40;
+  #title{position:fixed; inset:0; z-index:var(--z-title);
     /* iOS standalone PWA pins bottom:0 to the safe-area edge, leaving the sea/blue
        showing under the home indicator — extend the wood past it so it fills. */
     bottom:calc(0px - var(--sa-b));
@@ -2219,7 +2244,13 @@
   .watchtag .vpic{cursor:pointer;}
   .vpic.vmini .vb.vcam, .speceye .vb.vcam{display:none;}
   /* watchers around the island (one size everywhere): a full-screen click-through layer, each face placed by placeWatchers */
-  #watchrail{position:fixed; inset:0; z-index:12; pointer-events:none; transition:opacity .25s;}
+  #watchrail{position:fixed; inset:0; z-index:var(--z-watch); pointer-events:none; transition:opacity .25s;}
+  /* end of game (podium, cup card): chat and emoji stay readable above the card (it's the GG moment); the floating
+     watcher faces step aside, the podium draws them itself (.podwatch) */
+  #overlay.endmode:not(.hidden) ~ .bcbubble, #overlay.endmode:not(.hidden) ~ .emofloat, #overlay.endmode:not(.hidden) ~ .emocombo,
+  #overlay.endmode:not(.hidden) ~ .emothrow, #overlay.endmode:not(.hidden) ~ .emosplat{z-index:var(--z-podfx);}
+  #overlay.podmode:not(.hidden) ~ #watchrail{visibility:hidden;}
+  #overlay.endmode:not(.hidden) ~ #rmbar{visibility:hidden;}   /* the podium and the cup card carry the rematch / ready controls themselves */
   #watchrail.zfade{opacity:0.18;} #watchrail.zfade .wseat{pointer-events:none;}
   body:not(.ingame) #watchrail{display:none;}
   #watchrail .wseat{position:absolute; left:0; top:0; width:44px; display:flex; flex-direction:column; align-items:center; pointer-events:auto;}
@@ -2259,7 +2290,7 @@
   .vchip{position:relative; display:flex; align-items:center; gap:8px; justify-content:center; padding:11px 14px; border-radius:14px; border:1.5px solid var(--gold-edge);
     background:rgba(0,0,0,0.3); color:#e9c45a; font:inherit; font-weight:750; font-size:14px; width:100%;}
   .vchip svg{width:18px; height:18px;} .vchipface{margin-left:6px;} .vchipface .face{width:30px; height:30px;}
-  #vcard{position:fixed; z-index:36; width:min(240px,70vw); background:linear-gradient(180deg,#3a220e,#1c0f05); color:#f3e6c8; border-radius:16px; padding:10px 12px; box-sizing:border-box;
+  #vcard{position:fixed; z-index:var(--z-card); width:min(240px,70vw); background:linear-gradient(180deg,#3a220e,#1c0f05); color:#f3e6c8; border-radius:16px; padding:10px 12px; box-sizing:border-box;
     box-shadow:0 8px 22px rgba(0,0,0,0.6); border:2px solid var(--gold-edge);}
   /* v221: one popup style: a small pointer back to the picture you tapped, a thumb-sized close */
   #vcard::after, #msghist::after{content:''; position:absolute; left:calc(var(--px,20px) - 8px); width:13px; height:13px; transform:rotate(45deg); display:none; pointer-events:none;}
@@ -2267,7 +2298,6 @@
   #vcard.pup::after, #msghist.pup::after{display:block; bottom:-9px; background:#1c0f05; border-right:2px solid var(--gold-edge); border-bottom:2px solid var(--gold-edge);}
   .popx{position:absolute; top:2px; right:2px; width:32px; height:32px; border:0; padding:0; background:none; color:#e9c45a; font-size:22px; line-height:32px; font-weight:700; cursor:pointer; z-index:2;}
   .popx::after{content:''; position:absolute; inset:-6px;}   /* 44px finger target */
-  body.rpsup #vcard{z-index:40;}
   .vch{font-weight:800; color:#e9c45a; font-size:12px; text-transform:uppercase; letter-spacing:0.04em; margin:2px 30px 8px 0; line-height:20px;}
   .vcrow{display:flex; gap:8px;}
   .vcbig{flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; padding:10px 6px 9px; border-radius:12px; background:#4a3a1c; border:1.5px solid #b8913f; color:#f3e6c8; font:inherit;}
@@ -2282,7 +2312,7 @@
   .vcnote{font-size:11px; color:#cbb991; margin:6px 0 0; line-height:1.35;}
   .vmuterow{display:flex; align-items:center; gap:8px; width:100%; margin:2px 0 4px; padding:8px 10px; border-radius:10px; border:1.5px solid #b8913f; background:#4a3a1c; color:#f3e6c8; font:inherit; font-weight:750; font-size:13px; text-align:left;}
   .vmuterow svg{width:17px; height:17px; color:#e9c45a; flex:none;}
-  #vask{position:fixed; inset:0; z-index:60; background:rgba(6,3,1,0.6); display:flex; align-items:flex-end; justify-content:center;}
+  #vask{position:fixed; inset:0; z-index:var(--z-modal); background:rgba(6,3,1,0.6); display:flex; align-items:flex-end; justify-content:center;}
   .vaskcard{width:min(440px,100%); max-height:100%; overflow-y:auto; background:linear-gradient(180deg,#3a220e,#1c0f05); border-top:1.5px solid #b8913f; border-radius:22px 22px 0 0;
     padding:20px 18px calc(var(--sa-b) + 22px); color:#f3e6c8; box-shadow:0 -10px 30px rgba(0,0,0,0.6);}
   .vaskh{font-family:var(--font-display, inherit); font-weight:800; font-size:20px; color:#e9c45a; margin-bottom:4px;}
@@ -2791,6 +2821,11 @@
   let animateDice = false;   // set true on a roll, consumed by dice()
   let justPlaced = null;     // {kind:'v'|'e', id} of the most recent placement, for pop-in
   const $ = (id) => document.getElementById(id);
+  // Every pop-up layer (watchers, bubbles, tray, popovers, flights, tips, bars...) mounts here, inside #app, so the
+  // z-index scale in index.html (--z-*) is one scale. #app is position:fixed, i.e. its own stacking context: a layer
+  // on <body> would paint above all of #app (sheets, podium, rotate gate) whatever its z-index. Body keeps only the
+  // video sink (#vholder) and the update gate (#appgate).
+  const fxHost = () => $('app') || document.body;
   const vX = (id) => state.board.vertices[id].x;
   const vY = (id) => state.board.vertices[id].y;
 
@@ -2985,9 +3020,9 @@
         <button class="qbtn" onclick="CATAN.qRoll()">Throw the dice</button>
         <button class="qbtn" onclick="CATAN.qMap()">Show game map</button>
       </div></div>`;
-    o.classList.remove('hidden', 'menu', 'devmode', 'trademode');
+    o.classList.remove('hidden', 'menu', 'devmode', 'trademode', 'podmode', 'podintro', 'endmode');
     o.classList.add('qmode');
-    document.body.classList.remove('trading');
+    document.body.classList.remove('trading'); closePopovers();
     $('radialtab').classList.add('hidden');   // no left-arrow tab behind the question
     endHide();
   }
@@ -3406,7 +3441,7 @@
     img.src = ASSETS.robber; img.className = 'robberdrag';
     img.style.width = (m ? 0.84 * m.a : 60) + 'px'; img.style.height = (m ? 0.95 * m.a : 68) + 'px';
     img.style.left = e.clientX + 'px'; img.style.top = e.clientY + 'px';
-    document.body.appendChild(img);
+    fxHost().appendChild(img);
     robberDrag = { img, over: undefined };
     // v237: never redraw the board here: that removed the robber under the finger, and inside a frame (the sideways
     // board) Chrome then delivered no more moves or the lift, stranding the copy in the sea. Hide it by class instead,
@@ -3556,7 +3591,7 @@
     // which game of the cup this is, under the banner
     let pill = $('cuppill');
     if ((state.cup || state.friendly) && state.phase !== 'ended') {
-      if (!pill) { pill = document.createElement('div'); pill.id = 'cuppill'; document.body.appendChild(pill); }
+      if (!pill) { pill = document.createElement('div'); pill.id = 'cuppill'; fxHost().appendChild(pill); }
       pill.innerHTML = state.cup ? `🏆 ${escapeHtml(cupTitle(state.cup))} · game <span class="rpsn">${state.cup.n}</span> of <span class="rpsn">${state.cup.games}</span>${state.friendly ? ' · 🤝 friendly' : ''}`
         : PRACTICE.on ? '🧪 Practice game · only you see this' : '🤝 Friendly game · not in stats';
       if (state.tc) pill.innerHTML += ` · ⏳ <span class="rpsn">${state.tc.s}</span> s turns`;
@@ -3571,7 +3606,7 @@
   // v221: with the bigger voice corners, keep the bottom bar (your resources, or the watcher's strip) between the
   // two bottom corners and their luck gauges, so nothing from a corner sits on it. Squeezes the gaps first.
   let fitDockQ = 0;   // v237: many redraws in one frame share one fit
-  function fitDockSoon() { if (fitDockQ) return; fitDockQ = requestAnimationFrame(() => { fitDockQ = 0; fitDock(); }); }
+  function fitDockSoon() { if (fitDockQ) return; fitDockQ = requestAnimationFrame(() => { fitDockQ = 0; fitDock(); if ($('p-sb') && $('p-sb').style.display !== 'none') fitBanner(); }); }   // the top seats settle after a redraw: re-fit the bar between them
   function fitDock() {
     // v237: READ everything first, then WRITE once, and skip when nothing moved. The old version reset styles, measured,
     // set, measured again in a loop, every second and after every redraw: each measure forced a full page layout
@@ -3584,14 +3619,14 @@
     if (mr && et && et.offsetWidth) { const er = et.getBoundingClientRect(); mr = { left: Math.min(mr.left, er.left), top: Math.min(mr.top, er.top), bottom: Math.max(mr.bottom, er.bottom) }; }   // the right dice clear End turn too
     const dice = [...document.querySelectorAll('.corner.tr .pdice, .corner.br .pdice, .corner.sd .pdice')].map((x) => ({ x, r: x.getBoundingClientRect(), ml: parseFloat(x.style.marginLeft) || 0 }));
     let lim = 0;
-    if (vl) document.querySelectorAll('.corner.bl, .corner.br').forEach((c) => {
+    document.querySelectorAll('.corner.bl, .corner.br').forEach((c) => {   // vNEXT: without a call too (long names widen the plaques)
       if (c.style.display === 'none' || !c.offsetWidth) return;
       [c, c.querySelector('.pluck')].forEach((e) => { if (!e) return; const r = e.getBoundingClientRect(); if (r.width) lim = Math.max(lim, c.classList.contains('bl') ? r.right : W - r.left); });
     });
     const spec = !!h.querySelector('.spechand'), kids = spec ? [] : [...h.children];
     const cs = kids.length ? getComputedStyle(h) : null;
     const pad = cs ? (parseFloat(cs.borderLeftWidth) || 0) + (parseFloat(cs.borderRightWidth) || 0) : 0;
-    const kw = kids.reduce((a, k) => a + k.getBoundingClientRect().width, 0);
+    const zc = parseFloat(h.style.zoom) || 1, kw = kids.reduce((a, k) => a + k.getBoundingClientRect().width, 0) / zc;   // natural widths (zoom undone)
     const sel = h.querySelector('.specsel'), selMore = !!sel && sel.scrollWidth > sel.clientWidth + 2;
     // writes (only when they change)
     const set = (el, k, v) => { if (el.style[k] !== v) el.style[k] = v; };
@@ -3600,7 +3635,7 @@
       if (mr) { const right = r.right - ml; if (right > mr.left - 6 && r.bottom > mr.top - 4 && r.top < mr.bottom + 4) want = -(right - mr.left + 8) + 'px'; }
       set(x, 'marginLeft', want);
     });
-    if (!vl || !lim) { set(d, 'maxWidth', ''); set(h, 'gap', ''); set(h, 'paddingLeft', ''); set(h, 'paddingRight', ''); return; }
+    if (!lim) { set(d, 'maxWidth', ''); set(h, 'gap', ''); set(h, 'paddingLeft', ''); set(h, 'paddingRight', ''); set(h, 'zoom', ''); return; }
     const room = W - 2 * (lim + 8);
     set(d, 'maxWidth', room + 'px');
     if (!spec) {
@@ -3608,8 +3643,12 @@
       for (const g of [30, 24, 18, 14, 10]) { if (kw + g * Math.max(0, kids.length - 1) + 2 * 38 + pad <= room) { gap = g; break; } gap = g; }
       if (kw + gap * Math.max(0, kids.length - 1) + 2 * 38 + pad > room) sidePad = 12;
       set(h, 'gap', gap + 'px'); set(h, 'paddingLeft', sidePad === 38 ? '' : sidePad + 'px'); set(h, 'paddingRight', sidePad === 38 ? '' : sidePad + 'px');
-      if (sidePad === 12 && h.scrollWidth > room) { set(h, 'paddingLeft', '6px'); set(h, 'paddingRight', '6px'); }   // one check, only on the tightest phones
-    }
+      if (sidePad === 12 && kw + gap * Math.max(0, kids.length - 1) + 24 + pad > room) { sidePad = 6; set(h, 'paddingLeft', '6px'); set(h, 'paddingRight', '6px'); }   // only on the tightest phones
+      // vNEXT: still wider than the gap between the plaques (long names, 568-wide phones): shrink the whole bar a little
+      // rather than run it under a plaque (OVERLAP-AUDIT G9)
+      const need = kw + gap * Math.max(0, kids.length - 1) + 2 * sidePad + pad;
+      set(h, 'zoom', need > room ? Math.max(0.7, room / need).toFixed(3) : '');
+    } else set(h, 'zoom', '');
     if (sel) sel.classList.toggle('more', selMore);
   }
   window.addEventListener('resize', () => fitDockSoon());
@@ -3793,7 +3832,7 @@
   }
   function coachPaint() {
     let el = $('coach');
-    if (!el) { el = document.createElement('div'); el.id = 'coach'; el.innerHTML = '<div class="coachspot"></div><div class="coachtip"></div>'; document.body.appendChild(el); }
+    if (!el) { el = document.createElement('div'); el.id = 'coach'; el.innerHTML = '<div class="coachspot"></div><div class="coachtip"></div>'; fxHost().appendChild(el); }
     const st = coach.steps[coach.i], last = coach.i === coach.steps.length - 1;
     const dots = coach.steps.map((_, k) => `<i class="${k === coach.i ? 'on' : ''}"></i>`).join('');
     const tip = el.querySelector('.coachtip');
@@ -3907,7 +3946,7 @@
     const el = $('countdown');
     if (!el) { if (done) done(); return; }
     if (cdRunning) return;
-    cdRunning = true; el.classList.toggle('overpod', podOn());   // over the results: dim them behind the number
+    cdRunning = true; el.classList.toggle('overpod', podOn() || !inGame());   // over the results or the room: dim them behind the number
     let n = from || 3;
     (function step() {
       if (n <= 0) { el.classList.add('hidden'); el.innerHTML = ''; cdRunning = false; if (done) done(); return; }
@@ -3997,6 +4036,14 @@
   function flyImage(src, sx, sy, tx, ty, delay, opts) {
     if (!src) return;
     opts = opts || {};
+    // a trade / discard / reply sheet hides the corners and the hand (body.trading): their rects read 0,0, so a card
+    // would fly from or to the top-left. Skip the flight; the counts still settle at the same moments (OVERLAP-AUDIT T5).
+    if (!opts.arc && document.body.classList.contains('trading')) {
+      const d0 = delay * aScale();
+      if (opts.onlift) setTimeout(opts.onlift, d0);
+      if (opts.onland) setTimeout(opts.onland, d0 + 60);
+      return;
+    }
     const hw = opts.w ? opts.w / 2 : (opts.card ? 20 : 22), hh = opts.h ? opts.h / 2 : (opts.card ? 28 : 22);
     const img = document.createElement('img');
     img.src = src;
@@ -4017,7 +4064,7 @@
       wrap.style.setProperty('--dy', (ty - sy).toFixed(1) + 'px');
       wrap.style.animation = `robbertravel ${dur}s ${Math.round(d)}ms cubic-bezier(.4,.1,.3,1) both`;
       img.style.animation = `robberhop ${dur}s ${Math.round(d)}ms ease-in-out both`;
-      wrap.appendChild(img); document.body.appendChild(wrap);
+      wrap.appendChild(img); fxHost().appendChild(wrap);
       hits();
       setTimeout(() => wrap.remove(), d + 1050 * sc);
       return;
@@ -4027,7 +4074,7 @@
     img.style.setProperty('--dx', (tx - sx).toFixed(1) + 'px');
     img.style.setProperty('--dy', (ty - sy).toFixed(1) + 'px');
     img.style.animation = `flyto ${dur}s ${Math.round(d)}ms ease both`;
-    document.body.appendChild(img);
+    fxHost().appendChild(img);
     hits();
     setTimeout(() => img.remove(), d + 1050 * sc);
   }
@@ -4189,9 +4236,9 @@
         <p class="qtext">${DEV_TITLE[card] || 'Development'} Card bought.</p>
         <button class="devboughtok" onclick="CATAN.devBoughtOk()"><img src="assets/hud/confirm.png" alt="OK"></button>
       </div></div>`;
-    o.classList.remove('hidden', 'menu', 'devmode', 'trademode');
+    o.classList.remove('hidden', 'menu', 'devmode', 'trademode', 'podmode', 'podintro', 'endmode');
     o.classList.add('qmode');
-    document.body.classList.remove('trading');
+    document.body.classList.remove('trading'); closePopovers();
     $('radialtab').classList.add('hidden');   // no left-arrow tab behind the dialog
     endHide();
   }
@@ -4246,7 +4293,7 @@
         <div class="mline">${who} ${mine ? 'take' : 'takes'} every</div>
         <div class="mres"><img src="${resImg}" alt=""><span>${rn}</span></div>
         <div class="mtally"><span class="mnum">0</span></div></div>`;
-    document.body.appendChild(box);
+    fxHost().appendChild(box);
     playSound('robber', 0.55);   // the "you're being robbed" sound, so it no longer sounds like a Knight
     const tally = box.querySelector('.mtally'), num = box.querySelector('.mnum');
     let got = 0;
@@ -4264,13 +4311,13 @@
     };
     // a coloured ring + count badge over a player's corner (an overlay, so a panel re-render can't drop it)
     function ring(panel, label, kind) {
-      const r = panel.getBoundingClientRect();
+      const r = panel.getBoundingClientRect(); if (!r.width) return;   // corner hidden (a trade/discard sheet is up)
       const el = document.createElement('div');
       el.className = 'monoring ' + kind;
       el.style.left = (r.left - 4) + 'px'; el.style.top = (r.top - 4) + 'px';
       el.style.width = (r.width + 8) + 'px'; el.style.height = (r.height + 8) + 'px';
       el.innerHTML = `<b>${label}</b>`;
-      document.body.appendChild(el);
+      fxHost().appendChild(el);
       setTimeout(() => el.remove(), T(kind === 'gain' ? 1900 : 1400));
     }
     let t = T(1500);   // the announcement holds the stage first
@@ -4468,7 +4515,7 @@
     if (announceCur) return `<span class="bevent">${escapeHtml(announceCur)}</span>${watchingTag()}`;
     if (state.rps && (!state.rps.done || rpsBanner)) return `${rpsBanner || '✊ Deciding who starts…'}${watchingTag()}`;   // no turn, clock or poke until it's settled
     const p = activePlayer();
-    if (online && !myColor) return `<span class="bdot" style="background:${PCOLOR[p.color]}"></span> 👁 Spectating — ${escapeHtml(p.name)}'s turn${clockHTML()}${watchingTag()}`;
+    if (online && !myColor) return `<span class="bdot" style="background:${PCOLOR[p.color]}"></span> <span class="bphase">👁 Spectating —</span> <span class="bname bsname">${escapeHtml(p.name)}'s turn</span>${clockHTML()}${watchingTag()}`;
     const phase = state.phase === 'setup' ? 'Setup' : (isMyTurn() ? 'your turn' : 'to play');
     return `<span class="bdot" style="background:${PCOLOR[p.color]}"></span> <span class="bname">${escapeHtml(p.name)}</span><span class="bphase">— ${phase}</span>${clockHTML()}${watchingTag()}`;
   }
@@ -4689,7 +4736,7 @@
     playSound('knight', 0.9);
     try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch (_) { }
     const c = cornerOf(myColor); if (c) { c.el.classList.remove('poked'); void c.el.offsetWidth; c.el.classList.add('poked'); }
-    let n = $('pokenote'); if (!n) { n = document.createElement('div'); n.id = 'pokenote'; document.body.appendChild(n); }
+    let n = $('pokenote'); if (!n) { n = document.createElement('div'); n.id = 'pokenote'; fxHost().appendChild(n); }
     // pokes landing within POKE_MERGE_MS of each other share one notice: "Sam & Alex: khalesna!"
     const who = msg.name || 'Someone', now = Date.now();
     if (now - pokePile.at > POKE_MERGE_MS) pokePile.names = [];
@@ -4700,7 +4747,19 @@
     n.classList.remove('show'); void n.offsetWidth; n.classList.add('show');
     clearTimeout(n._t); n._t = setTimeout(() => n.classList.remove('show'), 2400);
   }
-  function renderBanner() { const b = $('banner'); if (b && state) { b.innerHTML = banner(); renderWatchRail(); voiceMountVideos(); } }
+  function renderBanner() { const b = $('banner'); if (b && state) { b.innerHTML = banner(); fitBanner(); renderWatchRail(); voiceMountVideos(); } }
+  // 5-6 players: the top-centre bar sits between the two inner top seats (sb, sc). When it's wider than that gap
+  // (667-740 wide phones, a spectator's longer line, an event) it drops the "— your turn" words and ellipsizes
+  // instead of covering two players' plaques (OVERLAP-AUDIT G7/G8).
+  function fitBanner() {
+    const b = $('banner'); if (!b) return;
+    b.classList.remove('bfit'); b.style.maxWidth = '';
+    const sb = $('p-sb'); if (!sb || sb.style.display === 'none' || !sb.offsetWidth) return;
+    const sc = $('p-sc'), L = sb.getBoundingClientRect().right, R = sc && sc.style.display !== 'none' && sc.offsetWidth ? sc.getBoundingClientRect().left : window.innerWidth - L;
+    const room = Math.floor(2 * Math.min(window.innerWidth / 2 - L, R - window.innerWidth / 2) - 12);
+    if (b.offsetWidth > room) { b.classList.add('bfit'); b.style.maxWidth = Math.max(110, room) + 'px'; }
+  }
+  window.addEventListener('resize', () => setTimeout(fitBanner, 80));
   // ---- watchers around the island: everyone spectating floats as a round face in the sea beside the board ----
   // One size on every phone (44px). Spots in order: left of the island at mid-height, right of it, lower right, upper
   // right (clear of the corners and their dice); a fifth+ watcher folds the last spot into "+N". On a watcher's own
@@ -4717,6 +4776,7 @@
     return R > L ? { L, T, R, B } : null;
   }
   function renderWatchRail() {
+    podWatchSync();
     let r = $('watchrail');
     const me = AUTH.me && AUTH.me.id, list = online && state && inGame() ? LOBBY.spectators().slice() : [];
     const all = wHidden ? list.filter((w) => w.id === me && !myColor) : list;   // hidden: the others go, your own face (your controls) stays
@@ -4730,7 +4790,7 @@
       return `<div class="wseat${mine ? ' mine' : ''}" data-w="${escapeHtml(w.id)}"><span class="wpic vpic" data-vid="${escapeHtml(w.id)}" onclick="${mine && voiceOn() && !LIVE.room ? 'CATAN.voiceCard(this)' : `CATAN.showMsgs('${escapeHtml(k)}')`}">${faceHTML(w.name, w.avatar)}${voiceBadges(w.id)}${!mine && UNREAD[k] ? '<span class="wdot"></span>' : ''}</span>`
         + `<span class="wname">${escapeHtml(w.name || '?')}</span>${chat}</div>`;
     }).join('') + (more ? `<div class="wseat"><button class="wpic wmore" onclick="CATAN.wrailMore()">+${more}</button><span class="wname">watching</span></div>` : '');
-    if (!r) { r = document.createElement('div'); r.id = 'watchrail'; document.body.appendChild(r); }
+    if (!r) { r = document.createElement('div'); r.id = 'watchrail'; fxHost().appendChild(r); }
     if (html !== wrailSig) { wrailSig = html; r.innerHTML = html; }
     placeWatchers();
   }
@@ -4744,11 +4804,18 @@
     const gap = 26, cx = (bb.L + bb.R) / 2, cy = (bb.T + bb.B) / 2;
     const rx = (bb.R - bb.L) / 2 + gap + WSZ / 2, ry = (bb.B - bb.T) / 2 + gap * 0.4 + WSZ / 2;
     const et = $('endtab'), er = et && et.offsetWidth ? et.getBoundingClientRect() : null;   // small phones: keep clear of End turn
+    // vNEXT: and of the dice, the corner's 😀 💬 🎤 buttons and the ✓ / ✗ bar (OVERLAP-AUDIT G10): step up or down off them
+    const obs = [...document.querySelectorAll('.corner .pdice, .corner .pemo, .corner .pchat, .corner .pwt, #confirmbar:not(.hidden)')].filter((e) => e.offsetWidth).map((e) => e.getBoundingClientRect());
+    const hs = [...r.children].map((el) => el.offsetHeight || WSZ);
     [...r.children].forEach((el, i) => {
       const a = (state && state.players.length >= 5 ? WSPOTS_BIG : WSPOTS)[i] * Math.PI / 180;
       let x = Math.round(Math.max(4, Math.min(window.innerWidth - WSZ - 4, cx + rx * Math.cos(a) - WSZ / 2)));
-      const y = Math.round(cy + ry * Math.sin(a) - WSZ / 2);
+      let y = Math.round(cy + ry * Math.sin(a) - WSZ / 2);
       if (er && x + WSZ > er.left - 6 && x < er.right && y + WSZ > er.top && y < er.bottom) x = Math.round(er.left - 6 - WSZ);
+      const h = hs[i];
+      obs.forEach((o) => { if (x + WSZ > o.left - 4 && x < o.right + 4 && y + h > o.top - 4 && y < o.bottom + 4) y = y + h / 2 < (o.top + o.bottom) / 2 ? Math.round(o.top - 4 - h) : Math.round(o.bottom + 4); });
+      y = Math.max(4, Math.min(window.innerHeight - h - 4, y));
+      obs.push({ left: x, right: x + WSZ, top: y, bottom: y + h });   // the next face steps off this one too
       const v = `translate(${x}px,${y}px)`; if (el.style.transform !== v) el.style.transform = v;
     });
   }
@@ -4781,8 +4848,15 @@
   }
 
   // ---- overlays (unchanged logic) -----------------------------------------
-  function showOverlay(html) { const o = $('overlay'); o.onclick = null; o.innerHTML = `<div class="sheet">${html}</div>`; o.classList.remove('hidden', 'menu', 'devmode', 'trademode', 'qmode', 'podmode', 'podintro'); document.body.classList.remove('trading'); const rr = $('radialroot'); rr.classList.remove('open'); rr.classList.add('hidden'); $('radialtab').classList.add('hidden'); $('settingstab').classList.add('hidden'); $('dicetab').classList.add('hidden'); $('trophytab').classList.add('hidden'); closeEmojiTray(); hideChip(); }
-  function showFullMenu(html) { const o = $('overlay'); o.onclick = null; o.innerHTML = html; o.classList.remove('hidden', 'devmode', 'trademode', 'qmode'); o.classList.add('menu'); document.body.classList.remove('trading'); }
+  function showOverlay(html) { const o = $('overlay'); o.onclick = null; o.innerHTML = `<div class="sheet">${html}</div>`; o.classList.remove('hidden', 'menu', 'devmode', 'trademode', 'qmode', 'podmode', 'podintro', 'endmode'); document.body.classList.remove('trading'); const rr = $('radialroot'); rr.classList.remove('open'); rr.classList.add('hidden'); $('radialtab').classList.add('hidden'); $('settingstab').classList.add('hidden'); $('dicetab').classList.add('hidden'); $('trophytab').classList.add('hidden'); closePopovers(); }
+  function showFullMenu(html) { const o = $('overlay'); o.onclick = null; o.innerHTML = html; o.classList.remove('hidden', 'devmode', 'trademode', 'qmode', 'endmode'); o.classList.add('menu'); document.body.classList.remove('trading'); closePopovers(); }
+  // a sheet, the end screen or leaving the game: the personal pop-ups (tray, reaction chip, voice card, message history)
+  // and a first-time tip close, so nothing of the old screen floats over the new one (OVERLAP-AUDIT.md R2). The tip is
+  // not marked seen: it comes back another time.
+  function closePopovers() {
+    closeEmojiTray(); hideChip(); coachEnd(false);
+    ['vcard', 'msghist'].forEach((id) => { const e = $(id); if (e) { if (e._kill) e._kill(); else e.remove(); } });
+  }
   // Re-render a menu sheet without replaying its slide-up / reloading images: if the
   // same view is already open, swap only its inner content; otherwise mount fresh.
   function paintMenu(view, html) {
@@ -4796,7 +4870,7 @@
       const ms = o.querySelector('.menuscreen'); if (ms) ms.dataset.view = view;
     }
   }
-  function hideOverlay() { document.body.classList.remove('vwin'); const o = $('overlay'); o.classList.add('hidden'); o.classList.remove('menu', 'devmode', 'trademode', 'qmode', 'podmode', 'podintro'); document.body.classList.remove('trading'); o.innerHTML = ''; o.onclick = null; }
+  function hideOverlay() { document.body.classList.remove('vwin'); const o = $('overlay'); o.classList.add('hidden'); o.classList.remove('menu', 'devmode', 'trademode', 'qmode', 'podmode', 'podintro', 'endmode'); document.body.classList.remove('trading'); o.innerHTML = ''; o.onclick = null; }
   // discard order: starting from the player AFTER the roller, around the table,
   // with the roller last (matches the original app).
   function discardOrder() {
@@ -5407,7 +5481,7 @@
   // tapped (ui.tradeSel), it shows THAT player's terms + a Trade (confirm) button.
   function showTradePrompt(pt) {
     let bar = $('tradeprompt');
-    if (!bar) { bar = document.createElement('div'); bar.id = 'tradeprompt'; ($('app') || document.body).appendChild(bar); }
+    if (!bar) { bar = document.createElement('div'); bar.id = 'tradeprompt'; fxHost().appendChild(bar); }
     const sel = ui.tradeSel, ctrSel = sel && pt.counters && pt.counters[sel], accSel = sel && pt.acceptedBy.includes(sel);
     if (sel && !ctrSel && !accSel) ui.tradeSel = null;   // that response is gone (withdrawn) -> back to default
     if (ui.tradeSel && (ctrSel || accSel)) {
@@ -5424,7 +5498,22 @@
         <div class="tpmsg">${msg}</div>
         <div class="tpbtns"><button class="btn ghost" onclick="CATAN.tradeReoffer()">New offer</button><button class="btn ghost" onclick="CATAN.tradeCancel()">Cancel</button></div>`;
     }
-    bar.style.display = 'flex';
+    bar.style.display = 'flex'; fitTradePrompt(bar);
+  }
+  // the offer bar keeps clear of your own 😀 💬 🎤 buttons beside the bottom-left plaque (OVERLAP-AUDIT G12): centred on
+  // the screen when that fits, else centred in the free gap between them and the bottom-right plaque, else lifted
+  // above them.
+  function fitTradePrompt(bar) {
+    bar.style.left = bar.style.bottom = '';
+    const obst = (sel) => [...document.querySelectorAll(sel)].filter((e) => e.offsetWidth).map((e) => e.getBoundingClientRect());
+    const lefts = obst('.corner.bl, .corner.bl .pemo, .corner.bl .pchat, .corner.bl .pwt, .corner.bl .pluck'), rights = obst('.corner.br, .corner.br .pluck');
+    const b = bar.getBoundingClientRect(); if (!b.width || !lefts.length) return;
+    const hit = (r) => r.right > b.left && r.left < b.right && r.bottom > b.top && r.top < b.bottom;
+    if (!lefts.some(hit) && !rights.some(hit)) return;
+    const L = Math.max(...lefts.map((r) => r.right)) + 6, R = (rights.length ? Math.min(...rights.map((r) => r.left)) : window.innerWidth) - 6;
+    if (R - L >= b.width) { bar.style.left = Math.round((L + R) / 2) + 'px'; return; }
+    const btns = obst('.corner.bl .pemo, .corner.bl .pchat, .corner.bl .pwt'); if (!btns.length) return;
+    bar.style.bottom = Math.round(window.innerHeight - Math.min(...btns.map((r) => r.top)) + 6) + 'px';
   }
   function hideTradePrompt() { const bar = $('tradeprompt'); if (bar) bar.style.display = 'none'; }
   // responder's view (non-proposer): the offer under the offerer's face + your resources on the same
@@ -5537,7 +5626,7 @@
       <h2>${victoryTitle()}</h2><div class="podinsub">${wr ? wr.vp : ''} VP</div>
       ${dom ? '<div class="dombadge">DOMINATION<span>every rival held under 10</span></div>' : ''}
       <div class="podskip">tap to skip</div></div>`);
-    const o = $('overlay'); o.classList.add('podmode', 'podintro');
+    const o = $('overlay'); o.classList.add('podmode', 'podintro', 'endmode');
     o.onclick = () => { if (tok === podTok) podMain(); };
     spawnConfetti(o, dom ? 120 : 64);
     if (dom) setTimeout(() => playSound('win', 0.55), 500);
@@ -5546,7 +5635,7 @@
   function podMain() {
     podTok++; podSel = null;
     showOverlay(podHTML());   // replaces the intro (and its confetti)
-    const o = $('overlay'); o.classList.add('podmode');
+    const o = $('overlay'); o.classList.add('podmode', 'endmode');
     // tap empty space = look at the board (anything that does something, a player or the strip keeps its own tap)
     o.onclick = (e) => { if (!podOn() || (e.target.closest && e.target.closest('button, a, .pslot, .pdrow, #podpanel, .pstrip, .pnotes, .pasks'))) return; CATAN.viewBoard(); };
     podFit(); voiceMountVideos(); podRefresh(); syncRmBar();
@@ -5609,12 +5698,26 @@
       + (PRACTICE.on ? `<div class="pnote">🧪 Practice game: nothing recorded.</div><div id="podprac">${podPracHTML()}</div>` : state.friendly ? '<div class="pnote">🤝 Friendly game: not recorded in Stats.</div>' : '')
       + quitNoteHTML();
     return `<div class="pod${n >= 6 ? ' n6' : ''}${rest.length ? '' : ' norest'}">
-      <div class="phead"><h2 id="vtitle">${victoryTitle()}</h2>${dom ? '<span class="pdom">DOMINATION</span>' : ''}</div>
+      <div class="phead"><h2 id="vtitle">${victoryTitle()}</h2>${dom ? '<span class="pdom">DOMINATION</span>' : ''}<div class="podwatch" id="podwatch">${podWatchHTML()}</div></div>
       <div class="pasks" id="podask"></div>
       <div class="ppodium${n < 3 ? ' two' : ''}">${slots}<div class="pground"></div></div>
       <div class="pside">${notes ? `<div class="pnotes">${notes}</div>` : ''}${rowsH}<div id="podpanel">${podPanelHTML()}</div></div>
       <div class="pstrip" id="podstrip"></div>
     </div>`;
+  }
+  // Karim (2026-12-01): the watchers sit small on the podium, beside the title, live camera included (the floating
+  // faces in the sea step aside while it's up: they used to paint over the cards). Tap = their messages, as in the game.
+  function podWatchHTML() {
+    if (!online || !state) return '';
+    const me = AUTH.me && AUTH.me.id, all = LOBBY.spectators().filter((w) => !wHidden || (w.id === me && !myColor));
+    if (!all.length) return '';
+    const shown = all.slice(0, 5), more = all.length - shown.length;
+    return '<span class="pwl" aria-hidden="true">👁</span>' + shown.map((w) => `<span class="pwf vpic" data-vid="${escapeHtml(w.id)}" title="${escapeHtml(w.name || '?')}" onclick="event.stopPropagation();CATAN.showMsgs('w:${escapeHtml(w.id)}')">${faceHTML(w.name, w.avatar)}</span>`).join('')
+      + (more ? `<span class="pwmore">+${more}</span>` : '');
+  }
+  function podWatchSync() {
+    const el = podOn() && $('podwatch'); if (!el) return;
+    const h = podWatchHTML(); if (el._k !== h && el.innerHTML !== h) { el._k = h; el.innerHTML = h; voiceMountVideos(); }
   }
   // the right-hand panel: the awards, or (after a tap on someone) how that player scored
   function podPanelHTML() {
@@ -5759,7 +5862,7 @@
       ${fin ? cupAwardsHTML() : awardsHTML()}
       <div class="winrow"><button class="btn wood" onclick="CATAN.viewBoard()">🗺️ View board</button><button class="btn wood" onclick="CATAN.openDiceStats('victory')">📊 Dice stats</button></div>
       ${btns}</div>`);
-    refreshGG(); syncRmBar();
+    $('overlay').classList.add('endmode'); refreshGG(); syncRmBar();
     $('overlay').onclick = (e) => { if (e.target.id === 'overlay') CATAN.viewBoard(); };
     if (quiet) return;
     spawnConfetti($('overlay'), fin ? 140 : 50);
@@ -6154,12 +6257,13 @@
   function wtShowListen(color) {
     WT.listenFor = color;
     let b = $('wtlisten');
-    if (!b) { b = document.createElement('div'); b.id = 'wtlisten'; document.body.appendChild(b); }
+    if (!b) { b = document.createElement('div'); b.id = 'wtlisten'; fxHost().appendChild(b); }
+    document.body.classList.add('haswt');   // the top-centre pills stack under it instead of sharing its spot
     const pl = state && state.players.find((x) => x.color === color);
     b.innerHTML = `<b class="wtldot"></b><span>${escapeHtml((pl && pl.name) || 'Someone')} is talking</span><button onclick="CATAN.wtListen()">${WT_SPK}Listen</button>`;
     clearTimeout(WT.listenT); WT.listenT = setTimeout(wtHideListen, 20000);
   }
-  function wtHideListen() { WT.listenFor = null; clearTimeout(WT.listenT); const b = $('wtlisten'); if (b) b.remove(); }
+  function wtHideListen() { WT.listenFor = null; clearTimeout(WT.listenT); const b = $('wtlisten'); if (b) b.remove(); document.body.classList.remove('haswt'); }
   function wtListen() { unlockAudio(); setTimeout(wtFlushPending, 60); wtHideListen(); }
   // corner glow / badges / mic state, without a full re-render (renderPanels draws the same from WT)
   function wtPaint() {
@@ -6577,7 +6681,7 @@
       <p class="vasknote">We'll remember your choice. Change it any time with the 📷 and 🎤 next to your name.</p>
       <button class="vasklater">Decide later</button>
       ${LIVE_IOS ? '<p class="vasknote">On iPhone, while your mic is on, music plays at call volume and AirPods switch to call quality.</p>' : ''}</div>`;
-    document.body.appendChild(d);
+    fxHost().appendChild(d);
     d.addEventListener('click', (e) => { if (e.target === d) { d.remove(); LIVE.askOpen = false; } });   // not now: asked again at the next table
     d.querySelector('.vasklater').onclick = () => { d.remove(); LIVE.askOpen = false; };   // asked again at the next table
     d.querySelectorAll('.vopt').forEach((b) => b.onclick = () => {
@@ -6614,11 +6718,11 @@
     if (state && online && myColor && document.body.classList.contains('ingame')) { if ((MSGLOG[myColor] || []).length) c.innerHTML += `<button class="vclink" data-a="msgs">My recent messages ›</button>`; }   // nothing to open when you sent none
     else if (LOBBY.table && !state) c.innerHTML += `<button class="vclink" data-a="colour">Change my colour ›</button>`;
     c.innerHTML = POPX + c.innerHTML;
-    document.body.appendChild(c);
+    fxHost().appendChild(c);
     const ar = anchor && anchor.getBoundingClientRect();
     if (ar && ar.width) popAt(c, ar);
     else { c.style.top = '50%'; c.style.left = '50%'; c.style.transform = 'translate(-50%,-50%)'; }
-    const kill = () => { c.remove(); document.removeEventListener('pointerdown', outside, true); };
+    const kill = () => { c.remove(); document.removeEventListener('pointerdown', outside, true); }; c._kill = kill;
     const outside = (e) => { if (!c.contains(e.target)) kill(); };
     setTimeout(() => document.addEventListener('pointerdown', outside, true), 0);
     c.querySelectorAll('[data-a]').forEach((b) => b.onclick = async () => {
@@ -6640,10 +6744,10 @@
     const c = document.createElement('div'); c.id = 'vcard';
     const watching = LOBBY.spectators().some((w) => w.id === id);
     c.innerHTML = `${POPX}<div class="vch">${escapeHtml(voiceNameOf(id) || '')}${watching ? ' · watching' : ''}</div>${row}`;
-    document.body.appendChild(c);
+    fxHost().appendChild(c);
     popAt(c, anchor.getBoundingClientRect());
     c.querySelector('.popx').onclick = () => kill();
-    const kill = () => { c.remove(); document.removeEventListener('pointerdown', outside, true); };
+    const kill = () => { c.remove(); document.removeEventListener('pointerdown', outside, true); }; c._kill = kill;
     const outside = (e) => { if (!c.contains(e.target)) kill(); };
     setTimeout(() => document.addEventListener('pointerdown', outside, true), 0);
     c.querySelector('.vmuterow').addEventListener('click', kill);
@@ -7045,13 +7149,13 @@
     const b = document.createElement('div');
     b.id = 'msghist';
     b.innerHTML = `<button class="popx" aria-label="Close">×</button><div class="mhscroll"><div class="mhhead">${escapeHtml((pl && pl.name) || '')}</div>${voiceMuteRow(isWKey(color) ? color.slice(2) : seatPlayerId(color))}${rows}</div>`;
-    document.body.appendChild(b);
+    fxHost().appendChild(b);
     // anchor to the player's picture (fall back to centred if no corner, e.g. offline)
     const pic = corner && (corner.querySelector('.pava') || corner);
     if (pic && pic.getBoundingClientRect().width) popAt(b, pic.getBoundingClientRect());
     else { b.style.top = '50%'; b.style.left = '50%'; b.style.transform = 'translate(-50%,-50%)'; }
     b.querySelectorAll('.mhplay').forEach((btn) => wireVoicePlay(btn, btn.getAttribute('data-url')));
-    const kill = () => { b.remove(); document.removeEventListener('pointerdown', outside, true); };
+    const kill = () => { b.remove(); document.removeEventListener('pointerdown', outside, true); }; b._kill = kill;
     const outside = (e) => { if (!b.contains(e.target)) kill(); };
     b.querySelector('.popx').onclick = kill;
     setTimeout(() => document.addEventListener('pointerdown', outside, true), 0);   // tap outside to dismiss
@@ -7069,8 +7173,9 @@
     const pos = seat >= 0 ? seatKey(seat) : null;   // 'tl' | 'tr' | 'br' | 'bl'
     const corner = pos ? $('p-' + pos) : null;
     const wface = inGameView && isWKey(msg.color) ? cornerOf(msg.color) : null;
-    if (wface) showBroadcastBubble(msg, wface.el.closest('.wseat') || wface.el, wface.pos === 'wr' ? 'mr' : 'ml');
-    else if (corner && corner.style.display !== 'none') showBroadcastBubble(msg, corner, seatSide(pos));   // a top-row seat hangs its bubble like a top corner
+    const shown = (el) => !!el && el.getBoundingClientRect().width > 0;   // trading sheets hide the corners (body.trading): banner then
+    if (wface && shown(wface.el)) showBroadcastBubble(msg, wface.el.closest('.wseat') || wface.el, wface.pos === 'wr' ? 'mr' : 'ml');
+    else if (corner && corner.style.display !== 'none' && shown(corner)) showBroadcastBubble(msg, corner, seatSide(pos));   // a top-row seat hangs its bubble like a top corner
     else showBroadcastBanner(msg);
   }
   // ---- rock-paper-scissors decides who starts (online, when the host picked it in the lobby) ----
@@ -7310,7 +7415,7 @@
       }
       el.style.top = (top ? Math.max(4, avatarCentre(k).y - 40) : avatarCentre(k).y - 40) + 'px';   // level with the player's portrait
       if (left) el.style.left = (r.right + 12) + 'px'; else el.style.right = (window.innerWidth - r.left + 12) + 'px';
-      document.body.appendChild(el);
+      fxHost().appendChild(el);
       handSpot(el, k, r);
     });
   }
@@ -7326,7 +7431,7 @@
       el.innerHTML = `<span class="rpsbh">${RPS_HAND[V.picks[c]]}</span>${auto ? '<span class="rpsdice">🎲</span><span class="rpsbtag">random</span>' : ''}`;
       el.style.top = (avatarCentre(k).y - 36) + 'px';   // level with the player's own portrait
       if (left) el.style.left = (r.right + 12) + 'px'; else el.style.right = (window.innerWidth - r.left + 12) + 'px';
-      document.body.appendChild(el);
+      fxHost().appendChild(el);
       handSpot(el, k, r);
     });
   }
@@ -7337,7 +7442,7 @@
       const av = k.el.querySelector('.pava') || k.el, r = av.getBoundingClientRect(), el = document.createElement('div');
       el.className = 'rpscrown'; el.textContent = '👑';
       el.style.left = (r.left + r.width / 2) + 'px'; el.style.top = (r.top + 6) + 'px';
-      document.body.appendChild(el);
+      fxHost().appendChild(el);
     }, 550);
   }
   let rpsBanner = null;   // the banner's line while the showdown runs (null = "Deciding who starts…")
@@ -7376,7 +7481,7 @@
             : `<div class="pkbtns"><button class="btn pkgo" onclick="CATAN.pkSwap()"${rpsLocal.swapping ? ' disabled' : ''}>${sel.size === 5 ? 'Keep all 5' : `Draw ${5 - sel.size} new card${5 - sel.size > 1 ? 's' : ''}`}</button></div>`;
           const legend = rpsLocal.legend ? `<div class="pklegend">Best to worst: Straight flush · Four of a kind · Full house · Flush · Straight · Three of a kind · Two pair · Pair · High card</div>` : '';
           let el = root;
-          if (!el) { el = document.createElement('div'); el.id = 'rpsroot'; document.body.appendChild(el); }
+          if (!el) { el = document.createElement('div'); el.id = 'rpsroot'; fxHost().appendChild(el); }
           el.classList.remove('strip');
           el.innerHTML = `<div class="rpscard pkcard"><div class="rpshead"><b>🃏 ${R.round > 1 ? 'Deal again' : 'Your hand'}</b><span class="pkhand">${escapeHtml(nm)}</span><button class="pkinfo" onclick="CATAN.pkLegend()" aria-label="Hand rankings">ⓘ</button><span class="rpstime" id="rps-t">0:${String(left).padStart(2, '0')}</span></div>`
             + `<div class="pkrow">${cards}</div>${legend}${act}${done ? '' : `<div class="rpsnote">Tap the cards you want to keep (HELD). Draw replaces the rest, once.</div>`}</div>`;
@@ -7400,7 +7505,7 @@
           const btns = `<div class="rpsbtns">${'rps'.split('').map((v) => `<button class="rpsbtn${mine === v ? ' on' : ''}" onclick="CATAN.rps('${v}')" aria-label="${{ r: 'Rock', p: 'Paper', s: 'Scissors' }[v]}">${RPS_HAND[v]}</button>`).join('')}</div>`;
           const chips = R.alive.map((c) => rpsChip(c, R.picks[c] ? 'picked' : 'deciding…', R.picks[c] ? 'ok' : '')).join('');
           let el = root;
-          if (!el) { el = document.createElement('div'); el.id = 'rpsroot'; document.body.appendChild(el); }
+          if (!el) { el = document.createElement('div'); el.id = 'rpsroot'; fxHost().appendChild(el); }
           el.classList.remove('strip');
           el.innerHTML = `<div class="rpscard"><div class="rpshead"><b>Who starts?</b>${R.round > 1 ? `<span class="rpsround">Round <span class="rpsn">${R.round}</span></span>` : ''}<span class="rpstime" id="rps-t">0:${String(left).padStart(2, '0')}</span></div>${btns}`
             + `<div class="rpschips">${chips}</div><div class="rpsnote">Hidden until everyone's picked. You can change it until the last person picks.</div></div>`;
@@ -7449,7 +7554,7 @@
         rpsBoardClear(); renderPanels(); rpsCrown(w);
         if (mine) {
           let el = root;
-          if (!el) { el = document.createElement('div'); el.id = 'rpsroot'; document.body.appendChild(el); }
+          if (!el) { el = document.createElement('div'); el.id = 'rpsroot'; fxHost().appendChild(el); }
           el.innerHTML = `<div class="rpscard"><div class="rpshead"><b>👑 You won!<br>When do you go?</b><span class="rpstime" id="rps-t">0:${String(left).padStart(2, '0')}</span></div>`
             + `<div class="rpspos">${Array.from({ length: n }, (_, i) => i + 1).map((k) => `<button class="rpsposbtn" onclick="CATAN.rpsChoose(${k})"><b>${ORD[k - 1]}</b><span>${rpsPosHint(k, n)}</span></button>`).join('')}</div><div class="rpsnote">no pick in time: 1st</div></div>`;
           el.classList.add('strip');   // docked at the bottom, no dim: the winner reads the map while choosing
@@ -7471,7 +7576,7 @@
         const first = state.order[0];
         // everyone gets the same reveal card: what the winner chose, and the turn order it makes
         let el = root;
-        if (!el) { el = document.createElement('div'); el.id = 'rpsroot'; document.body.appendChild(el); }
+        if (!el) { el = document.createElement('div'); el.id = 'rpsroot'; fxHost().appendChild(el); }
         el.classList.remove('strip');
         const head = R.chooseAuto ? `👑 ${escapeHtml(nameOf(w))} didn't choose, so goes <span class="rpsn">1st</span>`
           : `👑 ${escapeHtml(nameOf(w))} chose to go <span class="rpsn">${ORD[(R.position || 1) - 1]}</span>`;
@@ -7707,15 +7812,35 @@
     rmChime();
     const onPod = podOn() && state && state.phase === 'ended' && !cupBetween(state) && !qvOpen(state);   // the podium shows the vote itself
     const m = onPod ? null : rmBarModel(); let el = $('rmbar');
-    if (!m) { if (el) el.classList.remove('show'); return; }
-    if (!el) { el = document.createElement('div'); el.id = 'rmbar'; document.body.appendChild(el); }
+    if (!m) { if (el) { el.classList.remove('show'); el.style.top = el.style.width = ''; } return; }
+    if (!el) { el = document.createElement('div'); el.id = 'rmbar'; fxHost().appendChild(el); }
     const k = m.cls + '|' + m.html;
     if (el._k !== k) { el._k = k; el.innerHTML = m.html; }
     el.className = 'show' + (m.cls ? ' ' + m.cls : '');
     const t = $('rmbsecs'), rm = state.rm;
     if (t && m.timer && rm) { if (!rmSeen[rm.id]) rmSeen[rm.id] = Date.now(); t.textContent = podTm(RM_MS - (Date.now() - rmSeen[rm.id])); }
     if (t && m.qtimer) { const left = Math.max(0, m.qtimer - Date.now()); t.textContent = Math.floor(left / 60000) + ':' + String(Math.floor((left % 60000) / 1000)).padStart(2, '0'); }
+    fitRmBar();
   }
+  // the pinned bar sits between the top plaques, under the turn bar, so no player's plaque is covered (OVERLAP-AUDIT G6).
+  // No room between them (narrow phones, 5-6 players): it hangs just under the top row instead, over the finished board.
+  function fitRmBar() {
+    const el = $('rmbar'); if (!el || !el.classList.contains('show')) return;
+    const tops = [...document.querySelectorAll('.corner.tl, .corner.tr, .corner.sa, .corner.sb, .corner.sc, .corner.sd')]
+      .filter((c) => c.style.display !== 'none' && c.offsetWidth).map((c) => c.getBoundingClientRect());
+    if (!tops.length) { el.style.top = el.style.width = ''; return; }
+    const mid = window.innerWidth / 2, ls = tops.filter((r) => r.right <= mid + 1).map((r) => r.right), rs = tops.filter((r) => r.left >= mid - 1).map((r) => r.left);
+    const room = Math.floor(2 * Math.min(mid - (ls.length ? Math.max(...ls) : 0), (rs.length ? Math.min(...rs) : window.innerWidth) - mid) - 12);
+    const bn = $('banner'), bb = bn && bn.offsetWidth ? bn.getBoundingClientRect().bottom : 0;
+    if (room >= 560) { el.style.width = Math.min(620, room) + 'px'; el.style.top = Math.round(bb + 6) + 'px'; }   // it needs ~560px for one row
+    else {   // and stays clear of the round buttons on the side edges (🏆 results, menu, End turn)
+      const side = ['radialtab', 'trophytab', 'endtab', 'dicetab', 'leavetab'].map((k) => $(k)).filter((e) => e && e.offsetWidth && !e.classList.contains('hidden')).map((e) => e.getBoundingClientRect());
+      const sl = side.filter((r) => r.right <= mid).map((r) => r.right), sr = side.filter((r) => r.left >= mid).map((r) => r.left);
+      const w = Math.floor(2 * Math.min(mid - (sl.length ? Math.max(...sl) : 0), (sr.length ? Math.min(...sr) : window.innerWidth) - mid) - 12);
+      el.style.width = Math.min(620, Math.round(window.innerWidth * 0.94), w) + 'px'; el.style.top = Math.round(Math.max(...tops.map((r) => r.bottom)) + 6) + 'px';
+    }
+  }
+  window.addEventListener('resize', () => setTimeout(fitRmBar, 90));
   function rmChime() {
     if (!state || !myColor) return; const rm = state.rm;   // watchers don't vote
     // a quit vote just opened and I haven't voted -> chime + buzz, once
@@ -7879,7 +8004,7 @@
       e.style.setProperty('--dy', ((top ? 1 : -1) * (90 + Math.random() * 70)).toFixed(0) + 'px');
       e.style.setProperty('--rot', (Math.random() * 40 - 20).toFixed(0) + 'deg');
       e.style.animationDelay = (i * 0.09).toFixed(2) + 's';
-      document.body.appendChild(e);
+      fxHost().appendChild(e);
       setTimeout(() => e.remove(), 1900 + i * 90);
     }
     if (combo > 1) comboTag(color, emoji + ' ×' + combo);
@@ -7890,7 +8015,7 @@
     const o = avatarCentre(c), top = c.pos[0] === 't', left = c.pos[1] === 'l';
     {
       const id = 'emocombo-' + color; let t = document.getElementById(id);
-      if (!t) { t = document.createElement('span'); t.id = id; t.className = 'emocombo'; document.body.appendChild(t); }
+      if (!t) { t = document.createElement('span'); t.id = id; t.className = 'emocombo'; fxHost().appendChild(t); }
       t.textContent = label;
       const r = c.el.getBoundingClientRect();   // beside the corner, over the sea — never on its stats
       t.style.left = (left ? r.right + 34 : r.left - 34) + 'px'; t.style.top = o.y + 'px';
@@ -7909,7 +8034,7 @@
     const lift = -Math.min(150, 60 + Math.abs(dx) * 0.18), spin = (Math.random() < 0.5 ? -1 : 1) * 360;
     const e = document.createElement('span');
     e.className = 'emothrow'; e.textContent = emoji; e.style.left = o.x + 'px'; e.style.top = o.y + 'px';
-    document.body.appendChild(e);
+    fxHost().appendChild(e);
     const anim = e.animate([
       { transform: 'translate(-50%,-50%) translate(0px,0px) scale(0.7) rotate(0deg)' },
       { transform: `translate(-50%,-50%) translate(${dx * 0.5}px,${dy * 0.5 + lift}px) scale(1.35) rotate(${spin / 2}deg)` },
@@ -7928,7 +8053,7 @@
     const s = document.createElement('span');
     s.className = 'emosplat'; s.dataset.c = color; s.textContent = emoji;
     s.style.left = (o.x + Math.random() * 18 - 9) + 'px'; s.style.top = (o.y + Math.random() * 18 - 9) + 'px';
-    document.body.appendChild(s);
+    fxHost().appendChild(s);
     setTimeout(() => s.remove(), 3200);
     c.el.classList.remove('hit'); void c.el.offsetWidth; c.el.classList.add('hit');
     playSound('click', color === myColor ? 0.6 : 0.35);
@@ -8011,7 +8136,7 @@
     const c = myCorner(); if (!c || !c.el) { openQuickChat(); return; }
     hideChip();
     let t = t0;
-    if (!t) { t = document.createElement('div'); t.id = 'emotray'; t.className = 'from-left'; document.body.appendChild(t); wireTraySwipe(t); requestAnimationFrame(() => t.classList.add('in')); }
+    if (!t) { t = document.createElement('div'); t.id = 'emotray'; t.className = 'from-left'; fxHost().appendChild(t); wireTraySwipe(t); requestAnimationFrame(() => t.classList.add('in')); }
     const flip = t0 && trayMode && trayMode !== mode;
     trayDraft = null; trayMode = mode;
     trayMain(t);
@@ -8194,7 +8319,7 @@
           held = true; t._held = true; t.classList.add('holding'); b.classList.add('lift');
           try { b.setPointerCapture(pid); } catch (_) { }
           ghost = document.createElement('span'); ghost.className = 'emoghost'; ghost.textContent = e;
-          ghost.style.left = sx + 'px'; ghost.style.top = sy + 'px'; document.body.appendChild(ghost);
+          ghost.style.left = sx + 'px'; ghost.style.top = sy + 'px'; fxHost().appendChild(ghost);
           clearTimeout(trayT);
         }, HOLD_MS);
         const move = (m) => {
@@ -8301,7 +8426,7 @@
       b.classList.add('sent');   // solid for a beat: your suggestion just became a real message
       setTimeout(() => { sendEmoji(emoji, key); hideChip(); }, 170);
     };
-    document.body.appendChild(b);
+    fxHost().appendChild(b);
     requestAnimationFrame(() => b.classList.add('in'));
     chipT = setTimeout(hideChip, CHIP_MS);
   }
@@ -8323,7 +8448,7 @@
     b.innerHTML = isVoice
       ? `<button class="bcclose" aria-label="Close">×</button><button class="bcplay" aria-label="Play">▶</button><span class="bctext">🎤 0:${String(msg.dur || 1).padStart(2, '0')}</span>`
       : `<button class="bcclose" aria-label="Close">×</button><span class="bctext">${escapeHtml(String(msg.text).slice(0, 50))}</span>`;
-    document.body.appendChild(b);
+    fxHost().appendChild(b);
     const gap = 8, tail = 20;   // tail sits ~20px from the bubble's near edge
     if (side) { b.style.top = (ar.top + ar.height / 2 - 20) + 'px'; if (pos === 'mr') b.style.right = (window.innerWidth - ar.left + 14) + 'px'; else b.style.left = (ar.right + 14) + 'px'; }
     else if (top) b.style.top = (cr.bottom + gap + (corner.classList.contains('sb') || corner.classList.contains('sc') ? 38 : 0)) + 'px';   // an inner top-row seat: one row lower, so two neighbours can talk at once
@@ -8331,10 +8456,13 @@
     if (side) { }
     else if (left) b.style.left = Math.max(6, avCx - tail) + 'px';
     else b.style.right = Math.max(6, window.innerWidth - avCx - tail) + 'px';
-    // vNEXT: a top-row bubble never covers the round menu button (a two-line bubble under a tall call plaque reached it).
-    // Laid-out box (offset*): the pop-in starts at 70% scale.
-    const mt = top && !left && $('radialtab');
-    if (mt && mt.offsetWidth) { const m = mt.getBoundingClientRect(), qr = b.offsetLeft + b.offsetWidth, qb = b.offsetTop + b.offsetHeight; if (qr > m.left - 6 && qb > m.top - 4) b.style.right = (window.innerWidth - m.left + 6) + 'px'; }
+    // vNEXT: a right-hand bubble never covers the controls on that edge: menu button, End turn, dice / results tabs and
+    // the ✓ / ✗ of a placement (OVERLAP-AUDIT T3). Laid-out box (offset*): the pop-in starts at 70% scale.
+    if (!side && !left) ['radialtab', 'endtab', 'dicetab', 'trophytab', 'confirmbar'].forEach((k) => {
+      const e = $(k); if (!e || !e.offsetWidth || e.classList.contains('hidden')) return;
+      const m = e.getBoundingClientRect(), L = b.offsetLeft, R = L + b.offsetWidth, T = b.offsetTop, B = T + b.offsetHeight;
+      if (R > m.left - 6 && L < m.right + 6 && B > m.top - 4 && T < m.bottom + 4) b.style.right = (window.innerWidth - m.left + 6) + 'px';
+    });
     const kill = () => { b.classList.add('out'); setTimeout(() => b.remove(), 200); };
     const t = setTimeout(kill, isVoice ? 13000 : 7000);   // voice lingers longer so there's time to tap play
     b.querySelector('.bcclose').onclick = () => { clearTimeout(t); b.remove(); };
@@ -8549,7 +8677,7 @@
     document.body.classList.toggle('spectating', !!(online && !myColor));   // drives the spectator chrome
     document.body.classList.toggle('gameover', state.phase === 'ended');   // final-reveal hand bar layout
     renderPanels();
-    $('banner').innerHTML = banner();
+    $('banner').innerHTML = banner(); fitBanner();
     // Static terrain is built once per game; only the dynamic layer (pieces, roads,
     // robber, placement spots) is rebuilt each action — so the terrain never reloads.
     const area = $('board-area');
@@ -9519,7 +9647,7 @@
       if (!el) {
         el = document.createElement('div'); el.id = 'appgate';
         el.innerHTML = '<span>A new version is out. Update to keep playing.</span><button class="btn wood" onclick="location.reload()">Update</button>';
-        document.body.appendChild(el);
+        document.body.appendChild(el);   // stays on body: above everything, the rotate gate included
       }
       el.classList.add('show');
     },
@@ -10183,7 +10311,7 @@
   // ---- the range sheet (drawn into the lobby's sheet slot; any stats redraw closes it)
   function stSheetDraw() {
     let host = $('lv-sheet');
-    if (!host) { host = $('st3host') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'st3host' })); }
+    if (!host) { host = $('st3host') || fxHost().appendChild(Object.assign(document.createElement('div'), { id: 'st3host' })); }
     host.innerHTML = ST3 ? `<div class="lvdim" onclick="CATAN.statsSheet(null)"></div><div class="lvsheet st3sh" role="dialog" aria-label="Show games from">${stSheetBody()}</div>` : '';
   }
   function stNightSum(gs) {   // "Ramzi won 3" / "Nasam & Lapen won 2 each"
@@ -11003,10 +11131,12 @@
     endHide();
     ['leavetab', 'radialtab', 'settingstab', 'dicetab', 'trophytab', 'dicereveal', 'toast', 'confirmbar', 'countdown'].forEach((id) => { const e = $(id); if (e) e.classList.add('hidden'); });
     const rr = $('radialroot'); if (rr) { rr.classList.remove('open'); rr.classList.add('hidden'); }
-    document.querySelectorAll('.flyres, .robberdrag, .emofloat, .emocombo, .emothrow, .emosplat, .emoghost, #cuppill, #rmbar, #watchrail').forEach((el) => el.remove());
+    // every game layer goes, whatever is mid-animation (OVERLAP-AUDIT.md T2): flights, Monopoly, bubbles, tips, pills
+    monoRun++;   // a Monopoly show still running settles its card counts without flying (see showMonopolyFly)
+    document.querySelectorAll('.flyres, .flywrap, .monoshow, .monoring, .robberdrag, .emofloat, .emocombo, .emothrow, .emosplat, .emoghost, .bcbubble, #pokenote, #cuppill, #rmbar, #watchrail').forEach((el) => el.remove());
     wrailSig = '';
     document.body.classList.remove('inlobby');
-    closeEmojiTray(); hideChip(); const mp = $('momentpill'); if (mp) mp.classList.add('hidden'); const rpr = $('rpsroot'); if (rpr) rpr.classList.add('hidden'); rpsBodySync(); rpsBoardClear();
+    closePopovers(); wtHideListen(); hideTradePrompt(); const mp = $('momentpill'); if (mp) mp.classList.add('hidden'); const rpr = $('rpsroot'); if (rpr) rpr.classList.add('hidden'); rpsBodySync(); rpsBoardClear();
     document.body.classList.remove('ingame', 'trading', 'gameover');
     hideOverlay();
   }

@@ -24,6 +24,14 @@
      on the wrong edges (corners pushed off the phone's long sides). Framed: all zero. */
   :root{--sa-t:env(safe-area-inset-top,0px); --sa-r:env(safe-area-inset-right,0px); --sa-b:env(safe-area-inset-bottom,0px); --sa-l:env(safe-area-inset-left,0px);}
   html.framed{--sa-t:0px; --sa-r:0px; --sa-b:0px; --sa-l:0px;}
+  /* LAYERS (v-NEXT overlap fix, OVERLAP-AUDIT.md). Every screen layer lives inside #app (app.js mounts pop-ups with
+     fxHost()), so these numbers are one scale, bottom to top. #app is position:fixed and therefore its own stacking
+     context: anything mounted on <body> instead would paint above ALL of it whatever its z-index (that put watcher
+     faces on the podium). Only the video sink #vholder and the update gate #appgate stay on body.
+     Numbers inside a component (a corner's badges, a card's buttons) are local and can stay small. */
+  :root{--z-watch:12; --z-rps:14; --z-rps-seat:15; --z-rps-hand:16; --z-bar:18; --z-pill:19; --z-rmbar:21; --z-bubble:22;
+    --z-reveal:25; --z-fly:26; --z-mono:27; --z-drag:28; --z-emo:29; --z-sheet:30; --z-radial:31; --z-radial-top:32; --z-podfx:33;
+    --z-title:40; --z-pop:44; --z-card:46; --z-ghost:47; --z-note:48; --z-count:50; --z-modal:60; --z-coach:80; --z-gate:200;}
   @font-face{
     font-family:'Fertigo'; font-display:swap;
     src:url('assets/fonts/fertigo_pro-webfont.woff') format('woff'),
@@ -82,6 +90,10 @@
     border:1px solid var(--gold-edge); border-radius:20px; padding:6px 16px; font-size:14px; font-weight:600;
     display:flex; align-items:center; gap:8px; box-shadow:0 3px 10px rgba(0,0,0,0.4); max-width:70vw; z-index:6;}
   .bdot{width:12px;height:12px;border-radius:50%;display:inline-block;border:1px solid #0008;}
+  #banner.bfit{white-space:nowrap; overflow:hidden; padding-left:12px; padding-right:12px;}   /* 5-6 players, narrow: fits between the inner seats (fitBanner) */
+  #banner.bfit .bphase{display:none;}
+  #banner.bfit .bname, #banner.bfit .bevent{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  #banner.bfit > *{flex:none;} #banner.bfit .bname, #banner.bfit .bevent{flex:0 1 auto;}
   /* soft turn timer + poke */
   .btimer{font-size:12.5px; font-weight:800; color:var(--muted); padding:1px 7px; border-radius:10px; background:rgba(255,255,255,0.06); font-variant-numeric:tabular-nums;}
   .btimer.low{color:#ffd76b;}
@@ -93,7 +105,7 @@
   @keyframes pokepulse{50%{transform:scale(1.08); box-shadow:0 0 12px rgba(233,196,90,0.9);}}
   .corner.poked{animation:pokeshake .6s ease;}
   @keyframes pokeshake{0%,100%{translate:0 0;} 20%{translate:-7px 0;} 40%{translate:7px 0;} 60%{translate:-5px 0;} 80%{translate:5px 0;}}
-  #pokenote{position:fixed; left:50%; top:36%; z-index:40; transform:translate(-50%,-50%) scale(0.6); opacity:0; pointer-events:none;
+  #pokenote{position:fixed; left:50%; top:36%; z-index:var(--z-note); transform:translate(-50%,-50%) scale(0.6); opacity:0; pointer-events:none;
     font-family:var(--serif); font-size:26px; color:#fff; padding:10px 22px; border-radius:16px; white-space:nowrap;
     background:rgba(120,30,20,0.92); border:1.5px solid var(--gold); box-shadow:0 6px 24px rgba(0,0,0,0.6); transition:opacity .2s, transform .25s cubic-bezier(.3,1.6,.6,1);}
   #pokenote.show{opacity:1; transform:translate(-50%,-50%) scale(1);}
@@ -158,14 +170,13 @@
   @keyframes robbump{0%{scale:1;} 25%{scale:1.45; rotate:-6deg;} 50%{scale:1.25; rotate:5deg;} 100%{scale:1; rotate:0deg;}}
   .robtoken{cursor:pointer;}
   /* rock-paper-scissors: who starts */
-  #rpsroot{position:fixed; inset:0; z-index:37; display:flex; align-items:center; justify-content:center; background:rgba(4,10,20,0.45);}
+  #rpsroot{position:fixed; inset:0; z-index:var(--z-rps); display:flex; align-items:center; justify-content:center; background:rgba(4,10,20,0.45);}
   #rpsroot.hidden{display:none;}
   /* talk while deciding who starts: the dim lets taps through (only the card catches them) and the corners
      (chat bubble, mic, portraits) plus the chat layers sit above it */
   #rpsroot{pointer-events:none;} #rpsroot .rpscard{pointer-events:auto;}
-  body.rpsup .corner{z-index:38;}   /* v237: body.rpsup/.rpsstrip are set by rpsBodySync (no :has(), which re-matched on every DOM change) */
-  body.rpsup .bcbubble, body.rpsup #wtlisten{z-index:39;}
-  body.rpsup #emotray, body.rpsup #msghist{z-index:40;}
+  body.rpsup .corner{z-index:var(--z-rps-seat);}   /* v237: body.rpsup/.rpsstrip are set by rpsBodySync (no :has(), which re-matched on every DOM change) */
+  /* (bubbles, the walkie pill, the tray and message history already sit above the who-starts dim on the layer scale) */
   .rpscard{width:min(470px,92vw); box-sizing:border-box; padding:16px 18px 14px; border-radius:16px; border:1.5px solid var(--gold);
     background:linear-gradient(180deg, rgba(74,46,18,0.97), rgba(36,20,7,0.97)); box-shadow:0 10px 34px rgba(0,0,0,0.6); color:var(--ink);
     display:flex; flex-direction:column; align-items:center; gap:10px;}
@@ -247,7 +258,7 @@
   .btn.lvbig{padding:15px; font-size:17px;}
   .lvhero .linkbtn{margin:0 auto;}
   .lvminis{display:flex; justify-content:space-between; gap:6px;}
-  .lvminis.left{justify-content:flex-start; gap:18px;}
+  .lvminis.left{justify-content:flex-start; gap:18px; flex-wrap:wrap; row-gap:10px;}   /* vNEXT: 5-6 playing wrap instead of spilling past the card */
   .lvmini{position:relative; display:flex; flex-direction:column; align-items:center; gap:4px; width:64px;}
   .lvminicrown{position:absolute; top:-13px; font-size:16px; z-index:1;}
   .lvmn{font-size:12px; font-weight:700; max-width:64px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
@@ -275,8 +286,10 @@
   .lvpk > span:first-child{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
   .lvpt{font-size:11.5px; color:#a8957a;}
   .lvlast{padding:8px 12px; border-radius:12px; background:rgba(233,196,90,0.12); border:1px solid rgba(233,196,90,0.35); font-size:13px;}
-  .lvseats{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
-  .lvminis.many{gap:2px;} .lvminis.many .lvmini{width:50px;}
+  .lvseats{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px;}   /* minmax: a long name can't push the right column off a 320 screen */
+  .lvminis.many{gap:2px;} .lvminis.many .lvmini{width:auto; flex:1 1 0; min-width:0; max-width:64px;}
+  .lvminis.many .face.md, .lvminis.many .lvopen{width:100%; max-width:48px; height:auto; aspect-ratio:1/1;}   /* 6 faces share the row (320 wide: they shrink) */
+  .lvminis.many .lvmn{max-width:100%;}   /* names stay under their own face */
   .lvseat{position:relative; min-height:132px; border-radius:18px; background:rgba(0,0,0,0.28); border:1.5px solid rgba(255,220,170,0.16); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; font-size:14.5px; padding:10px 6px;}
   .lvseat b{max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
   .lvseat.host{border-color:var(--gold);}
@@ -321,7 +334,7 @@
   .lvrdy.ok{color:#a8e09a;}
   .lvcpts{text-align:right; font-size:17px; color:#ffd76b;}
   #lv-sheet{position:absolute; inset:0; pointer-events:none; z-index:5;}
-  #st3host{position:fixed; inset:0; pointer-events:none; z-index:50;}   /* the Stats range sheet when Stats opens from the sign-in screen */
+  #st3host{position:fixed; inset:0; pointer-events:none; z-index:var(--z-count);}   /* the Stats range sheet when Stats opens from the sign-in screen */
   .lvdim{position:absolute; inset:0; background:rgba(5,3,1,0.6); pointer-events:auto;}
   .lvsheet{position:absolute; left:0; right:0; bottom:0; max-height:88%; overflow-y:auto; pointer-events:auto; border-radius:22px 22px 0 0;
     background:linear-gradient(180deg, #5a3618, #2e190b); border-top:1.5px solid #b8913f; padding:10px 18px calc(22px + var(--sa-b));
@@ -345,7 +358,7 @@
   .lvpts button.on{background:linear-gradient(180deg, #d8b258, #a9802a); color:#3a2400; border-color:#d8b258;}
   .lvpts button.auto{font-size:13.5px;}
   .lvpts.tcsecs{margin-top:8px;} .lvpts.tcsecs button{flex:1 1 0;}
-  .lvsw{display:grid; grid-template-columns:repeat(5, 1fr); gap:6px;}
+  .lvsw{display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:6px;}
   .lvswb{display:flex; flex-direction:column; align-items:center; gap:6px; background:none; border:none; color:var(--muted); font-size:11px; font-weight:700; cursor:pointer; font-family:inherit;}
   .lvswb i{width:48px; height:48px; border-radius:50%; border:3px solid transparent; display:flex; align-items:center; justify-content:center; font-style:normal;}
   .lvswb i.any{background:rgba(0,0,0,0.3); border:2px dashed #b8913f; color:var(--gold); font-size:12px; font-weight:800;}
@@ -373,7 +386,7 @@
   .quitnote{margin:6px 0 2px; padding:8px 12px; border-radius:10px; background:rgba(0,0,0,0.3); border:1px solid rgba(255,220,170,0.18); font-size:13px; line-height:1.4; color:var(--ink); text-align:left;}
   .quittag{font-size:11.5px; color:#f0a08f; font-weight:700; margin-left:4px;}
   /* the pinned rematch bar (over the results card and the board) */
-  #rmbar{position:fixed; z-index:45; left:50%; top:calc(var(--sa-t) + 8px); width:min(620px, 94vw); box-sizing:border-box;
+  #rmbar{position:fixed; z-index:var(--z-rmbar); left:50%; top:calc(var(--sa-t) + 8px); width:min(620px, 94vw); box-sizing:border-box;
     display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:16px; border:2px solid #ffd76b;
     background:linear-gradient(180deg, #6a4318, #3a2208); box-shadow:0 10px 30px rgba(0,0,0,0.6), 0 0 24px rgba(255,215,107,0.35); color:var(--ink);
     font-family:-apple-system, system-ui, 'Segoe UI', Roboto, sans-serif;
@@ -573,7 +586,7 @@
   .btn.pkgo[disabled]{opacity:0.6;}
   .pkwait{font-size:13.5px; font-weight:700; color:#e9dcc0; padding:6px 0;}
   .pklegend{font-size:12px; line-height:1.45; color:#e9dcc0; background:rgba(0,0,0,0.3); border-radius:10px; padding:7px 10px; text-align:center;}
-  .pkb{position:fixed; z-index:36; display:flex; flex-direction:column; align-items:center; gap:5px; pointer-events:none; animation:pkin .45s cubic-bezier(.3,1.5,.5,1);}
+  .pkb{position:fixed; z-index:var(--z-rps-hand); display:flex; flex-direction:column; align-items:center; gap:5px; pointer-events:none; animation:pkin .45s cubic-bezier(.3,1.5,.5,1);}
   @keyframes pkin{from{transform:scale(0.6) translateY(10px); opacity:0;} to{transform:none; opacity:1;}}
   .pkfan{display:flex;}
   .pkfan .pkc{margin-left:-7px;} .pkfan .pkc:first-child{margin-left:0;}
@@ -610,7 +623,7 @@
   .pcup b{font-family:-apple-system, system-ui, 'Segoe UI', Roboto, sans-serif; color:#ffd76b; font-size:14px; font-weight:800;}
   .corner.tl .pcup, .corner.bl .pcup, .corner.sa .pcup, .corner.sb .pcup{left:calc(100% + 28px);}
   .corner.tr .pcup, .corner.br .pcup, .corner.sc .pcup, .corner.sd .pcup{right:calc(100% + 28px);}
-  #cuppill{position:fixed; z-index:30; top:calc(var(--sa-t) + 50px); left:50%; transform:translateX(-50%); padding:3px 12px; border-radius:12px;
+  #cuppill{position:fixed; z-index:var(--z-pill); top:calc(var(--sa-t) + 50px); left:50%; transform:translateX(-50%); padding:3px 12px; border-radius:12px;
     background:rgba(0,0,0,0.55); border:1px solid rgba(233,196,90,0.5); font-size:12px; font-weight:800; color:#ffd76b; white-space:nowrap; pointer-events:none;}
   /* the choice, revealed to everyone: headline + the turn order it makes */
   .rpsfinal{width:min(560px,92vw); gap:12px; animation:rpsin .35s cubic-bezier(.3,1.6,.6,1);}
@@ -643,7 +656,7 @@
   .rpsorder{display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:center; font-size:13px; padding:7px 12px; border-radius:10px; background:rgba(0,0,0,0.3);}
   .rpsord{display:inline-flex; align-items:center; gap:4px; font-weight:700;} .rpsarr{color:var(--muted);}
   /* the reveal happens on the board: hands beside each corner, losers fade, winners glow */
-  .rpsb{position:fixed; z-index:36; width:72px; height:72px; border-radius:20px; display:flex; align-items:center; justify-content:center;
+  .rpsb{position:fixed; z-index:var(--z-rps-hand); width:72px; height:72px; border-radius:20px; display:flex; align-items:center; justify-content:center;
     background:rgba(40,22,8,0.92); border:1.5px solid rgba(255,255,255,0.3); box-shadow:0 6px 18px rgba(0,0,0,0.55); pointer-events:none;
     animation:rpsthrow .45s cubic-bezier(.3,1.6,.6,1);}
   @keyframes rpsthrow{0%{transform:scale(0.2) rotate(-25deg); opacity:0;} 100%{transform:scale(1) rotate(0); opacity:1;}}
@@ -655,7 +668,7 @@
   .rpsbtag{position:absolute; bottom:-18px; left:50%; transform:translateX(-50%); font-size:11px; color:#f3e6c8; background:rgba(0,0,0,0.6); border-radius:7px; padding:0 6px; white-space:nowrap;}
   .corner.rps-out{opacity:0.4 !important; filter:grayscale(0.8) !important;}
   .corner.rps-won{box-shadow:0 0 0 2px var(--gold), 0 0 18px rgba(233,196,90,0.8);}
-  .rpscrown{position:fixed; z-index:36; font-size:34px; line-height:1; transform:translate(-50%,-100%); pointer-events:none; animation:crownpop .6s cubic-bezier(.3,1.7,.6,1);
+  .rpscrown{position:fixed; z-index:var(--z-rps-hand); font-size:34px; line-height:1; transform:translate(-50%,-100%); pointer-events:none; animation:crownpop .6s cubic-bezier(.3,1.7,.6,1);
     filter:drop-shadow(0 3px 5px rgba(0,0,0,0.6));}
   @keyframes crownpop{0%{transform:translate(-50%,-40%) scale(0.2); opacity:0;} 100%{transform:translate(-50%,-100%) scale(1); opacity:1;}}
   .lobws{display:flex; flex-direction:column; gap:6px; margin:4px 2px;}
@@ -722,7 +735,7 @@
   .setbtn{padding:6px 12px; border-radius:10px; border:1px solid var(--gold-edge); background:rgba(0,0,0,0.3); color:var(--ink); font-size:13px; font-weight:700; cursor:pointer;}
   .setbtn:disabled{opacity:0.45; cursor:default;}
   /* coach marks: a spotlight on the real thing + a bubble pointing at it */
-  #coach{position:fixed; inset:0; z-index:80;}
+  #coach{position:fixed; inset:0; z-index:var(--z-coach);}
   .coachspot{position:fixed; border-radius:12px; pointer-events:none; transition:left .35s ease, top .35s ease, width .35s ease, height .35s ease;
     box-shadow:0 0 0 9999px rgba(6,4,2,0.74), 0 0 0 2px var(--gold), 0 0 22px 6px rgba(233,196,90,0.55); animation:coachglow 1.8s ease-in-out infinite;}
   @keyframes coachglow{50%{box-shadow:0 0 0 9999px rgba(6,4,2,0.74), 0 0 0 2px #fff3d6, 0 0 30px 10px rgba(233,196,90,0.75);}}
@@ -847,7 +860,7 @@
   @keyframes wteq{from{height:4px;} to{height:12px;}}
   .pwtmute{display:flex; background:#2b1b0b; border:1.5px solid #f0dcb0; color:#f0dcb0;}
   .pwtmute svg{width:13px; height:13px;}
-  #wtlisten{position:fixed; top:46px; left:50%; transform:translateX(-50%); z-index:30; display:flex; align-items:center; gap:9px;
+  #wtlisten{position:fixed; top:46px; left:50%; transform:translateX(-50%); z-index:var(--z-pill); display:flex; align-items:center; gap:9px;
     padding:4px 4px 4px 13px; border-radius:22px; background:linear-gradient(180deg,rgba(58,34,14,0.98),rgba(28,15,5,0.98));
     border:1.5px solid var(--gold-edge); box-shadow:0 8px 22px rgba(0,0,0,0.6); color:#f3e6c8; white-space:nowrap;
     font:700 14px/1 -apple-system, system-ui, 'Segoe UI', Roboto, sans-serif;}
@@ -857,7 +870,7 @@
   #wtlisten button svg{width:16px; height:16px;}
   @media (prefers-reduced-motion: reduce){ .pwteq i{animation:none; height:9px;} }
   /* recent-messages popover, anchored to a corner */
-  #msghist{position:fixed; z-index:34; width:max-content; min-width:170px; max-width:min(240px,60vw); background:linear-gradient(180deg,#3a220e,#1c0f05); color:#f3e6c8; box-sizing:border-box;
+  #msghist{position:fixed; z-index:var(--z-pop); width:max-content; min-width:170px; max-width:min(240px,60vw); background:linear-gradient(180deg,#3a220e,#1c0f05); color:#f3e6c8; box-sizing:border-box;
     border-radius:16px; padding:9px 12px 7px; box-shadow:0 8px 22px rgba(0,0,0,0.6); border:2px solid var(--gold-edge);}
   .mhscroll{max-height:52vh; overflow-y:auto;}
   .bcclose::after{content:''; position:absolute; inset:-9px;}   /* a bigger finger target than the drawn button */
@@ -918,11 +931,11 @@
   .logo{max-width:78%;max-height:96px;display:block;margin:0 auto 12px;}
 
   /* ---- resource icons flying from terrain to the producing player ---- */
-  .flyres{position:fixed; width:44px; height:44px; z-index:26; pointer-events:none; opacity:0;
+  .flyres{position:fixed; width:44px; height:44px; z-index:var(--z-fly); pointer-events:none; opacity:0;
     filter:drop-shadow(0 3px 6px rgba(0,0,0,0.6)); will-change:transform,opacity;}
   .flyres.fcard{width:40px; height:56px;}
   /* ---- Monopoly show (v250): centred announcement, then a tally while the cards fly in ---- */
-  .monoshow{position:fixed; left:50%; top:42%; z-index:27; pointer-events:none; display:flex; align-items:center; gap:clamp(12px,2.4vw,22px);
+  .monoshow{position:fixed; left:50%; top:42%; z-index:var(--z-mono); pointer-events:none; display:flex; align-items:center; gap:clamp(12px,2.4vw,22px);
     padding:clamp(12px,2.2vh,20px) clamp(16px,3vw,28px); border-radius:16px; border:2px solid var(--gold-edge);
     background:linear-gradient(rgba(74,42,17,0.95),rgba(40,22,8,0.97)), var(--wood-tex); background-size:cover;
     box-shadow:0 0 0 3px var(--pc), 0 18px 60px rgba(0,0,0,0.7); transform:translate(-50%,-50%);
@@ -945,7 +958,7 @@
   .monoshow .mtally.done .mnum{color:#9ef08a; display:inline-block; animation:monobump .5s ease-out;}
   .monoshow .mnone{font-size:clamp(14px,2.4vh,18px); color:#f1e6cf; font-weight:600;}
   @keyframes monobump{0%{transform:scale(1.45)} 100%{transform:scale(1)}}
-  .monoring{position:fixed; z-index:26; pointer-events:none; border-radius:12px; border:3px solid #e8473c;
+  .monoring{position:fixed; z-index:var(--z-fly); pointer-events:none; border-radius:12px; border:3px solid #e8473c;
     box-shadow:0 0 18px rgba(232,71,60,.8), inset 0 0 12px rgba(232,71,60,.5); animation:monoring .9s ease-in-out infinite alternate, monoringin .3s ease-out both;}
   .monoring.zero{border-color:#9aa4ad; box-shadow:0 0 10px rgba(154,164,173,.6);}
   .monoring.gain{border-color:#7ee06a; box-shadow:0 0 22px rgba(126,224,106,.9), inset 0 0 14px rgba(126,224,106,.5);}
@@ -956,7 +969,7 @@
   @keyframes monoring{from{opacity:1} to{opacity:.55}}
   @keyframes monoringin{from{transform:scale(1.25)} to{transform:scale(1)}}
   /* robber: the WRAPPER travels point-to-point as one eased motion; the inner img adds the arc lift + size hop */
-  .flywrap{position:fixed; z-index:26; pointer-events:none; will-change:transform; filter:drop-shadow(0 3px 6px rgba(0,0,0,0.6));}
+  .flywrap{position:fixed; z-index:var(--z-fly); pointer-events:none; will-change:transform; filter:drop-shadow(0 3px 6px rgba(0,0,0,0.6));}
   .flywrap img{position:absolute; left:0; top:0; opacity:1; will-change:transform;}
   @keyframes flyto{
     0%{transform:scale(0.3);opacity:0;}
@@ -975,14 +988,14 @@
 
   /* ---- big dice reveal at turn start, flies to the active corner ---- */
   /* the robber while it's being dragged onto a hex (follows the finger, lifted above it) */
-  .robberdrag{position:fixed; z-index:28; pointer-events:none; transform:translate(-50%,-72%);
+  .robberdrag{position:fixed; z-index:var(--z-drag); pointer-events:none; transform:translate(-50%,-72%);
     filter:drop-shadow(0 5px 7px rgba(0,0,0,0.55));}
   .hit.droptarget{fill-opacity:0.42 !important; stroke:#fff !important; stroke-opacity:0.95 !important; stroke-width:0.09 !important;}
-  #dicereveal{position:fixed; left:50%; top:44%; z-index:25; display:flex; gap:16px; pointer-events:none;}
+  #dicereveal{position:fixed; left:50%; top:44%; z-index:var(--z-reveal); display:flex; gap:16px; pointer-events:none;}
   #dicereveal.hidden{display:none;}
   #dicereveal img{width:78px; height:78px; filter:drop-shadow(0 6px 12px rgba(0,0,0,0.6));}
   /* game-start countdown: a big number pops over the lobby (above the menu, z>40), 3..2..1 */
-  #countdown{position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center; pointer-events:none;}
+  #countdown{position:fixed; inset:0; z-index:var(--z-count); display:flex; align-items:center; justify-content:center; pointer-events:none;}
   #countdown.hidden{display:none;}
   #countdown.overpod{background:radial-gradient(ellipse at 50% 50%, rgba(8,5,2,0.84) 0%, rgba(8,5,2,0.62) 45%, rgba(8,5,2,0.28) 78%);}
   #countdown{flex-direction:column;}
@@ -1040,7 +1053,7 @@
   /* subtle settings gear on the left edge */
   /* clear of the landscape notch/camera (safe-area) and a bit into the ocean (~30% from the edge) */
   /* only shown while the radial menu is open, so it sits ABOVE the radial (z-31) and stays solid */
-  #settingstab{position:fixed; left:calc(var(--sa-l) + 4vw); top:50%; transform:translateY(-50%); z-index:32; width:40px; height:40px;
+  #settingstab{position:fixed; left:calc(var(--sa-l) + 4vw); top:50%; transform:translateY(-50%); z-index:var(--z-radial-top); width:40px; height:40px;
     border-radius:50%; cursor:pointer; transition:transform .1s;
     display:flex; align-items:center; justify-content:center; font-size:22px; line-height:1; color:#f0dcb0;
     background:radial-gradient(circle at 40% 34%, #4a3a26, #170d04);
@@ -1105,7 +1118,7 @@
   #dicetab:active{transform:translateY(-50%) scale(0.92);}
   #dicetab.hidden{display:none;}
   /* ---- express yourself: emoji tray, bursts, reaction pill, suggested chip ---- */
-  #emotray{position:fixed; z-index:34; display:flex; flex-direction:column; gap:6px; padding:10px 12px; border-radius:16px; box-sizing:border-box;
+  #emotray{position:fixed; z-index:var(--z-pop); display:flex; flex-direction:column; gap:6px; padding:10px 12px; border-radius:16px; box-sizing:border-box;
     max-height:calc(100% - 12px); background:linear-gradient(180deg, rgba(58,34,14,0.97), rgba(28,15,5,0.97)); border:1.5px solid var(--gold-edge);
     box-shadow:0 10px 28px rgba(0,0,0,0.6); opacity:0; transform:scale(0.6); transition:opacity .14s, transform .16s cubic-bezier(.3,1.5,.6,1);}
   #emotray.from-left{transform-origin:left bottom;} #emotray.from-right{transform-origin:right bottom;}
@@ -1177,13 +1190,13 @@
     padding:0; cursor:pointer; transition:transform .08s;}
   .emobtn:active{transform:scale(1.3);}
   .emobtn.more{color:var(--gold); font-size:20px; font-weight:800; background:rgba(255,220,170,0.10);}
-  .emofloat{position:fixed; z-index:35; font-size:30px; line-height:1; pointer-events:none; margin:-15px 0 0 -15px;
+  .emofloat{position:fixed; z-index:var(--z-emo); font-size:30px; line-height:1; pointer-events:none; margin:-15px 0 0 -15px;
     animation:emofloat 1.7s cubic-bezier(.2,.7,.3,1) forwards; opacity:0;}
   @keyframes emofloat{
     0%{opacity:0; transform:translate(0,0) scale(0.4) rotate(0);}
     15%{opacity:1; transform:translate(calc(var(--dx)*0.2),calc(var(--dy)*0.2)) scale(1.25) rotate(var(--rot));}
     100%{opacity:0; transform:translate(var(--dx),var(--dy)) scale(0.9) rotate(var(--rot));}}
-  .emocombo{position:fixed; z-index:36; transform:translate(-50%,-50%); pointer-events:none; white-space:nowrap;
+  .emocombo{position:fixed; z-index:var(--z-emo); transform:translate(-50%,-50%); pointer-events:none; white-space:nowrap;
     font-weight:800; font-size:15px; color:#fff; padding:2px 8px; border-radius:12px; background:rgba(0,0,0,0.55); text-shadow:0 1px 2px #000;}
   .emocombo.pop{animation:emopop .22s ease;}
   @keyframes emopop{0%{transform:translate(-50%,-50%) scale(1.5);} 100%{transform:translate(-50%,-50%) scale(1);}}
@@ -1191,8 +1204,11 @@
     padding:4px 12px; border-radius:16px; background:rgba(0,0,0,0.6); border:1px solid rgba(255,220,170,0.25);
     font-size:12.5px; color:var(--ink); white-space:nowrap; max-width:80vw; transition:opacity .25s;}
   body.hascuppill #momentpill{top:78px;}   /* under the cup / friendly pill, not beneath it */
+  /* the walkie "X is talking · Listen" pill takes the top-centre spot; the cup and moment pills step down under it */
+  body.haswt #cuppill{top:calc(var(--sa-t) + 86px);} body.haswt #momentpill{top:84px;} body.haswt.hascuppill #momentpill{top:114px;}
   .btimer,.bpoke,.bphase{white-space:nowrap;}
   .bname{display:inline-block; max-width:8.5em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:bottom;}
+  .bname.bsname{max-width:none;}   /* a spectator's "Kay's turn" */
   #momentpill.hidden{display:none;} #momentpill.out{opacity:0;}
   #momentpill.bump{transform:translateX(-50%) scale(1.06);}
   #momentpill .mpt{color:var(--muted); overflow:hidden; text-overflow:ellipsis;}
@@ -1200,15 +1216,15 @@
   /* text-symbol 'emoji' (♞) take the text colour: keep them light on the dark tray and over the sea */
   .emobtn, .emofloat, .emothrow, .emosplat, .emoghost{color:#f3e6c8;}
   .emohint{flex-basis:100%; text-align:center; font-size:11px; color:var(--muted); padding:3px 0 1px;}
-  .emoghost{position:fixed; z-index:41; font-size:38px; line-height:1; transform:translate(-50%,-70%); pointer-events:none; filter:drop-shadow(0 4px 6px rgba(0,0,0,0.5));}
-  .emothrow{position:fixed; z-index:36; font-size:32px; line-height:1; pointer-events:none;}
-  .emosplat{position:fixed; z-index:36; font-size:34px; line-height:1; pointer-events:none; animation:splat 3.2s ease forwards;}
+  .emoghost{position:fixed; z-index:var(--z-ghost); font-size:38px; line-height:1; transform:translate(-50%,-70%); pointer-events:none; filter:drop-shadow(0 4px 6px rgba(0,0,0,0.5));}
+  .emothrow{position:fixed; z-index:var(--z-emo); font-size:32px; line-height:1; pointer-events:none;}
+  .emosplat{position:fixed; z-index:var(--z-emo); font-size:34px; line-height:1; pointer-events:none; animation:splat 3.2s ease forwards;}
   @keyframes splat{0%{transform:translate(-50%,-50%) scale(1.9);} 8%{transform:translate(-50%,-50%) scale(0.85);} 14%{transform:translate(-50%,-50%) scale(1.05);}
     20%,80%{transform:translate(-50%,-50%) scale(1); opacity:1;} 100%{transform:translate(-50%,-50%) scale(1); opacity:0;}}
   .corner.hit{animation:hitwobble .45s ease;}
   @keyframes hitwobble{0%,100%{rotate:0deg;} 25%{rotate:-4deg;} 50%{rotate:3deg;} 75%{rotate:-2deg;}}
   .corner.throwtarget{outline:3px solid var(--gold); outline-offset:2px;}
-  #reactchip{position:fixed; z-index:34; display:flex; align-items:center; gap:6px; height:34px; padding:0 12px 0 9px; cursor:pointer;
+  #reactchip{position:fixed; z-index:var(--z-pop); display:flex; align-items:center; gap:6px; height:34px; padding:0 12px 0 9px; cursor:pointer;
     border-radius:17px; background:rgba(28,15,5,0.82); border:1.5px dashed rgba(233,196,90,0.9); color:#f3e6c8; font-weight:800; font-size:14px;
     overflow:hidden; opacity:0; transform:scale(0.6); transition:opacity .15s, transform .2s cubic-bezier(.3,1.6,.6,1), background .15s;
     box-shadow:0 3px 10px rgba(0,0,0,0.45);}
@@ -1274,7 +1290,7 @@
   @keyframes tabpulse{
     0%,100%{transform:translateY(-50%) scale(1); filter:drop-shadow(-2px 3px 5px rgba(0,0,0,0.5));}
     50%{transform:translateY(-50%) scale(1.09); filter:drop-shadow(-2px 3px 5px rgba(0,0,0,0.5)) drop-shadow(0 0 7px rgba(233,196,90,0.95));}}
-  #radialroot{position:fixed; inset:0; z-index:31; display:flex; align-items:center; justify-content:center;}
+  #radialroot{position:fixed; inset:0; z-index:var(--z-radial); display:flex; align-items:center; justify-content:center;}
   #radialroot.hidden{display:none;}
   #radialback{position:absolute; inset:0; background:rgba(0,0,0,0.5); animation:fadein .15s ease;}
   #radialwrap{position:relative; width:0; height:0;}
@@ -1468,13 +1484,13 @@
   .lobrow .tnm > span:nth-child(2){overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}   /* the name (a pref dot may follow) */
   /* ===== broadcast message banner (top-centre, ephemeral) ===== */
   /* v254: shown when this build is below version.json's minimum (APPGATE in app.js) */
-  #appgate{position:fixed; left:50%; top:calc(var(--sa-t, 0px) + 58px); transform:translateX(-50%); z-index:10000; display:none;
+  #appgate{position:fixed; left:50%; top:calc(var(--sa-t, 0px) + 58px); transform:translateX(-50%); z-index:10000; display:none; width:max-content; box-sizing:border-box;   /* max-content: left:50% alone caps a box at half the screen */
     align-items:center; gap:12px; max-width:92vw; padding:8px 8px 8px 16px; border-radius:22px; color:#f4e7c8; font-size:14px;
     background:linear-gradient(180deg, rgba(44,30,15,0.98), rgba(24,16,7,0.98)); border:1px solid var(--gold-edge); box-shadow:0 6px 22px rgba(0,0,0,0.55);}
   #appgate.show{display:flex;}
   #appgate .btn{margin:0; padding:8px 16px; white-space:nowrap;}
   #bctoast{position:fixed; left:50%; top:calc(var(--sa-t) + 10px); transform:translateX(-50%) translateY(-14px);
-    z-index:34; display:flex; align-items:center; gap:8px; max-width:86vw; pointer-events:none;
+    z-index:var(--z-note); display:flex; align-items:center; gap:8px; max-width:86vw; pointer-events:none;
     background:linear-gradient(180deg, rgba(44,30,15,0.97), rgba(24,16,7,0.97)); border:1px solid var(--gold-edge);
     border-radius:22px; padding:6px 16px 6px 6px; color:#f4e7c8; font-size:14px; opacity:0; visibility:hidden;
     box-shadow:0 6px 22px rgba(0,0,0,0.55); transition:opacity .2s ease, transform .2s ease, visibility .2s;}
@@ -1482,11 +1498,12 @@
   #bctoast .bcname{font-weight:800; color:var(--gold); flex:0 0 auto;}
   #bctoast .bctext{overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0;}
   /* ===== broadcast chat bubble (anchored to the speaker's corner) ===== */
-  .bcbubble{position:fixed; z-index:33; max-width:min(220px,56vw); background:#f6ecd2; color:#2a1c0c;
+  .bcbubble{position:fixed; z-index:var(--z-bubble); max-width:min(220px,56vw); background:#f6ecd2; color:#2a1c0c;
     border:1.5px solid var(--gold-edge); border-radius:13px; padding:8px 24px 8px 12px; font-size:13px; font-weight:600;
     line-height:1.25; box-shadow:0 6px 18px rgba(0,0,0,0.5); opacity:0; transform:scale(0.7);
     transition:opacity .16s ease, transform .16s cubic-bezier(.2,.9,.3,1.35);}
   .bcbubble.in{opacity:1; transform:scale(1);}
+  .bcbubble{pointer-events:none;} .bcbubble button{pointer-events:auto;}   /* the text lets taps through to the board; × and ▶ still work */
   .bcbubble.out{opacity:0; transform:scale(0.85);}
   .bcbubble .bctext{word-break:break-word;}
   .bcbubble.b-top{transform-origin:top;} .bcbubble.b-bot{transform-origin:bottom;}
@@ -1516,7 +1533,7 @@
   .profname{display:flex; gap:8px; align-items:center;}
   /* preferred-color picker: four swatches + a "no preference" pill */
   .prefrow{display:flex; align-items:center; gap:10px; margin:4px 0 12px;}
-  .prefsw{width:38px; height:38px; border-radius:50%; border:2px solid rgba(0,0,0,0.45); cursor:pointer; padding:0;
+  .prefsw{flex:none; width:38px; height:38px; border-radius:50%; border:2px solid rgba(0,0,0,0.45); cursor:pointer; padding:0;
     box-shadow:inset 0 2px 4px rgba(255,255,255,0.25), 0 2px 5px rgba(0,0,0,0.45);}
   .prefsw.on{border-color:#fff; box-shadow:0 0 0 3px var(--gold), inset 0 2px 4px rgba(255,255,255,0.25), 0 2px 5px rgba(0,0,0,0.45);}
   .prefsw:active{transform:scale(0.92);}
@@ -1533,7 +1550,7 @@
   .profname .authin{flex:1 1 auto; min-width:0; margin:0;}
   .profname .btn{flex:0 0 auto; padding:11px 16px;}
   /* ===== photo cropper ===== */
-  #cropper{position:fixed; inset:0; z-index:60; background:rgba(8,5,2,0.93); display:flex; align-items:center; justify-content:center; padding:16px;}
+  #cropper{position:fixed; inset:0; z-index:var(--z-modal); background:rgba(8,5,2,0.93); display:flex; align-items:center; justify-content:center; padding:16px;}
   #cropper.hidden{display:none;}
   .cropwrap{display:flex; flex-direction:column; align-items:center; gap:14px; width:min(420px,94vw);}
   .cropwrap h3{color:var(--gold); font-family:var(--serif); margin:0;}
@@ -1741,7 +1758,7 @@
   .tbadge.wait{background:#6b6b6b; font-size:12px;}
   /* offerer prompt bar (online): the offer + New offer / Cancel, or a tapped response + Trade */
   #tradeprompt{position:fixed; left:50%; bottom:calc(56px + var(--sa-b));   /* above the hand bar: you still see your cards */
-    transform:translateX(-50%); z-index:30;
+    transform:translateX(-50%); z-index:var(--z-bar);
     display:none; flex-direction:column; align-items:center; gap:7px; max-width:94vw;
     background:linear-gradient(rgba(60,34,12,0.95),rgba(34,19,7,0.97)), var(--wood-tex); background-size:cover;
     border:1.5px solid var(--gold-edge); border-radius:12px; padding:10px 16px; box-shadow:0 6px 20px rgba(0,0,0,0.55);}
@@ -1881,7 +1898,7 @@
     border-radius:10px;padding:8px 14px;text-align:center;}
 
   /* overlays */
-  #overlay{position:fixed; inset:0; background:rgba(0,0,0,0.55); display:flex; align-items:center; justify-content:center; z-index:30;
+  #overlay{position:fixed; inset:0; background:rgba(0,0,0,0.55); display:flex; align-items:center; justify-content:center; z-index:var(--z-sheet);
     animation:fadein .18s ease;}
   #overlay.hidden{display:none;}
   @keyframes fadein{from{opacity:0} to{opacity:1}}
@@ -1957,6 +1974,13 @@
   .pod .phead h2{margin:0; font-family:var(--serif); font-weight:400; font-size:26px; line-height:1.15; color:#ffd76b; text-shadow:0 2px 0 #6b3d0e; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   .pdom{flex:none; font-family:var(--serif); font-size:11px; letter-spacing:1.5px; color:#2a1605; background:linear-gradient(180deg,#ffd76b,#d8a52f); border-radius:7px; padding:2px 7px;}
   .pasks{position:absolute; left:14px; top:44px; z-index:5;} .pasks:empty{display:none;}
+  .podwatch{display:flex; align-items:center; gap:5px; margin-left:auto; flex:none;} .podwatch:empty{display:none;}
+  .podwatch .pwl{font-size:13px; opacity:0.8; margin-right:1px;}
+  .podwatch .pwf{position:relative; width:30px; height:30px; border-radius:50%; overflow:hidden; cursor:pointer; flex:none; border:1.5px solid rgba(255,215,107,0.7); box-shadow:0 2px 5px rgba(0,0,0,0.5);}
+  .podwatch .pwf .face{width:100%; height:100%; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; background:#4a3420; color:#f3e6c8;}
+  .podwatch .pwf .face img{width:100%; height:100%; object-fit:cover;}
+  .podwatch .pwf .vvid{border-radius:50%;}
+  .podwatch .pwmore{font-size:12px; font-weight:800; color:#e9c45a;}
   .pnotes{flex:none; display:flex; flex-direction:column; gap:4px;}
   .pnote{font-size:11px; line-height:1.3; color:rgba(243,230,207,0.8);}
   .pod .pprac{margin:0; padding:2px 0; font-size:11px; text-align:left; color:#ffd76b; text-decoration:underline;}
@@ -2074,8 +2098,8 @@
   .dot{width:12px;height:12px;border-radius:50%;display:inline-block;border:1px solid #000;}
 
   #toast{position:fixed; left:50%; bottom:150px; transform:translateX(-50%) translateY(16px);
-    background:#000d;color:#fff;padding:9px 15px;border-radius:20px;font-size:13px;opacity:0;transition:.2s;z-index:40;
-    pointer-events:none;max-width:86%;text-align:center;border:1px solid var(--gold-edge);}
+    background:#000d;color:#fff;padding:9px 15px;border-radius:20px;font-size:13px;opacity:0;transition:.2s;z-index:var(--z-note);
+    pointer-events:none;max-width:86%;text-align:center;border:1px solid var(--gold-edge);width:max-content;box-sizing:border-box;}
   #toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 
   /* Orientation locks (touch devices only — desktop is unaffected): every pre-game screen
@@ -2089,9 +2113,10 @@
   #rotate p{color:#e8d9bf; max-width:300px;}
   #rotate .r-land, #rotate .r-port{display:none;}
   @media (orientation:portrait) and (pointer:coarse){   /* in a game + portrait -> rotate to landscape */
-    body.ingame #stage, body.ingame #overlay, body.ingame #confirmbar, body.ingame #radialroot,
-    body.ingame #radialtab, body.ingame #endtab, body.ingame #dicetab, body.ingame #trophytab, body.ingame #emotray, body.ingame #reactchip, body.ingame .emoghost, body.ingame #rpsroot, body.ingame .rpsb, body.ingame .rpscrown, body.ingame #cuppill, body.ingame #rmbar, body.ingame .pkb, body.ingame #settingstab, body.ingame #dicereveal, body.ingame .monoshow, body.ingame .monoring, body.ingame #toast, body.ingame #tradeprompt, body.ingame .bcbubble, body.ingame #msghist, body.ingame #pokenote, body.ingame .emofloat, body.ingame .emothrow, body.ingame .emosplat, body.ingame .emocombo, body.ingame #watchrail{display:none !important;}
-    body.ingame #rotate{display:flex !important; position:fixed; inset:0; z-index:200; flex-direction:column; align-items:center; justify-content:center;
+    /* the gate is the top layer of the one scale (every pop-up is mounted inside #app), so it covers them all by itself;
+       the board is still switched off behind it (no point painting it) */
+    body.ingame #stage{display:none !important;}
+    body.ingame #rotate{display:flex !important; position:fixed; inset:0; z-index:var(--z-gate); flex-direction:column; align-items:center; justify-content:center;
       gap:16px; background:radial-gradient(120% 120% at 50% 40%, #1f4f74, #0a2336); text-align:center; padding:24px;}
     body.ingame #rotate .r-land{display:block;}
   }
@@ -2099,7 +2124,7 @@
   @media (orientation:landscape) and (hover:none) and (pointer:coarse) and (max-width:1000px){   /* menu held sideways -> rotate to portrait */
     body:not(.ingame) #title, body:not(.ingame) #overlay, body:not(.ingame) #cropper,
     body:not(.ingame) #toast, body:not(.ingame) #bctoast{display:none !important;}
-    body:not(.ingame) #rotate{display:flex !important; position:fixed; inset:0; z-index:200; flex-direction:column; align-items:center; justify-content:center;
+    body:not(.ingame) #rotate{display:flex !important; position:fixed; inset:0; z-index:var(--z-gate); flex-direction:column; align-items:center; justify-content:center;
       gap:16px; background:radial-gradient(120% 120% at 50% 40%, #5a3a18, #221206); text-align:center; padding:24px;}
     body:not(.ingame) #rotate .r-port{display:block;}
   }
@@ -2127,7 +2152,7 @@
   /* ---- title / menu scene (matches the app: cloth banner + wood table) ---- */
   /* inset:0 pins the title to the viewport; using a 100dvh height instead lets the
      mobile keyboard shrink it and not restore, leaving the blue stage showing below. */
-  #title{position:fixed; inset:0; z-index:40;
+  #title{position:fixed; inset:0; z-index:var(--z-title);
     /* iOS standalone PWA pins bottom:0 to the safe-area edge, leaving the sea/blue
        showing under the home indicator — extend the wood past it so it fills. */
     bottom:calc(0px - var(--sa-b));
@@ -2219,7 +2244,13 @@
   .watchtag .vpic{cursor:pointer;}
   .vpic.vmini .vb.vcam, .speceye .vb.vcam{display:none;}
   /* watchers around the island (one size everywhere): a full-screen click-through layer, each face placed by placeWatchers */
-  #watchrail{position:fixed; inset:0; z-index:12; pointer-events:none; transition:opacity .25s;}
+  #watchrail{position:fixed; inset:0; z-index:var(--z-watch); pointer-events:none; transition:opacity .25s;}
+  /* end of game (podium, cup card): chat and emoji stay readable above the card (it's the GG moment); the floating
+     watcher faces step aside, the podium draws them itself (.podwatch) */
+  #overlay.endmode:not(.hidden) ~ .bcbubble, #overlay.endmode:not(.hidden) ~ .emofloat, #overlay.endmode:not(.hidden) ~ .emocombo,
+  #overlay.endmode:not(.hidden) ~ .emothrow, #overlay.endmode:not(.hidden) ~ .emosplat{z-index:var(--z-podfx);}
+  #overlay.podmode:not(.hidden) ~ #watchrail{visibility:hidden;}
+  #overlay.endmode:not(.hidden) ~ #rmbar{visibility:hidden;}   /* the podium and the cup card carry the rematch / ready controls themselves */
   #watchrail.zfade{opacity:0.18;} #watchrail.zfade .wseat{pointer-events:none;}
   body:not(.ingame) #watchrail{display:none;}
   #watchrail .wseat{position:absolute; left:0; top:0; width:44px; display:flex; flex-direction:column; align-items:center; pointer-events:auto;}
@@ -2259,7 +2290,7 @@
   .vchip{position:relative; display:flex; align-items:center; gap:8px; justify-content:center; padding:11px 14px; border-radius:14px; border:1.5px solid var(--gold-edge);
     background:rgba(0,0,0,0.3); color:#e9c45a; font:inherit; font-weight:750; font-size:14px; width:100%;}
   .vchip svg{width:18px; height:18px;} .vchipface{margin-left:6px;} .vchipface .face{width:30px; height:30px;}
-  #vcard{position:fixed; z-index:36; width:min(240px,70vw); background:linear-gradient(180deg,#3a220e,#1c0f05); color:#f3e6c8; border-radius:16px; padding:10px 12px; box-sizing:border-box;
+  #vcard{position:fixed; z-index:var(--z-card); width:min(240px,70vw); background:linear-gradient(180deg,#3a220e,#1c0f05); color:#f3e6c8; border-radius:16px; padding:10px 12px; box-sizing:border-box;
     box-shadow:0 8px 22px rgba(0,0,0,0.6); border:2px solid var(--gold-edge);}
   /* v221: one popup style: a small pointer back to the picture you tapped, a thumb-sized close */
   #vcard::after, #msghist::after{content:''; position:absolute; left:calc(var(--px,20px) - 8px); width:13px; height:13px; transform:rotate(45deg); display:none; pointer-events:none;}
@@ -2267,7 +2298,6 @@
   #vcard.pup::after, #msghist.pup::after{display:block; bottom:-9px; background:#1c0f05; border-right:2px solid var(--gold-edge); border-bottom:2px solid var(--gold-edge);}
   .popx{position:absolute; top:2px; right:2px; width:32px; height:32px; border:0; padding:0; background:none; color:#e9c45a; font-size:22px; line-height:32px; font-weight:700; cursor:pointer; z-index:2;}
   .popx::after{content:''; position:absolute; inset:-6px;}   /* 44px finger target */
-  body.rpsup #vcard{z-index:40;}
   .vch{font-weight:800; color:#e9c45a; font-size:12px; text-transform:uppercase; letter-spacing:0.04em; margin:2px 30px 8px 0; line-height:20px;}
   .vcrow{display:flex; gap:8px;}
   .vcbig{flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; padding:10px 6px 9px; border-radius:12px; background:#4a3a1c; border:1.5px solid #b8913f; color:#f3e6c8; font:inherit;}
@@ -2282,7 +2312,7 @@
   .vcnote{font-size:11px; color:#cbb991; margin:6px 0 0; line-height:1.35;}
   .vmuterow{display:flex; align-items:center; gap:8px; width:100%; margin:2px 0 4px; padding:8px 10px; border-radius:10px; border:1.5px solid #b8913f; background:#4a3a1c; color:#f3e6c8; font:inherit; font-weight:750; font-size:13px; text-align:left;}
   .vmuterow svg{width:17px; height:17px; color:#e9c45a; flex:none;}
-  #vask{position:fixed; inset:0; z-index:60; background:rgba(6,3,1,0.6); display:flex; align-items:flex-end; justify-content:center;}
+  #vask{position:fixed; inset:0; z-index:var(--z-modal); background:rgba(6,3,1,0.6); display:flex; align-items:flex-end; justify-content:center;}
   .vaskcard{width:min(440px,100%); max-height:100%; overflow-y:auto; background:linear-gradient(180deg,#3a220e,#1c0f05); border-top:1.5px solid #b8913f; border-radius:22px 22px 0 0;
     padding:20px 18px calc(var(--sa-b) + 22px); color:#f3e6c8; box-shadow:0 -10px 30px rgba(0,0,0,0.6);}
   .vaskh{font-family:var(--font-display, inherit); font-weight:800; font-size:20px; color:#e9c45a; margin-bottom:4px;}
