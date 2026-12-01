@@ -1754,6 +1754,7 @@
       t += T(380);
       for (let i = 0; i < f.n; i++) {
         setTimeout(() => {   // not `later`: a superseded show must still settle the held card counts
+          if (!state) return;   // left for the lobby (practice -> room sets state null): nothing left to settle
           const tp = panelOf(toColor), a = panelOf(f.color);
           if (!tp || !a) { liftCard(f.color, res); landCard(toColor, res); return; }
           const s0 = ctr(a), d0 = ctr(tp);
@@ -2270,13 +2271,15 @@
   }
 
   // ---- overlays (unchanged logic) -----------------------------------------
-  function showOverlay(html) { const o = $('overlay'); o.onclick = null; o.innerHTML = `<div class="sheet">${html}</div>`; o.classList.remove('hidden', 'menu', 'devmode', 'trademode', 'qmode', 'podmode', 'podintro', 'endmode'); document.body.classList.remove('trading'); const rr = $('radialroot'); rr.classList.remove('open'); rr.classList.add('hidden'); $('radialtab').classList.add('hidden'); $('settingstab').classList.add('hidden'); $('dicetab').classList.add('hidden'); $('trophytab').classList.add('hidden'); closePopovers(); }
+  function showOverlay(html, keepPops) { const o = $('overlay'); o.onclick = null; o.innerHTML = `<div class="sheet">${html}</div>`; o.classList.remove('hidden', 'menu', 'devmode', 'trademode', 'qmode', 'podmode', 'podintro', 'endmode'); document.body.classList.remove('trading'); const rr = $('radialroot'); rr.classList.remove('open'); rr.classList.add('hidden'); $('radialtab').classList.add('hidden'); $('settingstab').classList.add('hidden'); $('dicetab').classList.add('hidden'); $('trophytab').classList.add('hidden'); if (!keepPops) closePopovers(); }
   function showFullMenu(html) { const o = $('overlay'); o.onclick = null; o.innerHTML = html; o.classList.remove('hidden', 'devmode', 'trademode', 'qmode', 'endmode'); o.classList.add('menu'); document.body.classList.remove('trading'); closePopovers(); }
   // a sheet, the end screen or leaving the game: the personal pop-ups (tray, reaction chip, voice card, message history)
   // and a first-time tip close, so nothing of the old screen floats over the new one (OVERLAP-AUDIT.md R2). The tip is
   // not marked seen: it comes back another time.
   function closePopovers() {
-    closeEmojiTray(); hideChip(); coachEnd(false);
+    const ae = document.activeElement, typing = !!(ae && ae.closest && ae.closest('#emotray'));
+    if (!typing) closeEmojiTray();   // a message being typed in the tray is never thrown away by someone else's move
+    hideChip(); coachEnd(false);
     ['vcard', 'msghist'].forEach((id) => { const e = $(id); if (e) { if (e._kill) e._kill(); else e.remove(); } });
   }
   // Re-render a menu sheet without replaying its slide-up / reloading images: if the
@@ -2316,7 +2319,8 @@
       // ...but don't steal an active compose box or voice recording for a purely
       // informational status — the banner already says whose turn it is.
       if ($('bcInput') || document.querySelector('#overlay .vrec')) return;
-      showOverlay(`<h3>Discarding</h3><p id="dwait" class="muted" style="text-align:center;margin:10px 0"><b style="color:var(--gold)">${escapeHtml(cur.name)}</b> is discarding…</p>`);
+      // (and it leaves the tray, the reaction chip and any popover alone: it's only a status, redrawn after every discard)
+      showOverlay(`<h3>Discarding</h3><p id="dwait" class="muted" style="text-align:center;margin:10px 0"><b style="color:var(--gold)">${escapeHtml(cur.name)}</b> is discarding…</p>`, true);
     }
   }
   // discard (after a 7) — trade-style sheet: SWIPE a resource up into its slot to discard
@@ -6748,6 +6752,7 @@
   let specView = null;   // spectators: which player's resources to show in the hand bar (null = follow whoever's up)
   function enterGame(s) {
     if (!s.archived) ARCHIVE = null;
+    closePopovers();   // a popover or tour left open on the podium doesn't carry into the next game
     Object.keys(offSince).forEach((k) => { delete offSince[k]; });   // offline clocks are per game
     wtReset();
     state = s; ui = { mode: 'idle', pending: null }; resetZoom(); renderedBoardKey = null; specView = null; endView = false;
