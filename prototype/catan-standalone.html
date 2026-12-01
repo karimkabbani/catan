@@ -402,24 +402,67 @@
   .rmbwait{font-size:13.5px; font-weight:700; color:#e9dcc0; white-space:nowrap;}
   /* ===== Stats v183 ===== */
   .st2{display:flex; flex-direction:column; gap:12px; color:var(--ink); font-family:-apple-system, system-ui, 'Segoe UI', Roboto, sans-serif; text-align:left;}
-  /* Stats filters (2026-12): one pinned bar, ‹ month › + All time, then Players */
+  /* Stats filters (2026-12, option H): one pinned bar ‹ range ▾ ›, then Players; the range sheet */
   .st3bar{position:sticky; top:-6px; z-index:4; margin:-6px -16px -2px; padding:8px 16px 10px; display:flex; flex-direction:column; gap:8px;
     background:rgba(34,17,6,0.94); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); border-bottom:1px solid rgba(255,220,170,0.12); box-shadow:0 6px 12px -8px rgba(0,0,0,0.7);}
-  .st2phead + .st3bar{top:-6px; margin-top:0;}
+  .st2phead + .st3bar{margin-top:0;}
   .st3row{display:flex; align-items:center; gap:8px;}
-  .st3per{flex:1; min-width:0; display:flex; align-items:center; height:40px; border-radius:20px; background:rgba(0,0,0,0.32); border:1px solid #7a5c24;}
-  .st3arr{flex:none; width:42px; height:40px; padding:0 0 3px; background:none; border:none; color:var(--gold); font-size:28px; line-height:1; font-family:inherit; cursor:pointer;}
+  .st3per{flex:1; min-width:0; display:flex; align-items:center; height:46px; border-radius:23px; background:rgba(0,0,0,0.32); border:1px solid #7a5c24;}
+  .st3arr{flex:none; width:44px; height:44px; padding:0 0 3px; background:none; border:none; color:var(--gold); font-size:28px; line-height:1; font-family:inherit; cursor:pointer;}
   .st3arr:disabled{opacity:0.22; cursor:default;}
-  .st3pick{position:relative; flex:1; min-width:0; height:100%; display:flex; align-items:center; justify-content:center; gap:6px; font-weight:800; font-size:15.5px; color:var(--ink); cursor:pointer;}
-  .st3pick span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
-  .st3pick i{font-style:normal; font-size:11px; color:var(--gold);}
-  .st3pick select{position:absolute; inset:0; width:100%; height:100%; opacity:0; font-size:16px; cursor:pointer;}
-  .st3per.off .st3pick span{color:var(--muted); font-weight:700;}
-  .st3all{flex:none; height:40px; padding:0 15px; border-radius:20px; background:rgba(0,0,0,0.32); border:1px solid rgba(255,220,170,0.18); color:var(--ink); font-weight:800; font-size:14px; font-family:inherit; white-space:nowrap; cursor:pointer;}
-  .st3all.on, .st3seg.on{background:linear-gradient(180deg, #e7c264, #a9802a); color:#3a2400; border-color:#e7c264;}
+  .st3arr.st3x{font-size:22px; color:var(--muted); padding:0;}
+  .st3pick{flex:1; min-width:0; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; background:none; border:none; color:var(--ink); font-family:inherit; cursor:pointer; padding:0;}
+  .st3lb{display:flex; align-items:center; gap:6px; max-width:100%; font-weight:800; font-size:15.5px; line-height:1.15;}
+  .st3lb span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .st3lb i{font-style:normal; font-size:10px; color:var(--gold);}
+  .st3pick small{max-width:100%; font-size:11px; font-weight:600; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-variant-numeric:tabular-nums;}
+  .st3seg.on, .st3opt.on, .st3mo.on, .st3nrow.on{background:linear-gradient(180deg, #e7c264, #a9802a); color:#3a2400; border-color:#e7c264;}
   .st3lab{flex:none; width:62px; font-size:11px; font-weight:800; letter-spacing:1.1px; text-transform:uppercase; color:var(--muted);}
   .st3segs{flex:1; min-width:0; display:flex; gap:2px; padding:3px; border-radius:18px; background:rgba(0,0,0,0.32); border:1px solid rgba(255,220,170,0.14);}
   .st3seg{flex:1; min-width:0; height:30px; border-radius:15px; background:none; border:1px solid transparent; color:var(--ink); font-weight:800; font-size:14.5px; font-family:inherit; font-variant-numeric:tabular-nums; cursor:pointer;}
+  .lvsheet.st3sh{gap:8px; font-family:-apple-system, system-ui, 'Segoe UI', Roboto, sans-serif; color:var(--ink);}
+  .st3shh{display:flex; align-items:center; gap:8px; min-height:36px;}
+  .st3back{width:36px; height:36px; flex:none; border-radius:50%; background:rgba(0,0,0,0.3); border:1px solid rgba(255,220,170,0.2); color:var(--gold); font-size:22px; line-height:1; padding:0 0 3px; font-family:inherit; cursor:pointer;}
+  .st3sg{font-size:11px; font-weight:800; letter-spacing:1.1px; color:var(--muted); margin-top:6px;}
+  .st3opts{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px;}
+  .st3opt{display:flex; flex-direction:column; align-items:flex-start; gap:2px; min-height:52px; padding:8px 12px; border-radius:12px; background:rgba(0,0,0,0.28); border:1px solid rgba(255,220,170,0.14); color:var(--ink); font-family:inherit; text-align:left; cursor:pointer;}
+  .st3opt b{font-size:14.5px;}
+  .st3opt span{font-size:11.5px; color:var(--muted); font-variant-numeric:tabular-nums;}
+  .st3opt.on span{color:#5a3a08;}
+  .st3yr{display:flex; align-items:flex-start; gap:10px;}
+  .st3yr > b{flex:none; width:40px; padding-top:9px; font-size:13px; color:var(--gold); font-variant-numeric:tabular-nums;}
+  .st3mos{flex:1; display:flex; flex-wrap:wrap; gap:6px;}
+  .st3mo{min-width:48px; height:36px; padding:0 12px; border-radius:18px; background:rgba(0,0,0,0.28); border:1px solid rgba(255,220,170,0.18); color:var(--ink); font-weight:800; font-size:13.5px; font-family:inherit; cursor:pointer;}
+  .st3mo.dim{opacity:0.45;}
+  .st3nights{display:flex; flex-direction:column; gap:6px;}
+  .st3nrow{display:flex; flex-direction:column; align-items:flex-start; gap:2px; padding:9px 12px; border-radius:12px; background:rgba(0,0,0,0.28); border:1px solid rgba(255,220,170,0.12); color:var(--ink); font-family:inherit; text-align:left; cursor:pointer;}
+  .st3nrow b{font-size:14.5px;}
+  .st3nrow span{font-size:12px; color:var(--muted);}
+  .st3nrow.on span{color:#5a3a08;}
+  .st3flds{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px;}
+  .st3fld{display:flex; flex-direction:column; gap:2px; padding:8px 12px; border-radius:12px; background:rgba(0,0,0,0.28); border:1px solid rgba(255,220,170,0.16); font-weight:700; font-size:14px;}
+  .st3fld span{font-size:10px; font-weight:800; letter-spacing:1px; color:var(--muted);}
+  .st3fld.on{border-color:#e7c264;}
+  .st3calh{display:flex; align-items:center; justify-content:space-between;}
+  .st3calh b{font-size:15px;}
+  .st3cal{display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); row-gap:3px;}
+  .st3dw{text-align:center; font-size:10.5px; font-weight:800; color:var(--muted); padding-bottom:3px;}
+  .st3day{position:relative; height:40px; background:none; border:none; color:var(--ink); font-size:14px; font-weight:600; font-family:inherit; font-variant-numeric:tabular-nums; cursor:pointer; padding:0;}
+  .st3day:disabled{opacity:0.25; cursor:default;}
+  .st3day.now{color:var(--gold); font-weight:800;}
+  .st3day.in{background:rgba(233,196,90,0.22);}
+  .st3day.a{border-radius:20px 0 0 20px;} .st3day.b{border-radius:0 20px 20px 0;} .st3day.a.b{border-radius:20px;}
+  .st3day.a, .st3day.b{background:linear-gradient(180deg, #e7c264, #a9802a); color:#3a2400; font-weight:800;}
+  .st3day.g::after{content:''; position:absolute; left:50%; bottom:5px; width:4px; height:4px; margin-left:-2px; border-radius:2px; background:#e7c264;}
+  .st3day.a.g::after, .st3day.b.g::after{background:#3a2400;}
+  .st3hint{font-size:11.5px; color:var(--muted); text-align:center;}
+  .st3go:disabled{opacity:0.5;}
+  .st3nh{display:flex; padding-right:10px;} .st3nh span{width:40px; text-align:right;}
+  .st3nr{display:grid; grid-template-columns:22px 30px minmax(0,1fr) 40px 40px 40px; gap:8px; align-items:center; padding:7px 10px; border-radius:12px; background:rgba(0,0,0,0.25); border:none; color:var(--ink); font-family:inherit; text-align:left; cursor:pointer; width:100%; font-variant-numeric:tabular-nums;}
+  .st3nr .face{width:30px; height:30px; border:2px solid #b8913f;}
+  .st3nr b{font-size:14.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .st3nr > span:not(.st2rk){text-align:right; color:#e9dcc0;}
+  .st3nr > span.w{font-weight:800; font-size:16px; color:#ffd76b;}
   .st2pod{display:flex; align-items:flex-end; justify-content:center; gap:10px; padding-top:14px;}
   .st2pc{position:relative; display:flex; flex-direction:column; align-items:center; gap:4px; width:96px; background:none; border:none; color:var(--ink); cursor:pointer; font-family:inherit; padding:0;}
   .st2pc b{font-size:14px; max-width:96px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
@@ -9911,13 +9954,13 @@
     monthsIn(year) { return STATS.seasons().filter((ym) => +ym.split('-')[0] === year).sort().reverse(); },   // yms in a year, newest first
     monthShort(ym) { return MONTH_ABBR[(+ym.split('-')[1]) - 1]; },   // "Jul" (the year is shown separately in the year row)
     filter(season) { return season === 'all' ? STATS.games : String(season).length === 4 ? STATS.games.filter((g) => g.ym.startsWith(season + '-')) : STATS.games.filter((g) => g.ym === season); },
-    board(games) {
+    board(games, min = STATS_MIN_GAMES) {
       const m = {}, get = (k) => (m[k] = m[k] || { key: k, gp: 0, w: 0, ps: 0, lr: 0, la: 0, pen: 0 });
       games.forEach((g) => {
         g.standings.forEach((s, i) => { const p = get(pkey(s)); p.gp++; p.ps += i + 1; if (i === 0) p.w++; if (s.lr) p.lr++; if (s.la) p.la++; if (s.pen) p.pen++; });
       });
       // ranked by win % (ties: more wins, then better average place); fewer than STATS_MIN_GAMES games sit below, unranked
-      return Object.values(m).map((p) => ({ key: p.key, name: STATS.nameFor(p.key), gp: p.gp, w: p.w, lr: p.lr, la: p.la, pen: p.pen, winpct: Math.round((100 * p.w) / p.gp), rate: p.w / p.gp, ranked: p.gp >= STATS_MIN_GAMES, avg: p.ps / p.gp }))
+      return Object.values(m).map((p) => ({ key: p.key, name: STATS.nameFor(p.key), gp: p.gp, w: p.w, lr: p.lr, la: p.la, pen: p.pen, winpct: Math.round((100 * p.w) / p.gp), rate: p.w / p.gp, ranked: p.gp >= min, avg: p.ps / p.gp }))
         .sort((a, b) => (b.ranked - a.ranked) || b.rate - a.rate || b.w - a.w || a.avg - b.avg);
     },
     streak(key, games = STATS.games) {
@@ -10003,7 +10046,6 @@
   function closePastGame() { ARCHIVE = null; showLobby(); }
   const ROAD_ICO = (ASSETS.pieces && ASSETS.pieces['road-eastwest'] && (ASSETS.pieces['road-eastwest'].yellow || ASSETS.pieces['road-eastwest'].red)) || '';
   let statsSeason = null;   // null = latest month with games, 'all' = all time, 'YYYY' = a whole year, 'YYYY-MM' = a month
-  let statsLastPeriod = null;   // the month / year to go back to when "All time" is switched off
   let statsMore = 12;       // recent-games items on screen; "Show more games" adds 12, a new filter resets it
   let statsCount = 'big';   // 'big' = 3 & 4 players (the default: the group doesn't count 2-player games); null = all sizes; 2 | 3 | 4 = only that many
   function recentRowsHTML(games, limit) {
@@ -10076,29 +10118,123 @@
   function sizeGames(gs) { return statsCount === 'big' ? gs.filter((g) => g.standings.length >= 3) : statsCount ? gs.filter((g) => g.standings.length === statsCount) : gs; }
   function bigLabel() { return STATS.games.some((g) => g.standings.length >= 5) ? '3+ players' : '3 & 4 players'; }   // 'big' = 3 or more (5-6 count too)
   function sizeLabel() { return statsCount === 'big' ? bigLabel() : statsCount ? statsCount + ' players' : 'all sizes'; }
-  // ---- Stats filters (2026-12): one bar, the same on the Stats screen and a player's page, pinned while the list scrolls.
-  // Row 1: ‹ November 2026 ▾ › (arrows step month by month, or year by year; the name opens a list of every month and
-  // year with its game count) + an "All time" switch. Row 2: Players 3+ · 3 · 4 · 2 · All. Nothing scrolls sideways.
+  // ---- Stats filters (2026-12, option H on the design canvas, boards 26-27): one bar, the same on the Stats screen and a
+  // player's page, pinned while the list scrolls. Row 1: ‹ November 2026 ▾ › (the arrows step month by month, year by year
+  // or night by night; a range with nothing to step to shows × = back to this month). Tapping the name opens one sheet with
+  // every range: game nights, last 30 days / 3 months, months and years, all time, custom dates (a calendar). Row 2: Players.
+  // statsSeason encodes the range: null = latest month · 'YYYY-MM' · 'YYYY' · 'all' · 'n:YYYY-MM-DD' (a game night) ·
+  // 'r:30' / 'r:3m' (up to today) · 'c:YYYY-MM-DD:YYYY-MM-DD' (custom, by night, both ends included)
+  const NIGHT_SHIFT = 6 * 3600e3;   // a game night runs until 6 in the morning
+  const WEEKDAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  function ymdOf(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function ymdDate(s) { const p = s.split('-'); return new Date(+p[0], p[1] - 1, +p[2]); }
+  function gNight(g) { return g.nt || (g.nt = ymdOf(new Date(g.at - NIGHT_SHIFT))); }
+  function nightNow() { return ymdOf(new Date(Date.now() - NIGHT_SHIFT)); }
+  function dayLbl(s) { const d = ymdDate(s); return WEEKDAY[d.getDay()] + ' ' + d.getDate() + ' ' + MONTH_ABBR[d.getMonth()] + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : ''); }
+  function shortDay(s) { const d = ymdDate(s); return d.getDate() + ' ' + MONTH_ABBR[d.getMonth()] + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : ''); }
+  function nightName(s) { const t = nightNow(), y = ymdOf(new Date(ymdDate(t).getTime() - 864e5 + 7200e3)); return s === t ? 'Tonight' : s === y ? 'Last night' : dayLbl(s); }
+  function hhmm(at) { const d = new Date(at); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+  function nightsOf(gs) { return [...new Set(gs.map(gNight))].sort(); }   // oldest first
+  function rollFrom(r) { const d = new Date(); if (r === '30') return d.getTime() - 30 * 864e5; d.setMonth(d.getMonth() - 3); return d.getTime(); }
+  function gamesWord(n) { return n + ' game' + (n === 1 ? '' : 's'); }
+  // the range on screen: what it holds, what to call it, where the arrows go
   function statsPeriod() {
-    const months = STATS.seasons(), years = STATS.years().slice().reverse().map(String);   // both oldest first
-    let s = statsSeason;
-    if (s !== 'all' && !(s && (s.length === 4 ? years.includes(s) : months.includes(s)))) s = STATS.curSeason();
-    const kind = s === 'all' ? 'all' : s.length === 4 ? 'year' : 'month';
-    const list = kind === 'year' ? years : kind === 'month' ? months : [], i = list.indexOf(s);
-    const label = kind === 'all' ? 'All time' : kind === 'year' ? 'All of ' + s : MONTH_FULL[STATS.monthShort(s)] + ' ' + s.split('-')[0];
-    return { s, kind, label, prev: i > 0 ? list[i - 1] : null, next: i >= 0 && i < list.length - 1 ? list[i + 1] : null, games: STATS.filter(s) };
+    const s0 = statsSeason || '', all = STATS.games, months = STATS.seasons(), years = STATS.years().map(String);
+    let P = null, m;
+    if (s0 === 'all') P = { kind: 'all', games: all };
+    else if (/^\d{4}$/.test(s0) && years.includes(s0)) P = { kind: 'year', games: STATS.filter(s0), list: years.slice().sort() };
+    else if (/^\d{4}-\d\d$/.test(s0) && months.includes(s0)) P = { kind: 'month', games: STATS.filter(s0), list: months };
+    else if ((m = /^n:(\d{4}-\d\d-\d\d)$/.exec(s0)) && all.some((g) => gNight(g) === m[1])) P = { kind: 'night', d: m[1], games: all.filter((g) => gNight(g) === m[1]), list: nightsOf(sizeGames(all)).map((n) => 'n:' + n) };
+    else if (s0 === 'r:30' || s0 === 'r:3m') { const from = rollFrom(s0.slice(2)); P = { kind: 'roll', from, games: all.filter((g) => g.at >= from) }; }
+    else if ((m = /^c:(\d{4}-\d\d-\d\d):(\d{4}-\d\d-\d\d)$/.exec(s0)) && m[1] <= m[2]) P = { kind: 'custom', a: m[1], b: m[2], games: all.filter((g) => gNight(g) >= m[1] && gNight(g) <= m[2]) };
+    const s = P ? s0 : STATS.curSeason();
+    if (!P) P = { kind: 'month', games: STATS.filter(s), list: months };
+    P.s = s;
+    const n = sizeGames(P.games).length;
+    if (P.kind === 'month') { P.label = MONTH_FULL[STATS.monthShort(s)] + ' ' + s.split('-')[0]; P.head = P.label; P.small = gamesWord(n); P.inTxt = 'in ' + P.label; }
+    else if (P.kind === 'year') { P.label = 'All of ' + s; P.head = s; P.small = gamesWord(n); P.inTxt = 'in ' + s; }
+    else if (P.kind === 'all') { const f = all.length ? new Date(all[all.length - 1].at) : new Date(); P.label = 'All time'; P.head = 'All time'; P.small = 'since ' + MONTH_ABBR[f.getMonth()] + ' ' + f.getFullYear() + ' · ' + gamesWord(n); P.inTxt = 'recorded yet'; }
+    else if (P.kind === 'night') { const gs = sizeGames(P.games), nm = nightName(P.d); P.label = nm; P.head = dayLbl(P.d); P.inTxt = 'on ' + P.head;
+      P.small = (nm !== P.head ? P.head + ' · ' : '') + gamesWord(n) + (gs.length ? ' · ' + hhmm(gs[gs.length - 1].at) + (gs.length > 1 ? '–' + hhmm(gs[0].at) : '') : ''); }
+    else if (P.kind === 'roll') { P.label = s === 'r:30' ? 'Last 30 days' : 'Last 3 months'; P.head = P.label; P.small = shortDay(ymdOf(new Date(P.from))) + ' – today · ' + gamesWord(n); P.inTxt = 'in the ' + P.label.toLowerCase(); }
+    else { P.label = P.a === P.b ? dayLbl(P.a) : shortDay(P.a) + ' – ' + shortDay(P.b); P.head = P.label; P.small = 'Custom · ' + gamesWord(n); P.inTxt = P.a === P.b ? 'on ' + P.label : 'between ' + shortDay(P.a) + ' and ' + shortDay(P.b); }
+    if (P.list) { P.prev = P.list.filter((x) => x < s).pop() || null; P.next = P.list.find((x) => x > s) || null; }
+    // short ranges can't wait for 5 games: a night (or a week or less of custom dates) ranks everyone who played
+    P.min = P.kind === 'night' || (P.kind === 'custom' && ymdDate(P.b) - ymdDate(P.a) <= 6 * 864e5) ? 1 : STATS_MIN_GAMES;
+    return P;
   }
   function statsBarHTML(P, key) {
-    const k = key ? `, '${stArg(key)}'` : '';
-    const sz = sizeGames(STATS.games), n = (f) => { const c = sz.filter(f).length; return c + ' game' + (c === 1 ? '' : 's'); };
-    const opt = (v, lbl) => `<option value="${v}"${P.s === v ? ' selected' : ''}>${lbl}</option>`;
-    const opts = opt('all', 'All time · ' + n(() => true)) + STATS.years().map((y) => `<optgroup label="${y}">${opt(String(y), `All of ${y} · ${n((g) => g.ym.startsWith(y + '-'))}`)}${STATS.monthsIn(y).map((ym) => opt(ym, `${MONTH_FULL[STATS.monthShort(ym)]} ${y} · ${n((g) => g.ym === ym)}`)).join('')}</optgroup>`).join('');
+    const k = key ? `, '${stArg(key)}'` : '', ka = key ? `'${stArg(key)}'` : "''";
     const arrow = (to, lbl, ch) => `<button class="st3arr" aria-label="${lbl}"${to ? ` onclick="CATAN.statsSeason('${to}'${k})"` : ' disabled'}>${ch}</button>`;
+    const unit = P.kind === 'year' ? 'Year' : P.kind === 'night' ? 'Night' : 'Month';
+    const left = P.list ? arrow(P.prev, unit + ' before', '‹') : `<button class="st3arr st3x" aria-label="Back to this month" onclick="CATAN.statsSeason(''${k})">×</button>`;
+    const right = P.list ? arrow(P.next, unit + ' after', '›') : '<span class="st3arr" aria-hidden="true"></span>';
     const sizes = statsSizes();
     const seg = (v, on, lbl) => `<button class="st3seg${on ? ' on' : ''}" onclick="CATAN.statsCount(${v === null ? 'null' : typeof v === 'number' ? v : `'${v}'`}${k})">${lbl}</button>`;
     const segs = sizes.length < 2 ? '' : `<div class="st3row"><span class="st3lab">Players</span><div class="st3segs">${seg('big', statsCount === 'big', '3+')}${sizes.filter((x) => x >= 3).map((x) => seg(x, statsCount === x, x)).join('')}${sizes.includes(2) ? seg(2, statsCount === 2, '2') : ''}${seg(null, statsCount === null, 'All')}</div></div>`;
-    return `<div class="st3bar"><div class="st3row"><div class="st3per${P.kind === 'all' ? ' off' : ''}">${arrow(P.prev, P.kind === 'year' ? 'Year before' : 'Month before', '‹')}<label class="st3pick"><span>${escapeHtml(P.kind === 'all' ? 'Pick a month' : P.label)}</span><i>▾</i><select aria-label="Month or year" onchange="CATAN.statsSeason(this.value${k})">${opts}</select></label>${arrow(P.next, P.kind === 'year' ? 'Year after' : 'Month after', '›')}</div>`
-      + `<button class="st3all${P.kind === 'all' ? ' on' : ''}" onclick="CATAN.statsAll(${key ? `'${stArg(key)}'` : ''})">All time</button></div>${segs}</div>`;
+    return `<div class="st3bar"><div class="st3row"><div class="st3per">${left}<button class="st3pick" onclick="CATAN.statsSheet('main', ${ka})"><span class="st3lb"><span>${escapeHtml(P.label)}</span><i>▾</i></span><small>${escapeHtml(P.small)}</small></button>${right}</div></div>${segs}</div>`;
+  }
+  // ---- the range sheet (drawn into the lobby's sheet slot; any stats redraw closes it)
+  let ST3 = null;   // { view: 'main' | 'nights' | 'custom', key, a, b, cal: 'YYYY-MM' }
+  function stSheetDraw() {
+    let host = $('lv-sheet');
+    if (!host) { host = $('st3host') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'st3host' })); }
+    host.innerHTML = ST3 ? `<div class="lvdim" onclick="CATAN.statsSheet(null)"></div><div class="lvsheet st3sh" role="dialog" aria-label="Show games from">${stSheetBody()}</div>` : '';
+  }
+  function stNightSum(gs) {   // "Ramzi won 3" / "Nasam & Lapen won 2 each"
+    const b = STATS.board(gs, 1).sort((x, y) => y.w - x.w || x.avg - y.avg), top = b.filter((p) => p.w === b[0].w);
+    return top.length === 1 ? `${top[0].name} won ${top[0].w}` : top.length === 2 ? `${top[0].name} & ${top[1].name} won ${top[0].w} each` : `${top.length} players won ${top[0].w} each`;
+  }
+  function stSheetBody() {
+    const P = statsPeriod(), k = ST3.key ? `, '${stArg(ST3.key)}'` : '', ka = ST3.key ? `'${stArg(ST3.key)}'` : "''";
+    const sz = sizeGames(STATS.games), go = (s) => `CATAN.statsSeason('${s}'${k})`;
+    const opt = (s, title, sub) => `<button class="st3opt${P.s === s ? ' on' : ''}" onclick="${go(s)}"><b>${escapeHtml(title)}</b><span>${escapeHtml(sub)}</span></button>`;
+    const view = (v, title, sub) => `<button class="st3opt" onclick="CATAN.statsSheet('${v}', ${ka})"><b>${escapeHtml(title)} ›</b><span>${escapeHtml(sub)}</span></button>`;
+    const head = (title) => `<div class="lvgrab"></div><div class="st3shh">${ST3.view !== 'main' ? `<button class="st3back" onclick="CATAN.statsSheet('main', ${ka})" aria-label="Back">‹</button>` : ''}<span class="lvst">${title}</span></div>`;
+    const nights = nightsOf(sz).reverse();
+    if (ST3.view === 'nights') {
+      let mo = '';
+      return head('Pick a night') + `<div class="st3nights">${nights.map((n) => { const gs = sz.filter((g) => gNight(g) === n), d = ymdDate(n), mk = MONTH_FULL[MONTH_ABBR[d.getMonth()]] + ' ' + d.getFullYear();
+        const h = mk !== mo ? `<div class="st3sg">${escapeHtml(mk.toUpperCase())}</div>` : ''; mo = mk;
+        return h + `<button class="st3nrow${P.s === 'n:' + n ? ' on' : ''}" onclick="${go('n:' + n)}"><b>${escapeHtml(dayLbl(n))}</b><span>${gamesWord(gs.length)} · ${escapeHtml(stNightSum(gs))}</span></button>`; }).join('') || '<p class="muted">No games for this size yet.</p>'}</div>`;
+    }
+    if (ST3.view === 'custom') {
+      const first = STATS.games.length ? gNight(STATS.games[STATS.games.length - 1]) : nightNow(), today = nightNow();
+      const cal = ST3.cal, cy = +cal.slice(0, 4), cm = +cal.slice(5, 7) - 1, played = new Set(sz.map(gNight));
+      const a = ST3.a, b = ST3.b || ST3.a;
+      const lead = (new Date(cy, cm, 1).getDay() + 6) % 7, days = new Date(cy, cm + 1, 0).getDate(), cells = [];
+      for (let i = 0; i < lead; i++) cells.push('<span></span>');
+      for (let dd = 1; dd <= days; dd++) {
+        const s = cal + '-' + String(dd).padStart(2, '0'), off = s > today, inR = a && s >= a && s <= b;
+        const cls = 'st3day' + (inR ? ' in' : '') + (s === a ? ' a' : '') + (s === b && a ? ' b' : '') + (played.has(s) ? ' g' : '') + (s === today ? ' now' : '');
+        cells.push(`<button class="${cls}"${off ? ' disabled' : ` onclick="CATAN.statsDay('${s}')"`} aria-label="${escapeHtml(dayLbl(s))}">${dd}</button>`);
+      }
+      const prevM = ymdOf(new Date(cy, cm - 1, 1)).slice(0, 7), nextM = ymdOf(new Date(cy, cm + 1, 1)).slice(0, 7);
+      const n = a ? sz.filter((g) => gNight(g) >= a && gNight(g) <= b).length : 0;
+      return head('Custom dates') + `<div class="st3flds"><div class="st3fld${!a || ST3.b ? ' on' : ''}"><span>FROM</span>${a ? escapeHtml(dayLbl(a)) : 'Tap a day'}</div><div class="st3fld${a && !ST3.b ? ' on' : ''}"><span>TO</span>${ST3.b ? escapeHtml(dayLbl(ST3.b)) : a ? 'Tap the last day' : '–'}</div></div>
+        <div class="st3calh"><button class="st3arr" aria-label="Month before"${prevM >= first.slice(0, 7) ? ` onclick="CATAN.statsCal('${prevM}')"` : ' disabled'}>‹</button><b>${MONTH_FULL[MONTH_ABBR[cm]]} ${cy}</b><button class="st3arr" aria-label="Month after"${nextM <= today.slice(0, 7) ? ` onclick="CATAN.statsCal('${nextM}')"` : ' disabled'}>›</button></div>
+        <div class="st3cal">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((x) => `<span class="st3dw">${x}</span>`).join('')}${cells.join('')}</div>
+        <div class="st3hint">A gold dot = a day you played. Tap the first day, then the last.</div>
+        <button class="btn full st3go"${a ? ` onclick="${go(a === b ? 'n:' + a : 'c:' + a + ':' + b)}"` : ' disabled'}>${a ? 'Show ' + gamesWord(n) : 'Pick the first day'}</button>`;
+    }
+    const lastN = nights[0];
+    const mos = STATS.years().map((y) => `<div class="st3yr"><b>${y}</b><div class="st3mos">${STATS.monthsIn(y).slice().reverse().map((ym) => { const c = sz.filter((g) => g.ym === ym).length;
+      return `<button class="st3mo${P.s === ym ? ' on' : ''}${c ? '' : ' dim'}" onclick="${go(ym)}">${STATS.monthShort(ym)}</button>`; }).join('')}<button class="st3mo${P.s === String(y) ? ' on' : ''}" onclick="${go(String(y))}">All of ${y}</button></div></div>`).join('');
+    return head('Show games from') + `<div class="st3sg">GAME NIGHTS</div><div class="st3opts">${lastN ? opt('n:' + lastN, nightName(lastN) === dayLbl(lastN) ? 'Last game night' : nightName(lastN), dayLbl(lastN) + ' · ' + gamesWord(sz.filter((g) => gNight(g) === lastN).length)) : ''}${view('nights', 'Pick a night', nights.length + ' night' + (nights.length === 1 ? '' : 's') + ' so far')}</div>
+      <div class="st3sg">UP TO TODAY</div><div class="st3opts">${opt('r:30', 'Last 30 days', gamesWord(sz.filter((g) => g.at >= rollFrom('30')).length))}${opt('r:3m', 'Last 3 months', gamesWord(sz.filter((g) => g.at >= rollFrom('3m')).length))}</div>
+      <div class="st3sg">MONTHS AND YEARS</div>${mos}
+      <div class="st3sg">EVERYTHING ELSE</div><div class="st3opts">${opt('all', 'All time', gamesWord(sz.length))}${view('custom', 'Custom dates', 'pick a start and end')}</div>`;
+  }
+  // one game night: who won it (most wins, then best average place), a small table, then its games
+  function stNightHTML(games, board) {
+    const b = board.slice().sort((x, y) => y.w - x.w || x.avg - y.avg), top = b.filter((p) => p.w === b[0].w);
+    const t = top[0], avg = (p) => p.avg.toFixed(1);
+    const names = top.map((p) => p.name), title = top.length === 1 ? `${t.name} won the night` : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}, ${t.w} win${t.w === 1 ? '' : 's'} each`;
+    const sub = gamesWord(games.length) + ' · ' + (top.length === 1 ? `${t.w} of ${t.gp}` : avg(top[0]) !== avg(top[1]) ? `${top[0].name} ahead on average place (${avg(top[0])} vs ${avg(top[1])})` : 'level on average place too');
+    const rows = b.map((p, i) => `<button class="st3nr" onclick="CATAN.statsPlayer('${stArg(p.key)}')"><span class="st2rk">${i + 1}</span>${stAv(p.name, 'sm')}<b>${escapeHtml(p.name)}</b><span class="w">${p.w}</span><span>${p.gp}</span><span>${avg(p)}</span></button>`).join('');
+    return `<div class="st2champ big">${stAv(t.name, 'md')}<div><b>${escapeHtml(title)}</b><span>${escapeHtml(sub)}</span></div></div>
+      <div class="st2sect"><span>THE NIGHT</span><span class="st3nh"><span>WON</span><span>OF</span><span>AVG</span></span></div><div class="st2list">${rows}</div>
+      <div class="st2note">A night runs until 6 in the morning. Ranked by wins, then average place (1 = first).</div>`;
   }
   function statsScreen() {
     const back = lvOn() ? '' : `<div class="lobhead"><button class="lobback" onclick="CATAN.showLobby()" title="Back to lobby">←</button><h3>🏆 Stats</h3></div>`;
@@ -10108,10 +10244,10 @@
       STATS.load(true).then(() => { if ((STATS.games[0] || {}).at + ':' + STATS.games.length !== sig && LV.tab === 'stats' && lvOn() && !$('st2player')) statsScreen(); });
     }
     if (!STATS.games.length) { statsOut(`${back}<p class="muted" style="text-align:center;padding:22px 8px;line-height:1.5">No games recorded yet.<br>Finish an online game and it'll show up here.</p>`); return; }
-    const P = statsPeriod(), isAll = P.kind === 'all';
+    const P = statsPeriod(), night = P.kind === 'night';
     const games = sizeGames(P.games);
-    const board = STATS.board(games);
-    const selLbl = P.label;   // always with the year
+    const board = STATS.board(games, P.min);
+    const selLbl = P.head;   // always with the year
     const ranked = board.filter((p) => p.ranked), unranked = board.filter((p) => !p.ranked), tw = cupWins(games);
     const pod = ranked.slice(0, 3), order = [pod[1], pod[0], pod[2]].filter(Boolean);
     const podium = pod.length ? `<div class="st2pod">${order.map((p) => { const i = pod.indexOf(p);
@@ -10128,28 +10264,29 @@
       const c = gCup(g);
       if (c) { if (seen.has(c.id)) continue; seen.add(c.id); const cup = STATS.cups().find((x) => x.id === c.id); if (cup) { items.push(cupCardHTML(cup, firstCup)); firstCup = false; continue; } }
       const w = g.standings[0], open = g.snap && g.gid ? ` onclick="CATAN.openPast('${encodeURIComponent(g.gid)}')"` : '';
-      items.push(`<div class="st2g${open ? ' tap' : ''}"${open}>${stAv(w.n, 'sm')}<span class="st2gt"><b>${escapeHtml(w.n)} won</b><span>beat ${escapeHtml(g.standings.slice(1).map((x) => x.n).join(', '))} · ${g.standings.length} players</span></span><span class="st2gw">${stWhen(g.at)}${open ? '<span class="st2gv">🗺️ board ›</span>' : ''}</span></div>`);
+      items.push(`<div class="st2g${open ? ' tap' : ''}"${open}>${stAv(w.n, 'sm')}<span class="st2gt"><b>${escapeHtml(w.n)} won</b><span>beat ${escapeHtml(g.standings.slice(1).map((x) => x.n).join(', '))} · ${g.standings.length} players</span></span><span class="st2gw">${night ? hhmm(g.at) : stWhen(g.at)}${open ? '<span class="st2gv">🗺️ board ›</span>' : ''}</span></div>`);
     }
     const recent = items.join('');
-    const body = games.length
-      ? `${podium}
+    const gamesHTML = `<div class="st2sect">${night ? 'GAMES' : 'RECENT GAMES · ' + escapeHtml(selLbl.toUpperCase())}</div><div class="st2list">${recent}${more ? '<button class="st2more" onclick="CATAN.statsMore()">Show more games</button>' : ''}</div>`;
+    const body = !games.length ? `<p class="muted" style="text-align:center;padding:22px 8px">No ${statsCount === 'big' ? '3 or 4-player ' : statsCount ? statsCount + '-player ' : ''}games ${escapeHtml(P.inTxt)}.</p>`
+      : night ? stNightHTML(games, board) + gamesHTML
+      : `${podium}
          ${rows ? `<div class="st2sect"><span>LEADERBOARD · ${escapeHtml(selLbl.toUpperCase())}</span><span>WIN %</span></div><div class="st2list">${rows}</div>` : ''}
-         <div class="st2note">Ranked by win %, from ${STATS_MIN_GAMES} games. Cup games count too. Tap anyone for head to head.</div>
-         <div class="st2sect">RECENT GAMES · ${escapeHtml(selLbl.toUpperCase())}</div><div class="st2list">${recent}${more ? '<button class="st2more" onclick="CATAN.statsMore()">Show more games</button>' : ''}</div>`
-      : `<p class="muted" style="text-align:center;padding:22px 8px">No ${statsCount === 'big' ? '3 or 4-player ' : statsCount ? statsCount + '-player ' : ''}games ${isAll ? 'recorded yet' : 'in ' + (P.kind === 'year' ? P.s : selLbl)}.</p>`;
+         <div class="st2note">Ranked by win %, from ${P.min === 1 ? '1 game' : P.min + ' games'}. Cup games count too. Tap anyone for head to head.</div>
+         ${gamesHTML}`;
     statsOut(`${back}<div class="st2">${statsBarHTML(P, '')}
       ${body}</div>`);
   }
   function statsPlayerScreen(key) {
     if (!STATS.games.some((g) => g.standings.some((x) => pkey(x) === key))) { statsScreen(); return; }
     const P = statsPeriod(), games = sizeGames(P.games), d = STATS.detail(key, games);
-    const when = P.kind === 'all' ? 'all time' : P.kind === 'year' ? P.s : P.label;
+    const when = P.kind === 'all' ? 'all time' : P.head;
     const head = (name) => `<div class="st2phead"><button class="lobback" onclick="CATAN.openStats()" title="Back to stats">←</button><h3>${escapeHtml(name)}</h3></div>${statsBarHTML(P, key)}`;
-    if (!d) { statsOut(`<div class="st2" id="st2player">${head(STATS.nameFor(key))}<p class="muted" style="text-align:center;padding:22px 8px">No ${escapeHtml(sizeLabel().replace('players', 'player'))} games for ${escapeHtml(STATS.nameFor(key))} ${P.kind === 'all' ? 'yet' : 'in ' + escapeHtml(when)}.</p></div>`); return; }
+    if (!d) { statsOut(`<div class="st2" id="st2player">${head(STATS.nameFor(key))}<p class="muted" style="text-align:center;padding:22px 8px">No ${escapeHtml(sizeLabel().replace('players', 'player'))} games for ${escapeHtml(STATS.nameFor(key))} ${P.kind === 'all' ? 'yet' : escapeHtml(P.inTxt)}.</p></div>`); return; }
     const mine = games.filter((g) => g.standings.some((x) => pkey(x) === key));
     const form = mine.slice(0, 10).reverse().map((g) => pkey(g.standings[0]) === key ? '<i class="w">W</i>' : '<i class="l">L</i>').join('');
     const seconds = mine.filter((g) => g.standings[1] && pkey(g.standings[1]) === key).length;
-    const rank = STATS.board(games).filter((p) => p.ranked).findIndex((p) => p.key === key);
+    const rank = STATS.board(games, P.min).filter((p) => p.ranked).findIndex((p) => p.key === key);
     const cups = cupsIn(games).filter((c) => c.fin), myCups = cups.filter((c) => c.rows.some((r) => pkey(r) === key)), cupsWon = myCups.filter((c) => pkey(c.rows[0]) === key).length;
     const tiles = [[d.avg.toFixed(1), 'AVG PLACE'], [d.cur, 'STREAK · BEST ' + d.best], [myCups.length ? cupsWon + ' / ' + myCups.length : '–', 'CUPS WON'],
       [d.lr, '🛣️ LONGEST ROAD'], [d.la, '⚔️ LARGEST ARMY'], [seconds, 'TIMES 2ND']].map((t) => `<div class="st2tile"><b>${t[0]}</b><span>${t[1]}</span></div>`).join('');
@@ -10519,8 +10656,17 @@
   }
   window.CATAN.openStats = () => statsScreen();
   const statsRedraw = (key) => { statsMore = 12; if (key) statsPlayerScreen(decodeURIComponent(key)); else statsScreen(); };
-  window.CATAN.statsSeason = (s, key) => { statsSeason = s; if (s !== 'all') statsLastPeriod = s; statsRedraw(key); };
-  window.CATAN.statsAll = (key) => { statsSeason = statsSeason === 'all' ? statsLastPeriod : 'all'; statsRedraw(key); };   // the switch: on, or back to the month / year before
+  window.CATAN.statsSeason = (s, key) => { statsSeason = s || null; ST3 = null; statsRedraw(key); };
+  // the range sheet: 'main' | 'nights' | 'custom' (null closes it); the custom view starts on the range on screen
+  window.CATAN.statsSheet = (v, key) => {
+    if (!v) { ST3 = null; stSheetDraw(); return; }
+    const P = statsPeriod(), was = ST3;
+    ST3 = { view: v, key: key || (was && was.key) || '', a: was && was.a, b: was && was.b, cal: was && was.cal };
+    if (v === 'custom' && !ST3.cal) { ST3.a = P.kind === 'custom' ? P.a : null; ST3.b = P.kind === 'custom' ? P.b : null; ST3.cal = (ST3.b || (STATS.games[0] ? gNight(STATS.games[0]) : nightNow())).slice(0, 7); }   // the newest month with games
+    stSheetDraw(); const sh = document.querySelector('.st3sh'); if (sh && was && was.view !== v) sh.scrollTop = 0;
+  };
+  window.CATAN.statsCal = (ym) => { if (ST3) { ST3.cal = ym; stSheetDraw(); } };
+  window.CATAN.statsDay = (s) => { if (!ST3) return; if (!ST3.a || ST3.b) { ST3.a = s; ST3.b = null; } else if (s < ST3.a) ST3.a = s; else ST3.b = s; stSheetDraw(); };   // first tap = start, next = end
   window.CATAN.statsCount = (n, key) => { statsCount = n; statsRedraw(key); };
   window.CATAN.statsMore = () => { const d = $('lobby-dyn'), y = d ? d.scrollTop : 0; statsMore += 12; statsScreen(); if (d) d.scrollTop = y; };
   window.CATAN.statsPlayer = (n) => statsPlayerScreen(decodeURIComponent(n));
