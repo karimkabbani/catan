@@ -1,5 +1,10 @@
 # Overlap audit and fix plan (2026-12-01)
 
+**Status (2026-12-01):** built on branch `claude/sweet-albattani-33bj95`, not deployed. Karim's calls: watchers small on
+the podium; 568-wide is low priority; the rematch bar (my call) sits behind ordinary sheets but stays on top of the end
+screens, where it carries the vote. Done: everything below except the low items listed in HANDOVER §8 (entry "overlaps,
+fixed in one batch"). Rerun `tests/device/overlap` after any layer change.
+
 Why: Karim saw components sitting on top of each other in ways nobody designed (a watcher's video face on the end
 screen). This audit looked for every such case so they can be fixed in one batch.
 

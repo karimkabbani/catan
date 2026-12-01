@@ -61,7 +61,9 @@ function scanInner() {
     const m = document.querySelector(sel); if (!m || !vis(m)) return;
     const mr = rect(m); if (mr.width < innerWidth * 0.9 || mr.height < innerHeight * 0.9) return;
     W.forEach((w) => {
-      if (m.contains(w)) return; const r = rect(w); const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      if (m.contains(w)) return;
+      if (w.id === 'rmbar' && m.id === 'overlay' && m.classList.contains('endmode')) return;   // by design: on the end screens the pinned bar carries the vote (cup Ready, quit vote)
+      const r = rect(w); const x = r.left + r.width / 2, y = r.top + r.height / 2;
       if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return;
       const st = document.elementsFromPoint(x, y); const iw = st.findIndex((e) => w.contains(e)), im = st.findIndex((e) => m.contains(e) || e === m);
       if (iw >= 0 && (im < 0 || iw < im)) pokes.push(name(w) + '  ABOVE  ' + sel + ' [' + [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)] + ']');

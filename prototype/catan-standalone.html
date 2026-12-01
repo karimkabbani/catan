@@ -92,6 +92,7 @@
   .bdot{width:12px;height:12px;border-radius:50%;display:inline-block;border:1px solid #0008;}
   #banner.bfit{white-space:nowrap; overflow:hidden; padding-left:12px; padding-right:12px;}   /* 5-6 players, narrow: fits between the inner seats (fitBanner) */
   #banner.bfit .bphase{display:none;}
+  #banner.bfit.bpk .btimer, #banner.bfit.bpk .watchtag{display:none;}   /* the poke keeps its room */
   #banner.bfit .bname, #banner.bfit .bevent{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
   #banner.bfit > *{flex:none;} #banner.bfit .bname, #banner.bfit .bevent{flex:0 1 auto;}
   /* soft turn timer + poke */
@@ -1980,7 +1981,7 @@
   .pod .phead h2{margin:0; font-family:var(--serif); font-weight:400; font-size:26px; line-height:1.15; color:#ffd76b; text-shadow:0 2px 0 #6b3d0e; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   .pdom{flex:none; font-family:var(--serif); font-size:11px; letter-spacing:1.5px; color:#2a1605; background:linear-gradient(180deg,#ffd76b,#d8a52f); border-radius:7px; padding:2px 7px;}
   .pasks{position:absolute; left:14px; top:44px; z-index:5;} .pasks:empty{display:none;}
-  .podwatch{display:flex; align-items:center; gap:5px; margin-left:auto; flex:none;} .podwatch:empty{display:none;}
+  .podwatch{position:absolute; right:0; top:40px; display:flex; align-items:center; gap:5px;} .podwatch:empty{display:none;}   /* own line under the title, right-aligned: the winner's name keeps the full row */
   .podwatch .pwl{font-size:13px; opacity:0.8; margin-right:1px;}
   .podwatch .pwf{position:relative; width:30px; height:30px; border-radius:50%; overflow:hidden; cursor:pointer; flex:none; border:1.5px solid rgba(255,215,107,0.7); box-shadow:0 2px 5px rgba(0,0,0,0.5);}
   .podwatch .pwf .face{width:100%; height:100%; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; background:#4a3420; color:#f3e6c8;}
@@ -3636,7 +3637,7 @@
     const spec = !!h.querySelector('.spechand'), kids = spec ? [] : [...h.children];
     const cs = kids.length ? getComputedStyle(h) : null;
     const pad = cs ? (parseFloat(cs.borderLeftWidth) || 0) + (parseFloat(cs.borderRightWidth) || 0) : 0;
-    const zc = parseFloat(h.style.zoom) || 1, kw = kids.reduce((a, k) => a + k.getBoundingClientRect().width, 0) / zc;   // natural widths (zoom undone)
+    const kw = kids.reduce((a, k) => a + k.offsetWidth, 0);   // layout widths: unzoomed in Chrome and WebKit alike (rects differ between them under CSS zoom)
     const sel = h.querySelector('.specsel'), selMore = !!sel && sel.scrollWidth > sel.clientWidth + 2;
     // writes (only when they change)
     const set = (el, k, v) => { if (el.style[k] !== v) el.style[k] = v; };
@@ -4050,6 +4051,7 @@
     // would fly from or to the top-left. Skip the flight; the counts still settle at the same moments (OVERLAP-AUDIT T5).
     if (!opts.arc && document.body.classList.contains('trading')) {
       const d0 = delay * aScale();
+      if (opts.sound) setTimeout(() => playSound(opts.sound, opts.vol), d0);
       if (opts.onlift) setTimeout(opts.onlift, d0);
       if (opts.onland) setTimeout(opts.onland, d0 + 60);
       return;
@@ -4764,11 +4766,15 @@
   // instead of covering two players' plaques (OVERLAP-AUDIT G7/G8).
   function fitBanner() {
     const b = $('banner'); if (!b) return;
-    b.classList.remove('bfit'); b.style.maxWidth = '';
+    b.classList.remove('bfit', 'bpk'); b.style.maxWidth = '';
     const sb = $('p-sb'); if (!sb || sb.style.display === 'none' || !sb.offsetWidth) return;
     const sc = $('p-sc'), L = sb.getBoundingClientRect().right, R = sc && sc.style.display !== 'none' && sc.offsetWidth ? sc.getBoundingClientRect().left : window.innerWidth - L;
     const room = Math.floor(2 * Math.min(window.innerWidth / 2 - L, R - window.innerWidth / 2) - 12);
-    if (b.offsetWidth > room) { b.classList.add('bfit'); b.style.maxWidth = Math.max(110, room) + 'px'; }
+    if (b.offsetWidth <= room) return;
+    // the 👉 poke must stay tappable: with it up, the clock and 👁 N give way, and the bar may grow just enough to hold it
+    const pk = b.querySelector('.bpoke');
+    b.classList.add('bfit'); b.classList.toggle('bpk', !!pk);
+    b.style.maxWidth = Math.max(110, room, pk ? pk.offsetWidth + 44 : 0) + 'px';
   }
   window.addEventListener('resize', () => setTimeout(fitBanner, 80));
   // ---- watchers around the island: everyone spectating floats as a round face in the sea beside the board ----
@@ -4816,7 +4822,7 @@
     const rx = (bb.R - bb.L) / 2 + gap + WSZ / 2, ry = (bb.B - bb.T) / 2 + gap * 0.4 + WSZ / 2;
     const et = $('endtab'), er = et && et.offsetWidth ? et.getBoundingClientRect() : null;   // small phones: keep clear of End turn
     // vNEXT: and of the dice, the corner's 😀 💬 🎤 buttons and the ✓ / ✗ bar (OVERLAP-AUDIT G10): step up or down off them
-    const obs = [...document.querySelectorAll('.corner .pdice, .corner .pemo, .corner .pchat, .corner .pwt, #confirmbar:not(.hidden)')].filter((e) => e.offsetWidth).map((e) => e.getBoundingClientRect());
+    const obs = [...document.querySelectorAll('.corner .pdice, .corner .pemo, .corner .pchat, .corner .pwt, #confirmbar:not(.hidden), .corner')].filter((e) => e.offsetWidth && e.style.display !== 'none').map((e) => e.getBoundingClientRect());
     const hs = [...r.children].map((el) => el.offsetHeight || WSZ);
     [...r.children].forEach((el, i) => {
       const a = (state && state.players.length >= 5 ? WSPOTS_BIG : WSPOTS)[i] * Math.PI / 180;
@@ -4824,8 +4830,8 @@
       let y = Math.round(cy + ry * Math.sin(a) - WSZ / 2);
       if (er && x + WSZ > er.left - 6 && x < er.right && y + WSZ > er.top && y < er.bottom) x = Math.round(er.left - 6 - WSZ);
       const h = hs[i];
-      obs.forEach((o) => { if (x + WSZ > o.left - 4 && x < o.right + 4 && y + h > o.top - 4 && y < o.bottom + 4) y = y + h / 2 < (o.top + o.bottom) / 2 ? Math.round(o.top - 4 - h) : Math.round(o.bottom + 4); });
-      y = Math.max(4, Math.min(window.innerHeight - h - 4, y));
+      const free = (yy) => yy >= 4 && yy + h <= window.innerHeight - 4 && !obs.some((o) => x + WSZ > o.left - 4 && x < o.right + 4 && yy + h > o.top - 4 && yy < o.bottom + 4);
+      if (!free(y)) { const c = obs.flatMap((o) => [Math.round(o.top - 4 - h), Math.round(o.bottom + 4)]).sort((p, q) => Math.abs(p - y) - Math.abs(q - y)).find(free); if (c != null) y = c; }   // nearest free spot, else stay
       obs.push({ left: x, right: x + WSZ, top: y, bottom: y + h });   // the next face steps off this one too
       const v = `translate(${x}px,${y}px)`; if (el.style.transform !== v) el.style.transform = v;
     });
@@ -5725,7 +5731,7 @@
     if (!online || !state) return '';
     const me = AUTH.me && AUTH.me.id, all = LOBBY.spectators().filter((w) => !wHidden || (w.id === me && !myColor));
     if (!all.length) return '';
-    const shown = all.slice(0, 5), more = all.length - shown.length;
+    const shown = all.slice(0, all.length > 4 ? 3 : 4), more = all.length - shown.length;
     return '<span class="pwl" aria-hidden="true">👁</span>' + shown.map((w) => `<span class="pwf vpic" data-vid="${escapeHtml(w.id)}" title="${escapeHtml(w.name || '?')}" onclick="event.stopPropagation();CATAN.showMsgs('w:${escapeHtml(w.id)}')">${faceHTML(w.name, w.avatar)}</span>`).join('')
       + (more ? `<span class="pwmore">+${more}</span>` : '');
   }
@@ -7848,7 +7854,7 @@
       return;
     }
     const tops = [...document.querySelectorAll('.corner.tl, .corner.tr, .corner.sa, .corner.sb, .corner.sc, .corner.sd')]
-      .filter((c) => c.style.display !== 'none' && c.offsetWidth).map((c) => c.getBoundingClientRect());
+      .filter((c) => c.style.display !== 'none' && c.offsetWidth).flatMap((c) => [c, c.querySelector('.pluck')]).filter((e) => e && e.offsetWidth).map((e) => e.getBoundingClientRect());   // plaques and their luck gauges
     if (!tops.length) { el.style.top = el.style.width = ''; return; }
     const mid = window.innerWidth / 2, ls = tops.filter((r) => r.right <= mid + 1).map((r) => r.right), rs = tops.filter((r) => r.left >= mid - 1).map((r) => r.left);
     const room = Math.floor(2 * Math.min(mid - (ls.length ? Math.max(...ls) : 0), (rs.length ? Math.min(...rs) : window.innerWidth) - mid) - 12);
@@ -7859,6 +7865,9 @@
       const sl = side.filter((r) => r.right <= mid).map((r) => r.right), sr = side.filter((r) => r.left >= mid).map((r) => r.left);
       const w = Math.floor(2 * Math.min(mid - (sl.length ? Math.max(...sl) : 0), (sr.length ? Math.min(...sr) : window.innerWidth) - mid) - 12);
       el.style.width = Math.min(620, Math.round(window.innerWidth * 0.94), w) + 'px'; el.style.top = Math.round(Math.max(...tops.map((r) => r.bottom)) + 6) + 'px';
+      // too tall for the gap above the bottom plaques (568x320, many players): back to the old spot at the very top
+      const bots = [...document.querySelectorAll('.corner.bl, .corner.br')].filter((c) => c.style.display !== 'none' && c.offsetWidth).map((c) => c.getBoundingClientRect().top);
+      if (el.offsetTop + el.offsetHeight > (bots.length ? Math.min(...bots) : window.innerHeight) - 4) el.style.top = el.style.width = '';
     }
   }
   window.addEventListener('resize', () => setTimeout(fitRmBar, 90));
@@ -7932,7 +7941,7 @@
   // the 30s clock: keep the countdown ticking, and let any phone call time on an unanswered proposal
   setInterval(() => {
     if (state && online && (state.phase === 'play' || state.phase === 'setup') && !ARCHIVE) { syncRmBar(); return; }   // the offline bar ("End the game") lives in play/setup
-    if (!state || state.phase !== 'ended' || !online) { const b = $('rmbar'); if (b) b.classList.remove('show'); return; }
+    if (!state || state.phase !== 'ended' || !online) { const b = $('rmbar'); if (b) { b.classList.remove('show'); b.style.top = b.style.width = ''; } return; }
     if (qvOpen(state) && Date.now() > state.qv.deadline + 1000) {   // nobody settled it in 5 min -> the near-win rule decides
       if (!rpsLocal.resolving['qv' + state.qv.deadline] || Date.now() - rpsLocal.resolving['qv' + state.qv.deadline] > 4000) {
         rpsLocal.resolving['qv' + state.qv.deadline] = Date.now();
