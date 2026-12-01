@@ -30,7 +30,8 @@ https://karimkabbani.github.io/catan/. The full history, every feature and its d
 - When the work is ready, say so and stop. If Karim says "main has moved", run
   `git fetch origin main && git merge origin/main`, rebuild and rerun the tests before continuing.
 - The merging session (the one Karim tells to "merge and deploy"): fetch main; for each ready branch, one at a
-  time: merge it, assign the version and item numbers, rebuild, run the engine tests and the `tests/device` checks,
+  time: merge it, assign the version and item numbers, rebuild, run the engine tests and the `tests/device` checks
+  (including `tests/device/overlap`: no screen may show a layer above an open sheet),
   deploy, confirm the live version. A conflict in `catan-standalone.html` is never resolved by hand: rebuild it.
   Never take a whole file from one side of a merge, resolve only the conflicting lines (2026-11-10: a whole-file
   "theirs" dropped two features main had gained).
@@ -63,4 +64,6 @@ https://karimkabbani.github.io/catan/. The full history, every feature and its d
 - `build.mjs` must inline code with function replacers (`$&` in code once corrupted the standalone build).
 - iPhone home-screen app reports a viewport shorter than the screen (status-bar strip): see `fitAppHeight`.
 - The display font draws "1" like a Roman "I": use the system font for numbers.
+- Every pop-up layer mounts inside `#app` via `fxHost()` and takes a `--z-*` value from the scale in index.html `:root`.
+  `#app` is position:fixed (its own stacking context): a layer on `<body>` paints above every sheet whatever its z-index.
 - version.json’s min is raised by hand only, when an old build would corrupt games, never by a routine deploy.
