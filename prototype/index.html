@@ -402,13 +402,24 @@
   .rmbwait{font-size:13.5px; font-weight:700; color:#e9dcc0; white-space:nowrap;}
   /* ===== Stats v183 ===== */
   .st2{display:flex; flex-direction:column; gap:12px; color:var(--ink); font-family:-apple-system, system-ui, 'Segoe UI', Roboto, sans-serif; text-align:left;}
-  .st2filters{display:flex; align-items:center; gap:8px;}
-  .st2chips{display:flex; gap:6px; flex:1; min-width:0; overflow-x:auto; scrollbar-width:none; padding:2px 0;}
-  .st2chips::-webkit-scrollbar{display:none;}
-  .st2chip{flex:none; padding:6px 12px; border-radius:16px; font-size:13px; font-weight:700; color:var(--ink); background:rgba(0,0,0,0.28); border:1px solid rgba(255,220,170,0.14); white-space:nowrap; cursor:pointer; font-family:inherit;}
-  .st2yr{flex:none; align-self:center; padding:0 2px 0 6px; font-size:12px; font-weight:800; color:var(--muted); letter-spacing:.5px;}
-  .st2chip.on{background:linear-gradient(180deg, #e7c264, #a9802a); color:#3a2400; border-color:#e7c264;}
-  .st2size{flex:none; padding:6px 8px; border-radius:16px; font-size:12.5px; font-weight:700; color:var(--ink); background:rgba(0,0,0,0.3); border:1px solid #7a5c24; font-family:inherit;}
+  /* Stats filters (2026-12): one pinned bar, ‹ month › + All time, then Players */
+  .st3bar{position:sticky; top:-6px; z-index:4; margin:-6px -16px -2px; padding:8px 16px 10px; display:flex; flex-direction:column; gap:8px;
+    background:rgba(34,17,6,0.94); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); border-bottom:1px solid rgba(255,220,170,0.12); box-shadow:0 6px 12px -8px rgba(0,0,0,0.7);}
+  .st2phead + .st3bar{top:-6px; margin-top:0;}
+  .st3row{display:flex; align-items:center; gap:8px;}
+  .st3per{flex:1; min-width:0; display:flex; align-items:center; height:40px; border-radius:20px; background:rgba(0,0,0,0.32); border:1px solid #7a5c24;}
+  .st3arr{flex:none; width:42px; height:40px; padding:0 0 3px; background:none; border:none; color:var(--gold); font-size:28px; line-height:1; font-family:inherit; cursor:pointer;}
+  .st3arr:disabled{opacity:0.22; cursor:default;}
+  .st3pick{position:relative; flex:1; min-width:0; height:100%; display:flex; align-items:center; justify-content:center; gap:6px; font-weight:800; font-size:15.5px; color:var(--ink); cursor:pointer;}
+  .st3pick span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .st3pick i{font-style:normal; font-size:11px; color:var(--gold);}
+  .st3pick select{position:absolute; inset:0; width:100%; height:100%; opacity:0; font-size:16px; cursor:pointer;}
+  .st3per.off .st3pick span{color:var(--muted); font-weight:700;}
+  .st3all{flex:none; height:40px; padding:0 15px; border-radius:20px; background:rgba(0,0,0,0.32); border:1px solid rgba(255,220,170,0.18); color:var(--ink); font-weight:800; font-size:14px; font-family:inherit; white-space:nowrap; cursor:pointer;}
+  .st3all.on, .st3seg.on{background:linear-gradient(180deg, #e7c264, #a9802a); color:#3a2400; border-color:#e7c264;}
+  .st3lab{flex:none; width:62px; font-size:11px; font-weight:800; letter-spacing:1.1px; text-transform:uppercase; color:var(--muted);}
+  .st3segs{flex:1; min-width:0; display:flex; gap:2px; padding:3px; border-radius:18px; background:rgba(0,0,0,0.32); border:1px solid rgba(255,220,170,0.14);}
+  .st3seg{flex:1; min-width:0; height:30px; border-radius:15px; background:none; border:1px solid transparent; color:var(--ink); font-weight:800; font-size:14.5px; font-family:inherit; font-variant-numeric:tabular-nums; cursor:pointer;}
   .st2pod{display:flex; align-items:flex-end; justify-content:center; gap:10px; padding-top:14px;}
   .st2pc{position:relative; display:flex; flex-direction:column; align-items:center; gap:4px; width:96px; background:none; border:none; color:var(--ink); cursor:pointer; font-family:inherit; padding:0;}
   .st2pc b{font-size:14px; max-width:96px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
@@ -471,7 +482,6 @@
   .pastnote{margin:4px auto 2px; text-align:center; font-size:12.5px; font-weight:700; color:var(--gold); text-shadow:0 1px 2px #000;}
   .st2phead{display:flex; align-items:center; gap:12px;}
   .st2phead h3{font-family:var(--serif); font-size:21px; color:var(--gold); margin:0; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
-  .st2pfs{flex:none;}
   .st2ptop{display:flex; align-items:center; gap:14px;}
   .st2ptop .face{border:3px solid #ffd76b; box-shadow:0 0 18px rgba(255,215,107,0.4);}
   .st2big{display:flex; flex-direction:column; gap:3px;}
