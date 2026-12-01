@@ -7499,6 +7499,7 @@
   function closePastGame() { ARCHIVE = null; showLobby(); }
   const ROAD_ICO = (ASSETS.pieces && ASSETS.pieces['road-eastwest'] && (ASSETS.pieces['road-eastwest'].yellow || ASSETS.pieces['road-eastwest'].red)) || '';
   let statsSeason = null;   // null = latest month with games, 'all' = all time, 'YYYY' = a whole year, 'YYYY-MM' = a month
+  let ST3 = null;   // { view: 'main' | 'nights' | 'custom', key, a, b, cal: 'YYYY-MM' }
   let statsMore = 12;       // recent-games items on screen; "Show more games" adds 12, a new filter resets it
   let statsCount = 'big';   // 'big' = 3 & 4 players (the default: the group doesn't count 2-player games); null = all sizes; 2 | 3 | 4 = only that many
   function recentRowsHTML(games, limit) {
@@ -7511,6 +7512,7 @@
   }
   // the stats screens draw into the Stats tab when the lobby frame is up, else as their own card
   function statsOut(html) {
+    ST3 = null;   // any redraw closes the range sheet
     if (lvOn()) { LV.tab = 'stats'; LV.sheet = null; const sh = $('lv-sheet'); if (sh) sh.innerHTML = ''; const d = $('lobby-dyn'); if (d) d.innerHTML = `<div class="lvstats">${html}</div>`; lvChrome(); return; }
     titleCard(html);
   }
@@ -7588,7 +7590,10 @@
   function nightName(s) { const t = nightNow(), y = ymdOf(new Date(ymdDate(t).getTime() - 864e5 + 7200e3)); return s === t ? 'Tonight' : s === y ? 'Last night' : dayLbl(s); }
   function hhmm(at) { const d = new Date(at); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
   function nightsOf(gs) { return [...new Set(gs.map(gNight))].sort(); }   // oldest first
-  function rollFrom(r) { const d = new Date(); if (r === '30') return d.getTime() - 30 * 864e5; d.setMonth(d.getMonth() - 3); return d.getTime(); }
+  function rollFrom(r) {   // 3 months back on the same day (clamped: 31 May -> 28/29 Feb), at the same time of day
+    const d = new Date(); if (r === '30') return d.getTime() - 30 * 864e5;
+    const t = new Date(d.getFullYear(), d.getMonth() - 3, 1, d.getHours(), d.getMinutes()); t.setDate(Math.min(d.getDate(), new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate())); return t.getTime();
+  }
   function gamesWord(n) { return n + ' game' + (n === 1 ? '' : 's'); }
   // the range on screen: what it holds, what to call it, where the arrows go
   function statsPeriod() {
@@ -7597,7 +7602,7 @@
     if (s0 === 'all') P = { kind: 'all', games: all };
     else if (/^\d{4}$/.test(s0) && years.includes(s0)) P = { kind: 'year', games: STATS.filter(s0), list: years.slice().sort() };
     else if (/^\d{4}-\d\d$/.test(s0) && months.includes(s0)) P = { kind: 'month', games: STATS.filter(s0), list: months };
-    else if ((m = /^n:(\d{4}-\d\d-\d\d)$/.exec(s0)) && all.some((g) => gNight(g) === m[1])) P = { kind: 'night', d: m[1], games: all.filter((g) => gNight(g) === m[1]), list: nightsOf(sizeGames(all)).map((n) => 'n:' + n) };
+    else if ((m = /^n:(\d{4}-\d\d-\d\d)$/.exec(s0))) P = { kind: 'night', d: m[1], games: all.filter((g) => gNight(g) === m[1]), list: nightsOf(sizeGames(all)).map((n) => 'n:' + n) };
     else if (s0 === 'r:30' || s0 === 'r:3m') { const from = rollFrom(s0.slice(2)); P = { kind: 'roll', from, games: all.filter((g) => g.at >= from) }; }
     else if ((m = /^c:(\d{4}-\d\d-\d\d):(\d{4}-\d\d-\d\d)$/.exec(s0)) && m[1] <= m[2]) P = { kind: 'custom', a: m[1], b: m[2], games: all.filter((g) => gNight(g) >= m[1] && gNight(g) <= m[2]) };
     const s = P ? s0 : STATS.curSeason();
@@ -7613,7 +7618,7 @@
     else { P.label = P.a === P.b ? dayLbl(P.a) : shortDay(P.a) + ' – ' + shortDay(P.b); P.head = P.label; P.small = 'Custom · ' + gamesWord(n); P.inTxt = P.a === P.b ? 'on ' + P.label : 'between ' + shortDay(P.a) + ' and ' + shortDay(P.b); }
     if (P.list) { P.prev = P.list.filter((x) => x < s).pop() || null; P.next = P.list.find((x) => x > s) || null; }
     // short ranges can't wait for 5 games: a night (or a week or less of custom dates) ranks everyone who played
-    P.min = P.kind === 'night' || (P.kind === 'custom' && ymdDate(P.b) - ymdDate(P.a) <= 6 * 864e5) ? 1 : STATS_MIN_GAMES;
+    P.min = P.kind === 'night' || (P.kind === 'custom' && Math.round((ymdDate(P.b) - ymdDate(P.a)) / 864e5) <= 6) ? 1 : STATS_MIN_GAMES;
     return P;
   }
   function statsBarHTML(P, key) {
@@ -7628,7 +7633,6 @@
     return `<div class="st3bar"><div class="st3row"><div class="st3per">${left}<button class="st3pick" onclick="CATAN.statsSheet('main', ${ka})"><span class="st3lb"><span>${escapeHtml(P.label)}</span><i>▾</i></span><small>${escapeHtml(P.small)}</small></button>${right}</div></div>${segs}</div>`;
   }
   // ---- the range sheet (drawn into the lobby's sheet slot; any stats redraw closes it)
-  let ST3 = null;   // { view: 'main' | 'nights' | 'custom', key, a, b, cal: 'YYYY-MM' }
   function stSheetDraw() {
     let host = $('lv-sheet');
     if (!host) { host = $('st3host') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'st3host' })); }
@@ -8114,7 +8118,7 @@
   window.CATAN.statsSheet = (v, key) => {
     if (!v) { ST3 = null; stSheetDraw(); return; }
     const P = statsPeriod(), was = ST3;
-    ST3 = { view: v, key: key || (was && was.key) || '', a: was && was.a, b: was && was.b, cal: was && was.cal };
+    ST3 = { view: v, key: key ? decodeURIComponent(key) : '', a: was && was.a, b: was && was.b, cal: was && was.cal };
     if (v === 'custom' && !ST3.cal) { ST3.a = P.kind === 'custom' ? P.a : null; ST3.b = P.kind === 'custom' ? P.b : null; ST3.cal = (ST3.b || (STATS.games[0] ? gNight(STATS.games[0]) : nightNow())).slice(0, 7); }   // the newest month with games
     stSheetDraw(); const sh = document.querySelector('.st3sh'); if (sh && was && was.view !== v) sh.scrollTop = 0;
   };
