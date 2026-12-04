@@ -9915,6 +9915,21 @@
   const MONTH_ABBR = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function pkey(s) { return s.id || s.n; }   // player identity key: persistent id if present, else the name
   const STATS_MIN_GAMES = 5;   // games needed to be ranked on the Stats board
+  // One clock for the whole group: every phone files a game under the same night, month and year, wherever it is.
+  // (Before, each phone used its own time zone: on a phone in Dubai, games finished after 9 pm in Amsterdam on 30 Nov
+  // counted in December, so its December had 16 games and everyone else's 12.) Times on screen stay in the phone's time.
+  const GROUP_TZ = 'Europe/Amsterdam';
+  const NIGHT_SHIFT = 6 * 3600e3;   // a game night runs until 6 in the morning
+  let groupFmt = null;
+  function groupDay(t) {   // 'YYYY-MM-DD' of the moment t on the group clock (falls back to the phone's clock)
+    try {
+      groupFmt = groupFmt || new Intl.DateTimeFormat('en-US', { timeZone: GROUP_TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
+      const p = {}; groupFmt.formatToParts(new Date(t)).forEach((x) => { p[x.type] = x.value; });
+      if (p.year && p.month && p.day) return p.year + '-' + p.month + '-' + p.day;
+    } catch (e) { /* no time-zone support */ }
+    const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function nightOf(at) { return groupDay(at - NIGHT_SHIFT); }   // the game night a finish time belongs to
   const STATS = {
     games: [], loaded: false, loading: null, nameMap: {},
     // fetch finished games from the DB (cached; a new result clears `loaded` to force a refetch)
@@ -9932,8 +9947,9 @@
           if ((error || !data) && force && STATS.games.length) return;   // a failed refresh keeps the games we already have
           STATS.loadedAt = Date.now();
           STATS.games = ((!error && data) ? data : []).filter((r) => Array.isArray(r.standings) && r.standings.length).map((r) => {
-            const d = new Date(r.finished_at), mo = d.getMonth();
-            return { gid: r.game_id || null, snap: !!r.snap, at: d.getTime(), date: MONTH_ABBR[mo] + ' ' + d.getDate() + ', ' + d.getFullYear(), ym: d.getFullYear() + '-' + String(mo + 1).padStart(2, '0'),
+            // month and year come from the game's night on the group clock, so every phone counts the same games
+            const d = new Date(r.finished_at), mo = d.getMonth(), nt = nightOf(d.getTime());
+            return { gid: r.game_id || null, snap: !!r.snap, at: d.getTime(), date: MONTH_ABBR[mo] + ' ' + d.getDate() + ', ' + d.getFullYear(), nt, ym: nt.slice(0, 7),
               standings: r.standings.map((s) => ({ id: s.id || null, n: s.name, pts: s.pts, lr: s.lr ? 1 : 0, la: s.la ? 1 : 0, pen: s.penalty ? 1 : 0, cup: s.cup || null })) };
           });
           // Resolve the LATEST display name per identity key (games are newest-first, so the first
@@ -10127,12 +10143,11 @@
   // every range: game nights, last 30 days / 3 months, months and years, all time, custom dates (a calendar). Row 2: Players.
   // statsSeason encodes the range: null = latest month · 'YYYY-MM' · 'YYYY' · 'all' · 'n:YYYY-MM-DD' (a game night) ·
   // 'r:30' / 'r:3m' (up to today) · 'c:YYYY-MM-DD:YYYY-MM-DD' (custom, by night, both ends included)
-  const NIGHT_SHIFT = 6 * 3600e3;   // a game night runs until 6 in the morning
   const WEEKDAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   function ymdOf(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function ymdDate(s) { const p = s.split('-'); return new Date(+p[0], p[1] - 1, +p[2]); }
-  function gNight(g) { return g.nt || (g.nt = ymdOf(new Date(g.at - NIGHT_SHIFT))); }
-  function nightNow() { return ymdOf(new Date(Date.now() - NIGHT_SHIFT)); }
+  function gNight(g) { return g.nt || (g.nt = nightOf(g.at)); }
+  function nightNow() { return nightOf(Date.now()); }
   function dayLbl(s) { const d = ymdDate(s); return WEEKDAY[d.getDay()] + ' ' + d.getDate() + ' ' + MONTH_ABBR[d.getMonth()] + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : ''); }
   function shortDay(s) { const d = ymdDate(s); return d.getDate() + ' ' + MONTH_ABBR[d.getMonth()] + (d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : ''); }
   function nightName(s) { const t = nightNow(), y = ymdOf(new Date(ymdDate(t).getTime() - 864e5 + 7200e3)); return s === t ? 'Tonight' : s === y ? 'Last night' : dayLbl(s); }
