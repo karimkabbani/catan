@@ -129,7 +129,14 @@ ports = key_magenta(src('ports'))
 for name, box in {'wood': (0, 0, .34, .5), 'brick': (.34, 0, .66, .5), 'sheep': (.66, 0, 1, .5),
                   'wheat': (0, .5, .34, 1), 'ore': (.34, .5, .66, 1), 'any': (.66, .5, 1, 1)}.items():
     save(fit(crop(ports, box), h=256), f'ports/{name}.png', optimize=True)
-save(fit(crop(key_magenta(src('pier')), (0, 0, 1, 1)), w=600), 'ports/pier.png', optimize=True)
+def darken_wood(im, f=0.56):
+    """Darker, warmer planks so the pier reads against the sea (measured: original ~ brightness 63)."""
+    a = np.asarray(im).astype(np.float32)
+    rgb = a[..., :3] * np.array([f * 1.05, f, f * 0.9], np.float32)
+    return Image.fromarray(np.dstack([np.clip(rgb, 0, 255), a[..., 3]]).astype(np.uint8), 'RGBA')
+
+
+save(darken_wood(fit(crop(key_magenta(src('pier')), (0, 0, 1, 1)), w=600)), 'ports/pier.png', optimize=True)
 
 # 5. Standalone resource objects (kept for cards and trade screens).
 res = key_magenta(src('resources'))

@@ -15,7 +15,7 @@ by `build_assets.py`. **Not wired into the game yet**: the live game still uses 
 | `tiles/` | forest, hills, pasture, fields, mountains, desert, sea (`.webp`, 1024 px square) | The game crops tiles to a hex; keep the important parts away from the corners. `sea` is the seamless water texture. |
 | `pieces/` | `settlement-`, `city-`, `road-` × red, blue, green, yellow | Player colour on the base plate, roof, door, shutters, flag. Roads have rounded ends so two roads meet cleanly at a corner; draw them as long as the edge plus their own height. |
 | `robber/` | `robber.png`, `robber-body.png` | `robber-body` has an empty hood for the robbing player's face. |
-| `ports/` | wood, brick, sheep, wheat, ore, `any` (blank, for 3:1), `pier.png` | Medallion background matches the terrain colour. Write "3:1" on `any` in code. The same medallions work in the resource bar. |
+| `ports/` | wood, brick, sheep, wheat, ore, `any` (blank, for 3:1), `pier.png` | Medallion background matches the terrain colour. Draw a large "?" on `any` in code (same font as the numbers) for 3:1 ports. The same medallions work in the resource bar. |
 | `resources/` | the five resources as standalone objects | For cards, trade screens. |
 | `cards/` | knight, road-building, year-of-plenty, monopoly, victory-point, back (`.webp`) | Paintings without titles: add the card name in code. |
 | `avatars/` | `p1-red` … `p4-yellow` | Default portraits, scarf in the seat colour. |
