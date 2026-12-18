@@ -42,8 +42,8 @@ home screens and under the Apple, Android round, Android squircle and web "maska
 `build_icon.py <source>` writes the set to `icon/`: `icon-1024.png` (App Store), `icon-play-512.png` (Google
 Play), `apple-touch-icon.png` (180) and `icon-167.png`, `icon-192.png` / `icon-512.png` (web manifest),
 `icon-maskable-512.png` and `icon-android-1024.png` (the painting shrunk so the whole ship fits the round
-safe zone). The set is built from the image as pasted into chat (a recompressed 1024 px webp): rebuild it
-from ChatGPT's original PNG once that is saved in Drive (`rebrand-art/`) before a release.
+safe zone). Source: ChatGPT's original, `rebrand-art/phoenicia_icon.png` in Drive (1254 px PNG); every
+file is RGB with no transparency, as the App Store requires.
 
 ## What's in `assets/`
 
