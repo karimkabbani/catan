@@ -65,6 +65,24 @@ Gold = a vertical gold gradient with a dark edge, a light top rim and a soft sha
 | `wordmark-short-gold` / `-navy` | PHOENICIA alone: anywhere the mark is under about 200 px wide (the Arabic and subtitle stop reading at 160 px) |
 | `lockup-gold` | App icon beside the wordmark: store banners, website header |
 
+## Screens (mocked 2026-12-18)
+
+Four screens in the new brand, on the rebrand canvas (top row) and as renders in `screens/`: sign-in, lobby
+home, at the table, victory (landscape). Same structure as today's app, new skin: navy and gold, Cinzel for
+headings, the system font for body text and numbers.
+
+- Each player has a House, shown under their name and as a small crest on their portrait. A House follows the
+  player colour, which the sample portraits wear as a scarf: red Tyre (murex shell), blue Sidon (glass flask),
+  green Byblos (cedar), yellow Arwad (sea tower). Tylos and Carthage take colours 5 and 6.
+- New copy: "Join the table", "Play against the computer", "Waiting for Ramzi to set sail", "Ready to sail" (a
+  guest's Go!; the host's button reads "Set sail · 4 players"), "Ramzi of House Sidon takes the Throne of
+  Phoenicia", "Sail again". The Play tab icon is a sail.
+- Placeholders: the House crests and the throne are simple line drawings, to be replaced by generated art.
+  Names and portraits are samples.
+- Rebuild a render: `cd screens/src && python3 gen.py s3.tpl Phoenicia-3-Table 390 844 "title"`, then
+  `node shot.js $PWD/preview/Phoenicia-3-Table.html 390 844 out.png` (needs `project/` and `preview/` folders
+  next to it; `gen.py` also writes the canvas file with the canvas's own image links).
+
 ## What's in `assets/`
 
 | Folder | Files | Notes |
@@ -113,4 +131,5 @@ regenerated sheet with a different layout needs its boxes checked.
 - Wire the set into `prototype/` (`window.CATAN_ASSETS` in `index.html`) and check it on phones.
 - Replace the rest of the ripped material: sounds and music, the Fertigo font (Caudex is the closest free
   font), dice, HUD buttons and badges.
-- The name, app icon and wordmark are done (above); the trademark search and IP lawyer check are still to do.
+- The name, app icon, wordmark and screen mocks are done (above); the trademark search and IP lawyer check are still to do.
+- Art for the six House crests and the throne (the mocks use line-drawing stand-ins).
