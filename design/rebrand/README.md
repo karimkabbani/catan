@@ -29,11 +29,12 @@ Player colours (base RGB before shading): red 158,22,16 · blue 30,66,150 · gre
 A second pass with a Middle East look (Levant, Gulf): cedar forest, mud-brick hills, olive terraces, wind-tower
 cities, Gulf sea, Levant and Gulf portraits, star-pattern card backs. Same folders and file names as `assets/`, minus
 `resources/`, plus `robber/robber-fox.png` (a fennec fox, the preferred MENA robber; the folk-tale thief is kept for
-comparison). The script adds, for this theme only: a wider player-colour base plate under settlements and cities, the
-wind-tower top painted in the player colour, the classic sea shifted halfway toward turquoise (hue 194, brightness 99),
-and the inlay wood at 40% contrast so the HUD stays calm. The painted tower is a stopgap: a redrawn city saved as
-`mena_city.png` (city alone, on magenta) replaces the one on the pieces sheet and switches the painting off. Pieces with the wider plate are about 5% taller and wider
-than before at the same building size: size them by the building, not by the image box. Still pale: the mountains.
+comparison). The city comes from its own sheet, `mena_city.png` (stone tower, flag in the player colour), not the
+pieces sheet. The script adds, for this theme only: a wider player-colour base plate under settlements and cities,
+three quarters of the city's bare flag pole cut and its flag flipped to fly left (flying right it covered the number
+token up-right of the city), the classic sea shifted halfway toward turquoise (hue 194, brightness 99), and the inlay
+wood at 40% contrast so the HUD stays calm. Cities are scaled by their base plate (276 px), so the flag doesn't shrink
+the building: size pieces by the building, not by the image box. Still pale: the mountains.
 Originals in Drive, `02 Projects/catan/rebrand-art/mena/` (files prefixed `mena_`).
 
 ## Rebuild

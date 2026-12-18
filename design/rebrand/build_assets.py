@@ -41,7 +41,7 @@ LAYOUT = {
         'settlement': (0, .3, .45, .8), 'city': (.47, .1, 1, .8),
         'robber': {'robber': (0, 0, .5, 1), 'robber-body': (.5, 0, 1, 1)},
         'avatars': [(0, 0, .25, 1), (.25, 0, .5, 1), (.5, 0, .75, 1), (.75, 0, 1, 1)],
-        'base_scale': None, 'city_paint': [], 'sea': None, 'wood_quiet': None,
+        'base_scale': None, 'city_paint': [], 'city_plate_w': None, 'city_pole_cut': 0, 'city_flag_scale': 1, 'city_flag_flip': False, 'sea': None, 'wood_quiet': None,
     },
     'mena': {
         'settlement': (0, .35, .45, .8), 'city': (.5, .12, 1, .8),
@@ -49,6 +49,11 @@ LAYOUT = {
         'avatars': [(0, 0, .5, .5), (.5, 0, 1, .5), (0, .5, .5, 1), (.5, .5, 1, 1)],
         # Player colour reads better with a wider base plate and a painted wind-tower top (fractions of the city crop).
         'base_scale': 1.22, 'city_paint': [(.488, .108, 1, .454)],
+        # Scale cities by their base plate, not their height, so a tall flag doesn't shrink the building.
+        'city_plate_w': 276,
+        # The redrawn city's pole is tall: cut 75% of the bare pole, and fly the flag left, over the house. Flying right
+        # it covered the number token up-right of the city (23% of a "9"); flying left it lands between tokens (0%).
+        'city_pole_cut': 0.75, 'city_flag_scale': 1, 'city_flag_flip': True,
         # Same sea as classic, shifted halfway toward the first turquoise: hue 194, brightness 99.
         'sea': (194, 99),
         # Inlay wood for the HUD at 40% contrast, a little darker, so it doesn't fight the icons.
@@ -137,6 +142,8 @@ def widen_base(im, scale):
     L = 0.299 * a[..., 0] + 0.587 * a[..., 1] + 0.114 * a[..., 2]
     sat = (a[..., :3].max(-1) - a[..., :3].min(-1)) / (a[..., :3].max(-1) + 1e-3)
     stone = (sat > 0.14) & (a[..., 0] - a[..., 2] > 25)       # warm sandstone, not grey and not magenta fringe
+    stone = np.asarray(Image.fromarray(stone.astype(np.uint8) * 255).filter(ImageFilter.MinFilter(3))
+                       .filter(ImageFilter.MaxFilter(3))) > 0   # drop stray warm specks on the plate
     solid = al > 128
     xs = [np.where(solid[y])[0] for y in range(H)]
     hw = np.array([(x.max() - x.min()) / 2 if len(x) else 0 for x in xs])
@@ -160,11 +167,29 @@ def widen_base(im, scale):
     yc = y0 - t if y0 - t > 0 else y0
     yb = np.array([(np.where(solid[:, x] & stone[:, x])[0].max() if (solid[:, x] & stone[:, x]).any() else -1)
                    for x in range(W)])
-    k = 40                                                      # 1-D closing bridges the door, keeps the wall edge
+    # Bridge narrow dips in the wall's bottom edge (the door): find them with a 1-D closing, then fill each one
+    # with a straight line between its two sides, so a sloping wall edge stays sloped (a flat fill left a wedge).
+    k = 40
     dil = np.array([yb[max(0, x - k):x + k + 1].max() for x in range(W)])
-    ybs = np.where(yb < 0, -1, np.maximum(yb, [dil[max(0, x - k):x + k + 1].min() for x in range(W)]))
+    clo = np.array([dil[max(0, x - k):x + k + 1].min() for x in range(W)])
+    ybs = yb.copy()
+    dip = (yb >= 0) & (clo > yb + 3)
+    x = 0
+    while x < W:
+        if not dip[x]:
+            x += 1
+            continue
+        x1 = x
+        while x1 < W and dip[x1]:
+            x1 += 1
+        lv = yb[x - 1] if x > 0 and yb[x - 1] >= 0 else None
+        rv = yb[x1] if x1 < W and yb[x1] >= 0 else None
+        lv, rv = (lv if lv is not None else rv), (rv if rv is not None else lv)
+        if lv is not None:
+            ybs[x:x1] = np.maximum(yb[x:x1], np.round(np.linspace(lv, rv, x1 - x + 2)[1:-1]).astype(int))
+        x = x1
     yy = np.arange(H)[:, None]
-    plate = (al > 0) & (yy > ybs[None, :] + 1) & ~stone
+    plate = (al > 0) & (yy > ybs[None, :] + 1) & (yy >= yc - ry - 3) & ~stone   # only within the plate's rows
     upper = plate & (yy < ybot - t - 4)
     topL = float(np.median(L[upper])) if upper.any() else 205.0
     lower = plate & (yy > ybot - t + 3)
@@ -215,6 +240,75 @@ def paint_region(im, rgb, box, feather=3):
     return Image.fromarray(np.dstack([a[..., :3] * (1 - sel) + shaded * sel, a[..., 3]]).astype(np.uint8), 'RGBA')
 
 
+def fit_plate(im, plate_w):
+    """Scale so the base plate (widest part of the bottom 30%) is plate_w pixels wide."""
+    al = np.asarray(im)[..., 3]
+    H = al.shape[0]
+    w = max(int(np.ptp(np.where(al[y] > 128)[0])) + 1 for y in range(int(H * 0.7), H) if (al[y] > 128).any())
+    k = plate_w / w
+    return im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+
+
+def shorten_pole(im, cut):
+    """Take rows out of the middle of the bare flag pole (the longest run of narrow rows in the top half)."""
+    if not cut:
+        return im
+    a = np.asarray(im)
+    al = a[..., 3]
+    H = al.shape[0]
+    w = np.array([np.ptp(np.where(al[y] > 128)[0]) + 1 if (al[y] > 128).any() else 0 for y in range(H // 2)])
+    pole = np.median(w[(w > 0) & (w < 0.15 * a.shape[1])])
+    narrow = (w > 0) & (w <= pole * 1.15)
+    best, run = (0, 0), None
+    for y in range(len(w) + 1):
+        if y < len(w) and narrow[y]:
+            run = y if run is None else run
+        elif run is not None:
+            best = max(best, (y - run, run), key=lambda r: r[0])
+            run = None
+    n, y0 = best
+    drop = int(n * cut)
+    keep_top = (n - drop) // 2
+    rows = np.r_[0:y0 + keep_top, y0 + keep_top + drop:H]
+    return Image.fromarray(a[rows], 'RGBA')
+
+
+def move_flag(im, scale=1, flip=False):
+    """Scale the flag cloth (what sticks out right of the pole, above the tower) by scale, pinned to the pole,
+    and with flip mirror it so it flies left, over the house: the token above a city is up-left or up-right of it,
+    and a flag flying right sits right in the up-right token's column; flying left it lands in the gap between."""
+    if scale == 1 and not flip:
+        return im
+    a = np.asarray(im).copy()
+    al = a[..., 3]
+    H, W = al.shape
+    rows = [np.where(al[y] > 128)[0] for y in range(H // 2)]
+    w = np.array([np.ptp(r) + 1 if len(r) else 0 for r in rows])
+    narrow = (w > 0) & (w < 0.15 * W)
+    pole = np.median(w[narrow])
+    pole_rows = np.where(narrow & (w <= pole * 1.15))[0]
+    left, right = int(np.median([rows[y].min() for y in pole_rows])), int(np.median([rows[y].max() for y in pole_rows]))
+    # cloth rows: they start at the pole (not left of it, like the tower) and reach well past its right edge
+    cloth = [y for y in range(H // 2) if len(rows[y]) and rows[y].min() >= left - pole and rows[y].max() > right + pole * 0.8]
+    y0, y1 = min(cloth), max(cloth) + 1
+    x0 = right + 1
+    x1 = max(rows[y].max() for y in cloth) + 1
+    block = Image.fromarray(a[y0:y1, x0:x1], 'RGBA')
+    a[y0:y1, x0:x1] = 0
+    block = block.resize((max(1, round(block.width * scale)), max(1, round(block.height * scale))), Image.LANCZOS)
+    if flip:
+        block = block.transpose(Image.FLIP_LEFT_RIGHT)
+        bx = left - block.width
+    else:
+        bx = x0
+    pad = max(0, -bx)
+    out = Image.new('RGBA', (W + pad, H), (0, 0, 0, 0))
+    out.paste(Image.fromarray(a, 'RGBA'), (pad, 0))
+    out.alpha_composite(block, (bx + pad, y0))
+    bb = out.getbbox()
+    return out.crop((bb[0], 0, bb[2], H))
+
+
 def mean_hue_lum(im):
     a = np.asarray(im).astype(np.float32)
     m = a.reshape(-1, 3).mean(0) / 255
@@ -256,7 +350,8 @@ pieces = key_magenta(src('pieces'))
 settle, city = crop(pieces, LAYOUT['settlement']), crop(pieces, LAYOUT['city'])
 city_paint = LAYOUT['city_paint']
 if os.path.exists(src('city')):           # a redrawn city on its own sheet replaces the one on the pieces sheet
-    city, city_paint = crop(key_magenta(src('city')), (0, 0, 1, 1)), []
+    city = shorten_pole(crop(key_magenta(src('city')), (0, 0, 1, 1)), LAYOUT['city_pole_cut'])
+    city, city_paint = move_flag(city, LAYOUT['city_flag_scale'], LAYOUT['city_flag_flip']), []
 road = fit(crop(key_magenta(src('road')), (0, 0, 1, 1)), w=800)
 if LAYOUT['base_scale']:
     settle = widen_base(settle, LAYOUT['base_scale'])
@@ -267,7 +362,9 @@ for name, rgb in COLOURS.items():
     if LAYOUT['base_scale']:
         c = widen_base(c, LAYOUT['base_scale'])
     save(fit(tint_pieces(settle, rgb), h=256), f'pieces/settlement-{name}.png', optimize=True)
-    save(fit(tint_pieces(c, rgb), h=320), f'pieces/city-{name}.png', optimize=True)
+    c = tint_pieces(c, rgb)
+    save(fit_plate(c, LAYOUT['city_plate_w']) if LAYOUT['city_plate_w'] else fit(c, h=320),
+         f'pieces/city-{name}.png', optimize=True)
     save(tint_road(road, rgb), f'pieces/road-{name}.png', optimize=True)
 
 # HUD badge for the longest-road count: three light road segments along a hex edge (/-\\), dark outline,
