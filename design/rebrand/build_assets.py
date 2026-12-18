@@ -41,7 +41,7 @@ LAYOUT = {
         'settlement': (0, .3, .45, .8), 'city': (.47, .1, 1, .8),
         'robber': {'robber': (0, 0, .5, 1), 'robber-body': (.5, 0, 1, 1)},
         'avatars': [(0, 0, .25, 1), (.25, 0, .5, 1), (.5, 0, .75, 1), (.75, 0, 1, 1)],
-        'base_scale': None, 'city_paint': [], 'city_plate_w': None, 'city_pole_cut': 0, 'city_flag_scale': 1, 'city_flag_flip': False, 'sea': None, 'wood_quiet': None,
+        'base_scale': None, 'city_paint': [], 'city_plate_w': None, 'city_pole_cut': 0, 'city_flag_scale': 1, 'city_flag_flip': False, 'city_sheet_base_scale': None, 'sea': None, 'wood_quiet': None,
     },
     'mena': {
         'settlement': (0, .35, .45, .8), 'city': (.5, .12, 1, .8),
@@ -51,9 +51,11 @@ LAYOUT = {
         'base_scale': 1.22, 'city_paint': [(.488, .108, 1, .454)],
         # Scale cities by their base plate, not their height, so a tall flag doesn't shrink the building.
         'city_plate_w': 276,
-        # The redrawn city's pole is tall: cut 75% of the bare pole, and fly the flag left, over the house. Flying right
-        # it covered the number token up-right of the city (23% of a "9"); flying left it lands between tokens (0%).
-        'city_pole_cut': 0.75, 'city_flag_scale': 1, 'city_flag_flip': True,
+        # A redrawn city on its own sheet: share of the bare flag pole to cut, flag scale, flip the flag to fly left
+        # (flying right it covers the number token up-right of the city), and base widening. The domed city is drawn
+        # with a short pole, the flag already flying left and a wide plate, so it needs none of them (1.0 redraws the
+        # plate at the same width, in the same style as the settlements'). Widened 1.22 it came out smaller than before.
+        'city_pole_cut': 0, 'city_flag_scale': 1, 'city_flag_flip': False, 'city_sheet_base_scale': 1.0,
         # Same sea as classic, shifted halfway toward the first turquoise: hue 194, brightness 99.
         'sea': (194, 99),
         # Inlay wood for the HUD at 40% contrast, a little darker, so it doesn't fight the icons.
@@ -348,10 +350,11 @@ for t in TILES + ['sea']:
 # 2. Settlement and city in four colours, road in four colours (rounded ends).
 pieces = key_magenta(src('pieces'))
 settle, city = crop(pieces, LAYOUT['settlement']), crop(pieces, LAYOUT['city'])
-city_paint = LAYOUT['city_paint']
+city_paint, city_base = LAYOUT['city_paint'], LAYOUT['base_scale']
 if os.path.exists(src('city')):           # a redrawn city on its own sheet replaces the one on the pieces sheet
     city = shorten_pole(crop(key_magenta(src('city')), (0, 0, 1, 1)), LAYOUT['city_pole_cut'])
     city, city_paint = move_flag(city, LAYOUT['city_flag_scale'], LAYOUT['city_flag_flip']), []
+    city_base = LAYOUT['city_sheet_base_scale']
 road = fit(crop(key_magenta(src('road')), (0, 0, 1, 1)), w=800)
 if LAYOUT['base_scale']:
     settle = widen_base(settle, LAYOUT['base_scale'])
@@ -359,8 +362,8 @@ for name, rgb in COLOURS.items():
     c = city
     for box in city_paint:
         c = paint_region(c, rgb, box)
-    if LAYOUT['base_scale']:
-        c = widen_base(c, LAYOUT['base_scale'])
+    if city_base:
+        c = widen_base(c, city_base)
     save(fit(tint_pieces(settle, rgb), h=256), f'pieces/settlement-{name}.png', optimize=True)
     c = tint_pieces(c, rgb)
     save(fit_plate(c, LAYOUT['city_plate_w']) if LAYOUT['city_plate_w'] else fit(c, h=320),

@@ -29,12 +29,14 @@ Player colours (base RGB before shading): red 158,22,16 · blue 30,66,150 · gre
 A second pass with a Middle East look (Levant, Gulf): cedar forest, mud-brick hills, olive terraces, wind-tower
 cities, Gulf sea, Levant and Gulf portraits, star-pattern card backs. Same folders and file names as `assets/`, minus
 `resources/`, plus `robber/robber-fox.png` (a fennec fox, the preferred MENA robber; the folk-tale thief is kept for
-comparison). The city comes from its own sheet, `mena_city.png` (stone tower, flag in the player colour), not the
-pieces sheet. The script adds, for this theme only: a wider player-colour base plate under settlements and cities,
-three quarters of the city's bare flag pole cut and its flag flipped to fly left (flying right it covered the number
-token up-right of the city), the classic sea shifted halfway toward turquoise (hue 194, brightness 99), and the inlay
-wood at 40% contrast so the HUD stays calm. Cities are scaled by their base plate (276 px), so the flag doesn't shrink
-the building: size pieces by the building, not by the image box. Still pale: the mountains.
+comparison). The city comes from its own sheet, `mena_city.png`, not the pieces sheet: the settlement's house plus a
+round stone tower with a dome in the player colour, so a city reads as "two coloured roofs" like the official one, and
+a short flag flying left, clear of the number token up-right of it (a flag flying right covered it). The script adds,
+for this theme only: a wider player-colour base plate under settlements (the domed city is drawn with a wide one
+already), the classic sea shifted halfway toward turquoise (hue 194, brightness 99), and the inlay wood at 40%
+contrast so the HUD stays calm. Cities are scaled by their base plate (276 px), so a flag doesn't shrink the building:
+size pieces by the building, not by the image box. The script can still cut a tall flag pole and flip a flag
+(`city_pole_cut`, `city_flag_flip`) if a later city needs it. Still pale: the mountains.
 Originals in Drive, `02 Projects/catan/rebrand-art/mena/` (files prefixed `mena_`).
 
 ## Rebuild
