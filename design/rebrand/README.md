@@ -17,6 +17,11 @@ Bahrain islands Tyros and Arados) has them coming from the Gulf, so the name cov
 - Six player Houses, Gulf to Carthage: Tylos (ancient Bahrain, pearls), Tyre (purple dye), Sidon (glass),
   Byblos (cedar), Arwad (island fortress), Carthage (the new city). Win line: "Ramzi of House Tyre takes the
   Throne of Phoenicia".
+- Positioning: multiplayer first, a game night with your friends, with voice and video at the table. The store
+  subtitle and screenshots should lead with that (subtitle idea: "Game night with your friends", 28 of 30).
+  Computer players already exist (the practice table, test accounts only, simple greedy bots); before a store
+  release open it to everyone as "Play against the computer", so an App Reviewer can play alone and a new
+  player whose friends aren't on the app yet has something to do.
 - Brand colours: sea navy and gold (not purple). Wordmark in Cinzel, Arabic in Amiri (both free fonts, OFL).
 - Spelling: players will type "Phonecia", "Phenicia", "Pheonicia", "Phoneicia"; put these in the store's
   keyword field.
