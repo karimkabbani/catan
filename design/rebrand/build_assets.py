@@ -20,6 +20,7 @@ Needs Pillow and numpy.
 import os
 import sys
 
+import colorsys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -40,11 +41,18 @@ LAYOUT = {
         'settlement': (0, .3, .45, .8), 'city': (.47, .1, 1, .8),
         'robber': {'robber': (0, 0, .5, 1), 'robber-body': (.5, 0, 1, 1)},
         'avatars': [(0, 0, .25, 1), (.25, 0, .5, 1), (.5, 0, .75, 1), (.75, 0, 1, 1)],
+        'base_scale': None, 'city_paint': [], 'sea': None, 'wood_quiet': None,
     },
     'mena': {
         'settlement': (0, .35, .45, .8), 'city': (.5, .12, 1, .8),
         'robber': {'robber': (0, 0, .34, 1), 'robber-body': (.34, 0, .67, 1), 'robber-fox': (.67, 0, 1, 1)},
         'avatars': [(0, 0, .5, .5), (.5, 0, 1, .5), (0, .5, .5, 1), (.5, .5, 1, 1)],
+        # Player colour reads better with a wider base plate and a painted wind-tower top (fractions of the city crop).
+        'base_scale': 1.22, 'city_paint': [(.488, .108, 1, .454)],
+        # Same sea as classic, shifted halfway toward the first turquoise: hue 194, brightness 99.
+        'sea': (194, 99),
+        # Inlay wood for the HUD at 40% contrast, a little darker, so it doesn't fight the icons.
+        'wood_quiet': (0.40, 0.80),
     },
 }[THEME]
 
@@ -121,6 +129,115 @@ def tint_road(im, rgb):
 written = []
 
 
+def widen_base(im, scale):
+    """Swap the plain grey base plate for a wider one in the same tones (before tinting), keeping the building."""
+    a = np.asarray(im).astype(np.float32)
+    al = a[..., 3]
+    H, W = al.shape
+    L = 0.299 * a[..., 0] + 0.587 * a[..., 1] + 0.114 * a[..., 2]
+    sat = (a[..., :3].max(-1) - a[..., :3].min(-1)) / (a[..., :3].max(-1) + 1e-3)
+    stone = (sat > 0.14) & (a[..., 0] - a[..., 2] > 25)       # warm sandstone, not grey and not magenta fringe
+    solid = al > 128
+    xs = [np.where(solid[y])[0] for y in range(H)]
+    hw = np.array([(x.max() - x.min()) / 2 if len(x) else 0 for x in xs])
+    cxs = np.array([(x.max() + x.min()) / 2 if len(x) else 0 for x in xs])
+    hw[:int(H * 0.62)] = 0                                      # roof eaves can be as wide as the plate
+    rx = hw.max()
+    wide = np.where(hw > rx - 2)[0]
+    cx = float(np.median(cxs[wide]))
+    ybot = max(y for y in range(H) if len(xs[y]))
+    best = None                                                 # fit the plate's lower ellipse to the silhouette
+    for y0 in range(int(wide.min()), int(wide.max()) + 1):
+        ys = np.arange(y0, ybot)
+        pred = rx * np.sqrt(np.clip(1 - ((ys - y0) / (ybot - y0)) ** 2, 0, 1))
+        err = np.mean((pred - hw[ys]) ** 2)
+        if best is None or err < best[0]:
+            best = (err, y0, ybot - y0)
+    _, y0, ry = best
+    col = L[:, int(cx)]
+    t = next((ybot - y for y in range(ybot, ybot - 60, -1) if col[y] > col[ybot - 3] + 18), 12)
+    t = max(t, 12)
+    yc = y0 - t if y0 - t > 0 else y0
+    yb = np.array([(np.where(solid[:, x] & stone[:, x])[0].max() if (solid[:, x] & stone[:, x]).any() else -1)
+                   for x in range(W)])
+    k = 40                                                      # 1-D closing bridges the door, keeps the wall edge
+    dil = np.array([yb[max(0, x - k):x + k + 1].max() for x in range(W)])
+    ybs = np.where(yb < 0, -1, np.maximum(yb, [dil[max(0, x - k):x + k + 1].min() for x in range(W)]))
+    yy = np.arange(H)[:, None]
+    plate = (al > 0) & (yy > ybs[None, :] + 1) & ~stone
+    upper = plate & (yy < ybot - t - 4)
+    topL = float(np.median(L[upper])) if upper.any() else 205.0
+    lower = plate & (yy > ybot - t + 3)
+    sideL = float(np.median(L[lower])) if lower.any() else topL - 30
+    Rx, Ry = rx * scale, ry * scale
+    padx, pady = int(np.ceil(Rx - rx)) + 2, int(np.ceil(Ry - ry)) + 2
+    NW, NH, ncx, SS = W + 2 * padx, H + pady, cx + int(np.ceil(Rx - rx)) + 2, 4
+    gy, gx = np.mgrid[0:NH * SS, 0:NW * SS].astype(np.float32) / SS
+    u, vt, vb = (gx - ncx) / Rx, (gy - yc) / Ry, (gy - yc - t) / Ry
+    top = u ** 2 + vt ** 2 <= 1
+    side = ((u ** 2 + vb ** 2 <= 1) | ((np.abs(u) <= 1) & (gy >= yc) & (gy <= yc + t))) & ~top
+    lum = np.zeros_like(gx)
+    lum[top] = topL + 6 * vt[top] - 4 * u[top]
+    lum[top & (np.sqrt(u ** 2 + vt ** 2) > 0.965) & (vt > -0.2)] = topL + 16    # rim highlight
+    sv = np.clip((gy - (yc + np.sqrt(np.clip(1 - u ** 2, 0, 1)) * Ry)) / t, 0, 1)
+    lum[side] = sideL + 10 - 14 * sv[side] - 10 * np.clip(u[side], 0, 1)
+    cover = (top | side).astype(np.float32)
+    def down(x):
+        return np.asarray(Image.fromarray(x.astype(np.float32)).resize((NW, NH), Image.BOX))
+    pa = down(cover * 255)
+    pl = np.where(pa > 1, down(lum * cover) * 255 / np.maximum(pa, 1), 0)
+    b = a.copy()
+    b[..., 3] = np.where(plate, 0, al)
+    bm = Image.fromarray(b[..., 3].astype(np.uint8)).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.6))
+    b[..., 3] = np.minimum(b[..., 3], np.asarray(bm).astype(np.float32))
+    cv = np.zeros((NH, NW, 4), np.float32)
+    cv[0:H, padx:padx + W] = b
+    ao = np.roll(np.asarray(Image.fromarray(cv[..., 3].astype(np.uint8)).filter(ImageFilter.GaussianBlur(9)))
+                 .astype(np.float32) / 255, 5, axis=0)          # contact shadow of the walls on the plate
+    noise = np.asarray(Image.fromarray((np.random.default_rng(3).normal(0, 3, (NH, NW)) + 128).clip(0, 255)
+                       .astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8))).astype(np.float32) - 128
+    pl = np.clip(pl * (1 - 0.38 * ao) + noise, 0, 255)
+    ba = cv[..., 3:4] / 255
+    rgb = cv[..., :3] * ba + pl[..., None] * (1 - ba)
+    return Image.fromarray(np.dstack([rgb, np.maximum(cv[..., 3], pa)]).clip(0, 255).astype(np.uint8), 'RGBA')
+
+
+def paint_region(im, rgb, box, feather=3):
+    """Paint every opaque pixel inside box (fractions of the image) in the player colour, keeping its shading."""
+    a = np.asarray(im).astype(np.float32)
+    H, W = a.shape[:2]
+    m = np.zeros((H, W), np.uint8)
+    m[int(box[1] * H):int(box[3] * H), int(box[0] * W):int(box[2] * W)] = 255
+    m = np.asarray(Image.fromarray(m).filter(ImageFilter.GaussianBlur(feather))).astype(np.float32) / 255
+    L = 0.299 * a[..., 0] + 0.587 * a[..., 1] + 0.114 * a[..., 2]
+    shaded = np.clip(np.array(rgb, np.float32) * np.clip(L / 205.0, 0, 1.3)[..., None] ** 1.6 * 0.9, 0, 255)
+    sel = (m * (a[..., 3] > 0))[..., None] * 0.9
+    return Image.fromarray(np.dstack([a[..., :3] * (1 - sel) + shaded * sel, a[..., 3]]).astype(np.uint8), 'RGBA')
+
+
+def mean_hue_lum(im):
+    a = np.asarray(im).astype(np.float32)
+    m = a.reshape(-1, 3).mean(0) / 255
+    return colorsys.rgb_to_hsv(*m)[0] * 360, (0.299 * a[..., 0] + 0.587 * a[..., 1] + 0.114 * a[..., 2]).mean()
+
+
+def shift_sea(im, hue, lum):
+    """Rotate the sea's hue to a target mean hue and scale it to a target mean brightness (keeps the waves)."""
+    hsv = np.asarray(im.convert('HSV')).astype(np.float32)
+    hsv[..., 0] = (hsv[..., 0] + (hue - mean_hue_lum(im)[0]) / 360 * 255) % 255
+    out = Image.fromarray(hsv.astype(np.uint8), 'HSV').convert('RGB')
+    for _ in range(4):
+        out = Image.fromarray((np.asarray(out).astype(np.float32) * lum / mean_hue_lum(out)[1]).clip(0, 255).astype(np.uint8))
+    return out
+
+
+def quiet(im, contrast, dark):
+    """Lower a texture's contrast around its mean colour and darken it (busy inlay -> calm HUD background)."""
+    a = np.asarray(im).astype(np.float32)
+    m = a.reshape(-1, 3).mean(0)
+    return Image.fromarray(((m + (a - m) * contrast) * dark).clip(0, 255).astype(np.uint8))
+
+
 def save(im, rel, **kw):
     p = out(rel)
     im.save(p, **kw)
@@ -130,16 +247,51 @@ def save(im, rel, **kw):
 # 1. Terrain tiles and sea: square, 1024 px, WebP (the game crops tiles to a hex itself).
 for t in TILES + ['sea']:
     im = Image.open(src(t)).convert('RGB').resize((1024, 1024), Image.LANCZOS)
+    if t == 'sea' and LAYOUT['sea']:
+        im = shift_sea(im, *LAYOUT['sea'])
     save(im, f'tiles/{t}.webp', quality=90, method=6)
 
 # 2. Settlement and city in four colours, road in four colours (rounded ends).
 pieces = key_magenta(src('pieces'))
 settle, city = crop(pieces, LAYOUT['settlement']), crop(pieces, LAYOUT['city'])
 road = fit(crop(key_magenta(src('road')), (0, 0, 1, 1)), w=800)
+if LAYOUT['base_scale']:
+    settle = widen_base(settle, LAYOUT['base_scale'])
 for name, rgb in COLOURS.items():
+    c = city
+    for box in LAYOUT['city_paint']:
+        c = paint_region(c, rgb, box)
+    if LAYOUT['base_scale']:
+        c = widen_base(c, LAYOUT['base_scale'])
     save(fit(tint_pieces(settle, rgb), h=256), f'pieces/settlement-{name}.png', optimize=True)
-    save(fit(tint_pieces(city, rgb), h=320), f'pieces/city-{name}.png', optimize=True)
+    save(fit(tint_pieces(c, rgb), h=320), f'pieces/city-{name}.png', optimize=True)
     save(tint_road(road, rgb), f'pieces/road-{name}.png', optimize=True)
+
+# HUD badge for the longest-road count: three light road segments along a hex edge (/-\\), dark outline,
+# so it reads on every player colour (the player-coloured road vanished on its own corner panel).
+def road_badge(road, rgb=(236, 216, 176), seg=150, out_w=96):
+    piece = tint_road(road, rgb)
+    rh = max(1, round(1.8 * piece.height * (seg + 2 * 18) / piece.width))   # chunkier than on the board
+    piece = piece.resize((seg + 2 * 18, rh), Image.LANCZOS)
+    pad = 40
+    pts = [(0, 0), (seg * 0.5, -seg * 0.866), (seg * 1.5, -seg * 0.866), (seg * 2, 0)]
+    W, H = int(seg * 2 + 2 * pad), int(seg * 0.866 + 2 * pad)
+    cv = Image.new('RGBA', (W, H))
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        ang = np.degrees(np.arctan2(y1 - y0, x1 - x0))
+        r = piece.rotate(-ang, resample=Image.BICUBIC, expand=True)
+        cx, cy = (x0 + x1) / 2 + pad, (y0 + y1) / 2 + pad + seg * 0.866
+        cv.alpha_composite(r, (int(cx - r.width / 2), int(cy - r.height / 2)))
+    al = cv.split()[3]
+    ring = al.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(1))
+    base = Image.new('RGBA', cv.size, (26, 18, 8, 0))
+    base.putalpha(ring)
+    base.alpha_composite(cv)
+    base = base.crop(base.getbbox())
+    return base.resize((out_w, round(base.height * out_w / base.width)), Image.LANCZOS)
+
+
+save(road_badge(road), 'ui/badge-road.png', optimize=True)
 
 # 3. Robber: with eyes, and the empty hood that wears the robbing player's face.
 rob = key_magenta(src('robber'))
@@ -189,7 +341,8 @@ for i, (name, box) in enumerate(zip(['red', 'blue', 'green', 'yellow'], LAYOUT['
 # 7. UI textures: wood planks and parchment (left and right halves).
 tex = Image.open(src('textures')).convert('RGB')
 w, h = tex.size
-save(tex.crop((0, 0, w // 2 - 6, h)), 'ui/wood.webp', quality=88, method=6)
+wood = tex.crop((0, 0, w // 2 - 6, h))
+save(quiet(wood, *LAYOUT['wood_quiet']) if LAYOUT['wood_quiet'] else wood, 'ui/wood.webp', quality=88, method=6)
 save(tex.crop((w // 2 + 6, 0, w, h)), 'ui/parchment.webp', quality=88, method=6)
 
 total = 0

@@ -19,7 +19,7 @@ by `build_assets.py`. **Not wired into the game yet**: the live game still uses 
 | `resources/` | the five resources as standalone objects | For cards, trade screens. |
 | `cards/` | knight, road-building, year-of-plenty, monopoly, victory-point, back (`.webp`) | Paintings without titles: add the card name in code. |
 | `avatars/` | `p1-red` … `p4-yellow` | Default portraits, scarf in the seat colour. |
-| `ui/` | `wood.webp`, `parchment.webp` | Panel textures. |
+| `ui/` | `wood.webp`, `parchment.webp`, `badge-road.png` | Panel textures; the longest-road badge for the player panels (light road on a dark outline, reads on every player colour). |
 
 Player colours (base RGB before shading): red 158,22,16 · blue 30,66,150 · green 24,96,34 · yellow 196,152,6
 (measured against the original pieces, which are darker than the first take).
@@ -29,7 +29,10 @@ Player colours (base RGB before shading): red 158,22,16 · blue 30,66,150 · gre
 A second pass with a Middle East look (Levant, Gulf): cedar forest, mud-brick hills, olive terraces, wind-tower
 cities, Gulf sea, Levant and Gulf portraits, star-pattern card backs. Same folders and file names as `assets/`, minus
 `resources/`, plus `robber/robber-fox.png` (a fennec fox, the preferred MENA robber; the folk-tale thief is kept for
-comparison). Known gaps: the sea is too flat, the inlay wood texture is too busy for the HUD, the mountains are pale.
+comparison). The script adds, for this theme only: a wider player-colour base plate under settlements and cities, the
+wind-tower top painted in the player colour, the classic sea shifted halfway toward turquoise (hue 194, brightness 99),
+and the inlay wood at 40% contrast so the HUD stays calm. Pieces with the wider plate are about 5% taller and wider
+than before at the same building size: size them by the building, not by the image box. Still pale: the mountains.
 Originals in Drive, `02 Projects/catan/rebrand-art/mena/` (files prefixed `mena_`).
 
 ## Rebuild
