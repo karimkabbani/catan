@@ -31,6 +31,20 @@ Bahrain islands Tyros and Arados) has them coming from the Gulf, so the name cov
   App Store Connect, domains, and the IP lawyer check. Only light web searches have been done so far: no
   current game or app called Phoenicia was found (a 2007 board game of that name is out of print).
 
+## App icon (chosen 2026-12-18)
+
+A gold Phoenician merchant ship on navy: horse-head prow (the authentic Phoenician cue), spiral stern, three
+amphorae on deck, plain ivory sail. Made in ChatGPT in four passes: ship alone; a frame (ChatGPT drew a
+diamond, dropped); a painted eye on the bow (read as Greek and looked stuck on, dropped); then the jars cut
+from four to three so they read at 60 pt. Checked at real sizes (180, 64, 60 and 29 pt) on light and dark
+home screens and under the Apple, Android round, Android squircle and web "maskable" masks.
+
+`build_icon.py <source>` writes the set to `icon/`: `icon-1024.png` (App Store), `icon-play-512.png` (Google
+Play), `apple-touch-icon.png` (180) and `icon-167.png`, `icon-192.png` / `icon-512.png` (web manifest),
+`icon-maskable-512.png` and `icon-android-1024.png` (the painting shrunk so the whole ship fits the round
+safe zone). The set is built from the image as pasted into chat (a recompressed 1024 px webp): rebuild it
+from ChatGPT's original PNG once that is saved in Drive (`rebrand-art/`) before a release.
+
 ## What's in `assets/`
 
 | Folder | Files | Notes |
@@ -78,5 +92,5 @@ regenerated sheet with a different layout needs its boxes checked.
 
 - Wire the set into `prototype/` (`window.CATAN_ASSETS` in `index.html`) and check it on phones.
 - Replace the rest of the ripped material: sounds and music, the Fertigo font (Caudex is the closest free
-  font), dice, HUD buttons and badges, the logo and app icon (once there is a name).
-- Rename the game (trademark) and decide the theme (an Arabic / Phoenician direction is on the table).
+  font), dice, HUD buttons and badges, the wordmark (Cinzel + Amiri, to be built from the fonts).
+- The name and app icon are chosen (above); the trademark search and IP lawyer check are still to do.
