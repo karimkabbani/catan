@@ -1,0 +1,42 @@
+# Rebrand art (app-store version)
+
+Original art to replace the ripped official art before any app-store release. Made with ChatGPT's
+image tool (text prompts only, never their art as input) in December 2026, then cut out and recoloured
+by `build_assets.py`. **Not wired into the game yet**: the live game still uses `prototype/assets/`.
+
+- Originals (full size, as generated): Google Drive, `02 Projects/catan/rebrand-art/`
+- Game-ready set (this folder's `assets/`): also in Drive, `02 Projects/catan/rebrand-art/final/`
+- Exploration and comparisons: Rebrand art canvas https://claude.ai/artifact/N1qFgEmZW1mChosELAffsA
+
+## What's in `assets/`
+
+| Folder | Files | Notes |
+|---|---|---|
+| `tiles/` | forest, hills, pasture, fields, mountains, desert, sea (`.webp`, 1024 px square) | The game crops tiles to a hex; keep the important parts away from the corners. `sea` is the seamless water texture. |
+| `pieces/` | `settlement-`, `city-`, `road-` × red, blue, green, yellow | Player colour on the base plate, roof, door, shutters, flag. Roads have rounded ends so two roads meet cleanly at a corner; draw them as long as the edge plus their own height. |
+| `robber/` | `robber.png`, `robber-body.png` | `robber-body` has an empty hood for the robbing player's face. |
+| `ports/` | wood, brick, sheep, wheat, ore, `any` (blank, for 3:1), `pier.png` | Medallion background matches the terrain colour. Write "3:1" on `any` in code. The same medallions work in the resource bar. |
+| `resources/` | the five resources as standalone objects | For cards, trade screens. |
+| `cards/` | knight, road-building, year-of-plenty, monopoly, victory-point, back (`.webp`) | Paintings without titles: add the card name in code. |
+| `avatars/` | `p1-red` … `p4-yellow` | Default portraits, scarf in the seat colour. |
+| `ui/` | `wood.webp`, `parchment.webp` | Panel textures. |
+
+Player colours (base RGB before shading): red 158,22,16 · blue 30,66,150 · green 24,96,34 · yellow 196,152,6
+(measured against the original pieces, which are darker than the first take).
+
+## Rebuild
+
+```
+python3 design/rebrand/build_assets.py <folder with the Drive originals>
+```
+
+Needs Pillow and numpy. The Drive originals must use the names listed at the top of the script. Sheets with
+several objects are on a flat magenta background; the crop boxes in the script match the current sheets, so a
+regenerated sheet with a different layout needs its boxes checked.
+
+## Still to do before a store release
+
+- Wire the set into `prototype/` (`window.CATAN_ASSETS` in `index.html`) and check it on phones.
+- Replace the rest of the ripped material: sounds and music, the Fertigo font (Caudex is the closest free
+  font), dice, HUD buttons and badges, the logo and app icon (once there is a name).
+- Rename the game (trademark) and decide the theme (an Arabic / Phoenician direction is on the table).
