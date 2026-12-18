@@ -24,10 +24,19 @@ by `build_assets.py`. **Not wired into the game yet**: the live game still uses 
 Player colours (base RGB before shading): red 158,22,16 · blue 30,66,150 · green 24,96,34 · yellow 196,152,6
 (measured against the original pieces, which are darker than the first take).
 
+## `assets-mena/` (exploration, not chosen)
+
+A second pass with a Middle East look (Levant, Gulf): cedar forest, mud-brick hills, olive terraces, wind-tower
+cities, Gulf sea, Levant and Gulf portraits, star-pattern card backs. Same folders and file names as `assets/`, minus
+`resources/`, plus `robber/robber-fox.png` (a fennec fox, the preferred MENA robber; the folk-tale thief is kept for
+comparison). Known gaps: the sea is too flat, the inlay wood texture is too busy for the HUD, the mountains are pale.
+Originals in Drive, `02 Projects/catan/rebrand-art/mena/` (files prefixed `mena_`).
+
 ## Rebuild
 
 ```
 python3 design/rebrand/build_assets.py <folder with the Drive originals>
+python3 design/rebrand/build_assets.py <folder with the mena_ originals> --theme mena
 ```
 
 Needs Pillow and numpy. The Drive originals must use the names listed at the top of the script. Sheets with
