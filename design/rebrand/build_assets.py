@@ -254,12 +254,15 @@ for t in TILES + ['sea']:
 # 2. Settlement and city in four colours, road in four colours (rounded ends).
 pieces = key_magenta(src('pieces'))
 settle, city = crop(pieces, LAYOUT['settlement']), crop(pieces, LAYOUT['city'])
+city_paint = LAYOUT['city_paint']
+if os.path.exists(src('city')):           # a redrawn city on its own sheet replaces the one on the pieces sheet
+    city, city_paint = crop(key_magenta(src('city')), (0, 0, 1, 1)), []
 road = fit(crop(key_magenta(src('road')), (0, 0, 1, 1)), w=800)
 if LAYOUT['base_scale']:
     settle = widen_base(settle, LAYOUT['base_scale'])
 for name, rgb in COLOURS.items():
     c = city
-    for box in LAYOUT['city_paint']:
+    for box in city_paint:
         c = paint_region(c, rgb, box)
     if LAYOUT['base_scale']:
         c = widen_base(c, LAYOUT['base_scale'])

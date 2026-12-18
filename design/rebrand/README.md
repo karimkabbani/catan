@@ -31,7 +31,8 @@ cities, Gulf sea, Levant and Gulf portraits, star-pattern card backs. Same folde
 `resources/`, plus `robber/robber-fox.png` (a fennec fox, the preferred MENA robber; the folk-tale thief is kept for
 comparison). The script adds, for this theme only: a wider player-colour base plate under settlements and cities, the
 wind-tower top painted in the player colour, the classic sea shifted halfway toward turquoise (hue 194, brightness 99),
-and the inlay wood at 40% contrast so the HUD stays calm. Pieces with the wider plate are about 5% taller and wider
+and the inlay wood at 40% contrast so the HUD stays calm. The painted tower is a stopgap: a redrawn city saved as
+`mena_city.png` (city alone, on magenta) replaces the one on the pieces sheet and switches the painting off. Pieces with the wider plate are about 5% taller and wider
 than before at the same building size: size them by the building, not by the image box. Still pale: the mountains.
 Originals in Drive, `02 Projects/catan/rebrand-art/mena/` (files prefixed `mena_`).
 
