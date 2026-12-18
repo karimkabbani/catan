@@ -59,7 +59,7 @@ Gold = a vertical gold gradient with a dark edge, a light top rim and a soft sha
 | File | Use |
 |---|---|
 | `wordmark-gold` | Main mark, on dark (navy, sea, title screen) |
-| `wordmark-gold-abc` | The same with the Phoenician alphabet underneath: title and loading screens only (too fine for small sizes) |
+| `wordmark-gold-abc` | The same with the Phoenician alphabet underneath: THE title-screen and loading-screen mark (Karim, 2026-12-18); nowhere small (too fine) |
 | `wordmark-navy` | On light backgrounds (white, parchment) |
 | `wordmark-white` | One colour, over photos and video: only on a darkened or blurred image (over the live board the subtitle gets lost) |
 | `wordmark-short-gold` / `-navy` | PHOENICIA alone: anywhere the mark is under about 200 px wide (the Arabic and subtitle stop reading at 160 px) |
