@@ -41,7 +41,7 @@ LAYOUT = {
         'settlement': (0, .3, .45, .8), 'city': (.47, .1, 1, .8),
         'robber': {'robber': (0, 0, .5, 1), 'robber-body': (.5, 0, 1, 1)},
         'avatars': [(0, 0, .25, 1), (.25, 0, .5, 1), (.5, 0, .75, 1), (.75, 0, 1, 1)],
-        'base_scale': None, 'city_paint': [], 'city_plate_w': None, 'city_pole_cut': 0, 'city_flag_scale': 1, 'city_flag_flip': False, 'city_sheet_base_scale': None, 'sea': None, 'wood_quiet': None,
+        'base_scale': None, 'city_paint': [], 'city_plate_w': None, 'city_pole_cut': 0, 'city_flag_scale': 1, 'city_flag_flip': False, 'city_sheet_base_scale': None, 'sea': None, 'wood_quiet': None, 'mountains_grade': None,
     },
     'mena': {
         'settlement': (0, .35, .45, .8), 'city': (.5, .12, 1, .8),
@@ -60,6 +60,9 @@ LAYOUT = {
         'sea': (194, 99),
         # Inlay wood for the HUD at 40% contrast, a little darker, so it doesn't fight the icons.
         'wood_quiet': (0.40, 0.80),
+        # The mountains came out pale and beige, close to the desert (brightness 140, contrast 40, vs classic 130/53):
+        # 45% toward grey, a touch cooler, contrast x1.3, brightness 128, so ore reads as stone at a glance.
+        'mountains_grade': (1.30, 128, 0.45, 6),
     },
 }[THEME]
 
@@ -334,6 +337,17 @@ def quiet(im, contrast, dark):
     return Image.fromarray(((m + (a - m) * contrast) * dark).clip(0, 255).astype(np.uint8))
 
 
+def grade_stone(im, contrast, lum, desat, cool):
+    """Pale rock -> readable stone: pull toward grey, cool it slightly, raise contrast, set mean brightness."""
+    a = np.asarray(im).astype(np.float32)
+    L = lambda x: 0.299 * x[..., 0] + 0.587 * x[..., 1] + 0.114 * x[..., 2]
+    m = L(a).mean()
+    g = L(a)[..., None]
+    a = g + (a - g) * (1 - desat) + np.array([-cool, 0, cool])
+    a = m + (a - m) * contrast
+    return Image.fromarray((a * lum / L(a).mean()).clip(0, 255).astype(np.uint8))
+
+
 def save(im, rel, **kw):
     p = out(rel)
     im.save(p, **kw)
@@ -345,6 +359,8 @@ for t in TILES + ['sea']:
     im = Image.open(src(t)).convert('RGB').resize((1024, 1024), Image.LANCZOS)
     if t == 'sea' and LAYOUT['sea']:
         im = shift_sea(im, *LAYOUT['sea'])
+    if t == 'mountains' and LAYOUT['mountains_grade']:
+        im = grade_stone(im, *LAYOUT['mountains_grade'])
     save(im, f'tiles/{t}.webp', quality=90, method=6)
 
 # 2. Settlement and city in four colours, road in four colours (rounded ends).
