@@ -45,6 +45,26 @@ Play), `apple-touch-icon.png` (180) and `icon-167.png`, `icon-192.png` / `icon-5
 safe zone). Source: ChatGPT's original, `rebrand-art/phoenicia_icon.png` in Drive (1254 px PNG); every
 file is RGB with no transparency, as the App Store requires.
 
+## Wordmark (built 2026-12-18)
+
+Set from fonts, not painted, so the letters (and the Arabic joins) are exact and every version matches:
+PHOENICIA in Cinzel Black, فينيقيا in Amiri Bold, "Houses of the Sea" in Cinzel Bold, and on one variant the
+22-letter Phoenician alphabet (Noto Sans Phoenician), right to left as the Phoenicians wrote it. All SIL Open
+Font License (`wordmark/fonts/`), which allows them in a logo; the SVGs are outlined, so they need no font.
+Gold = a vertical gold gradient with a dark edge, a light top rim and a soft shadow.
+
+`wordmark/build_wordmark.py` (needs `pip install fonttools uharfbuzz`) writes SVGs; each has a transparent
+2048 px PNG beside it:
+
+| File | Use |
+|---|---|
+| `wordmark-gold` | Main mark, on dark (navy, sea, title screen) |
+| `wordmark-gold-abc` | The same with the Phoenician alphabet underneath: title and loading screens only (too fine for small sizes) |
+| `wordmark-navy` | On light backgrounds (white, parchment) |
+| `wordmark-white` | One colour, over photos and video: only on a darkened or blurred image (over the live board the subtitle gets lost) |
+| `wordmark-short-gold` / `-navy` | PHOENICIA alone: anywhere the mark is under about 200 px wide (the Arabic and subtitle stop reading at 160 px) |
+| `lockup-gold` | App icon beside the wordmark: store banners, website header |
+
 ## What's in `assets/`
 
 | Folder | Files | Notes |
@@ -92,5 +112,5 @@ regenerated sheet with a different layout needs its boxes checked.
 
 - Wire the set into `prototype/` (`window.CATAN_ASSETS` in `index.html`) and check it on phones.
 - Replace the rest of the ripped material: sounds and music, the Fertigo font (Caudex is the closest free
-  font), dice, HUD buttons and badges, the wordmark (Cinzel + Amiri, to be built from the fonts).
-- The name and app icon are chosen (above); the trademark search and IP lawyer check are still to do.
+  font), dice, HUD buttons and badges.
+- The name, app icon and wordmark are done (above); the trademark search and IP lawyer check are still to do.
