@@ -8,6 +8,24 @@ by `build_assets.py`. **Not wired into the game yet**: the live game still uses 
 - Game-ready set (this folder's `assets/`): also in Drive, `02 Projects/catan/rebrand-art/final/`
 - Exploration and comparisons: Rebrand art canvas https://claude.ai/artifact/N1qFgEmZW1mChosELAffsA
 
+## Name (locked 2026-12-18)
+
+**Phoenicia: Houses of the Sea** (Arabic فينيقيا). Store title "Phoenicia: Houses of the Sea" (28 of 30 characters),
+home-screen name "Phoenicia". The Phoenicians were sea traders, and an old tradition (Herodotus; Strabo on the
+Bahrain islands Tyros and Arados) has them coming from the Gulf, so the name covers the Gulf art too.
+
+- Six player Houses, Gulf to Carthage: Tylos (ancient Bahrain, pearls), Tyre (purple dye), Sidon (glass),
+  Byblos (cedar), Arwad (island fortress), Carthage (the new city). Win line: "Ramzi of House Tyre takes the
+  Throne of Phoenicia".
+- Brand colours: sea navy and gold (not purple). Wordmark in Cinzel, Arabic in Amiri (both free fonts, OFL).
+- Spelling: players will type "Phonecia", "Phenicia", "Pheonicia", "Phoneicia"; put these in the store's
+  keyword field.
+- Avoid "Settle/Settlers", "Catan" and Game of Thrones phrases ("Game of", "Winter is Coming") anywhere in
+  the store listing.
+- Before a release: a full trademark search (EU and US, classes 9, 28 and 41), the name reserved in
+  App Store Connect, domains, and the IP lawyer check. Only light web searches have been done so far: no
+  current game or app called Phoenicia was found (a 2007 board game of that name is out of print).
+
 ## What's in `assets/`
 
 | Folder | Files | Notes |
