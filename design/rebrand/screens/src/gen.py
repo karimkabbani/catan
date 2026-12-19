@@ -23,6 +23,10 @@ ASSETS = {
     'c4': (R + 'assets/avatars/p4-yellow.png', '/_blob/a33d1f0385128b0922b5362eacf30dec'),
 }
 
+import json, os
+if os.path.exists('portraits.json'):
+    ASSETS.update({k: tuple(v) for k, v in json.load(open('portraits.json')).items()})
+
 CSS = """
 body{margin:0;background:#04101C}
 .scr{position:relative;overflow:hidden;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#F4EAD5;background:#071A2C}

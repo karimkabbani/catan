@@ -146,3 +146,11 @@ If one face comes out wrong (caricatured, wrong age, colourful clothes), keep th
 ```
 Redo only the [top left] portrait, keep the other three exactly as they are.
 ```
+
+## Result (2026-12-19)
+
+All six sheets came back usable; the Sheet 2 glassmaker was redone once (she came out a near-copy of the Sheet 1
+pearl diver). Chat copies of the sheets are in `portraits/chat-copies/`; the 24 cut-outs (300 px, codes A1-A12
+and M1-M12) are in `portraits/candidates/` and on the rebrand canvas board "Pick the portraits". Sheet 1 drew
+the faces small, so its cut-outs are cropped tighter. The final set gets rebuilt from ChatGPT's original PNGs
+(Drive `rebrand-art/portraits/`) once Karim picks.
