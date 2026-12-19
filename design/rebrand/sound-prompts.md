@@ -311,6 +311,9 @@ takes; A and C used). The wind is high-passed at 350 Hz twice so it reads as air
 before the first strike and sits 18 dB under the bell (G: 12 dB, F: none). Centres now 1.0 to 1.45 kHz (today's 0.96).
 About 20 credits. Picks save to collection `picks5`.
 
+Round-5 result: **City C** kept (the bell from the single-strike prompt, raised 3 semitones, wind 18 dB under). All 16
+original effects are now chosen and in `assets-phoenicia/audio/` under the game's file names.
+
 ## New sound: who goes first (2026-12-19)
 
 Karim: the start-of-game moment should get its own sound, "more like a fanfare, music tool", instead of the victory
