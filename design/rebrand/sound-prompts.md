@@ -125,10 +125,26 @@ Driving, tense orchestral piece with Levantine percussion. Staccato low strings 
 | ingame_05 Dusk | -17.0 LUFS, quiet first seconds, long natural fade-out | -18.4 LUFS, LRA 7.2 (the most dynamic) |
 | ingame_06 The fleet | -14.7 LUFS, steady, hard start and stop | -18.4 LUFS, LRA 2.2, 1 s fade in, 5 s fade out |
 
+Karim liked all three (2026-12-19): kept as candidates in `design/rebrand/assets-phoenicia/audio/`, use decided later.
 Not checked by ear (Claude can't listen): whether the voice is really there and wordless, and whether anything sounds
 too close to a known theme. Karim's call. Open question for later: a voice under voice chat competes with speech more
 than instruments do, so if these are kept, think about vocals only in the lobby or victory screen, or one voiced track
 in the in-game rotation.
+
+## Effects, round 1 (2026-12-19)
+
+All 16 prompts from the table above, `eleven_text_to_sound_v3`, prompt influence 0.5, the table's lengths (0.5 s
+minimum), 4 takes each, plus a 5-second music-tool fanfare as a fifth option. About 180 credits in total.
+
+Processed with `design/rebrand/sound/process_sfx.py`: silence trimmed, edges de-clicked, loudness matched to the file
+each one replaces (loudest 400 ms, measured with silence padded around it) so the volumes in `app.js` still hold, a
+look-ahead limiter taking off at most 6 dB, mono 96 kbps mp3. Sharp hits (some takes of the road, settlement, city,
+Raider, brick and ore) still come out a few dB under today's heavily compressed files; the picker marks them "quieter".
+
+Karim picks on the sound picker page, https://claude.ai/artifact/7xBvwDAqEvyf6nzFCSRktC (play today's sound and takes
+A to D side by side, Keep or Redo plus a note). Picks save to the page's database, collection `picks`, one document per
+effect: `{take: "A".."E" | "redo" | "", note, at}`. Claude reads them back, puts the kept takes in
+`design/rebrand/assets-phoenicia/audio/` under the game's file names, and rewrites the prompts for any redo.
 
 ## Parked (Karim: "not now", 2026-12-19)
 
