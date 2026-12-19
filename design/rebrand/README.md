@@ -79,6 +79,13 @@ headings, the system font for body text and numbers.
   Phoenicia", "Sail again". The Play tab icon is a sail.
 - Placeholders: the House crests and the throne are simple line drawings, to be replaced by generated art.
   Names and portraits are samples.
+- Portraits (2026-12-19): 60 candidates from ChatGPT, Arab world only, half women, ages 20s to 70s. 24 ancient
+  (the Phoenician cities, then the peoples they traded with) and 36 modern (Levant, Gulf and Arabia, Iraq and
+  Kurdistan, Nile, Maghreb), about half the modern ones in traditional or folk dress. Picking boards 5 and 6 on
+  the canvas (renders `screens/5-portraits-ancient.jpg`, `screens/6-portraits-modern.jpg`), cut-outs in
+  `portraits/candidates/` (codes A1-A24, M1-M36), prompts and sheet-to-code mapping in `portrait-prompts.md`.
+  The new portraits wear no player colour: the colour moves to the ring and the House crest. Waiting for
+  Karim's pick. Boards: `cd screens/src && python3 mk_boards.py`, then `gen.py s5.tpl` / `s6.tpl` as below.
 - Rebuild a render: `cd screens/src && python3 gen.py s3.tpl Phoenicia-3-Table 390 844 "title"`, then
   `node shot.js $PWD/preview/Phoenicia-3-Table.html 390 844 out.png` (needs `project/` and `preview/` folders
   next to it; `gen.py` also writes the canvas file with the canvas's own image links).

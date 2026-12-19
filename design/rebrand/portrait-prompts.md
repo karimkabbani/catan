@@ -2,8 +2,10 @@
 
 24 candidate portraits for Phoenicia, to pick from: 12 ancient (the Phoenician world, two per House, one
 woman and one man each) and 12 modern (the Arab world today, game-night clothes). Six ChatGPT sheets of four,
-all in one ChatGPT chat so the style holds. Save the sheets to Drive `02 Projects/catan/rebrand-art/portraits/`
-by sheet number: `sheet-01.png` … `sheet-15.png` (Sheet 2 = the version with the redone glassmaker). Folder id 1OiGloyuPhV6q0hqevWYUFa0E3DjlWYkC.
+all in one ChatGPT chat so the style holds. Save the sheets to Drive `02 Projects/catan/rebrand-art/portraits/`.
+ChatGPT names its downloads `portraits_sheet_N.png` (N = sheet number, `portraits_sheet_2_v2.png` is the
+redone Sheet 2), so keep those names. Folder id 1OiGloyuPhV6q0hqevWYUFa0E3DjlWYkC. Every new prompt states the
+file name it wants ("name the file portraits_sheet_16.png"), so the download needs no renaming.
 
 Why these rules:
 - No player colour in the clothes: the player colour moves to the ring and House crest around the face, so
@@ -233,3 +235,19 @@ SHEET 15 (modern)
 - Bottom left: an Algerian woman in her 20s in a karakou: embroidered velvet jacket with gold thread, the white city of Algiers behind her.
 - Bottom right: a Tuareg man in his 30s from southern Algeria. Indigo tagelmust turban with the veil lowered so his face shows, Sahara dunes behind him.
 ```
+
+## Round 2 result (2026-12-19)
+
+All nine sheets came back usable with no redos, and the downloads were already named `portraits_sheet_7.png` …
+`portraits_sheet_15.png`. All 15 originals are 1360 px, clean magenta, four 608 px circles each. Copies (webp)
+are in `portraits/sheets/`, the 60 cut-outs (300 px) in `portraits/candidates/`; picking boards 5 (ancient) and
+6 (modern, by region) on the rebrand canvas. Cut: the art mask is magenta-free pixels, each circle cropped to
+96% (Sheet 1 drew small faces, so its four are cropped to 74%, centred a little high).
+
+Sheet to code: sheets 1-3 → A1-A12, 4-6 → M1-M12, 7-9 → A13-A24, 10-15 → M13-M36, each sheet top left, top
+right, bottom left, bottom right.
+
+To look at twice: A4 has a painted eye on the ship behind him (the motif Karim turned down for the icon); A16's
+cap reads a little like a modern felt hat; A17 and A23 (Cypriot potter, Sardinian weaver) look alike; M22 and
+M26 (dabke dancer, Kurdish woman) both wear gold coins; M5 and M30 are both smiling women in black headscarves;
+M36's indigo tagelmust is close to the blue player colour. Each can be fixed with the one-portrait redo line above.
