@@ -311,6 +311,23 @@ takes; A and C used). The wind is high-passed at 350 Hz twice so it reads as air
 before the first strike and sits 18 dB under the bell (G: 12 dB, F: none). Centres now 1.0 to 1.45 kHz (today's 0.96).
 About 20 credits. Picks save to collection `picks5`.
 
+## New sound: who goes first (2026-12-19)
+
+Karim: the start-of-game moment should get its own sound, "more like a fanfare, music tool", instead of the victory
+fanfare (which at 9 s would also run into the first turn). In `app.js` this is the `playSound('win', 0.7)` where the
+seat spinner lands (`spinFirst`, around line 1390); wiring it means a new key, e.g. `first: 'assets/audio/first.mp3'`.
+
+Music tool, instrumental, asked 4 s:
+- A to C: "A short herald fanfare announcing who goes first in a game: two bright trumpets play a quick, bold call,
+  answered by a short rising flourish, ending on a clear held note with a single timpani hit. Proud and upbeat, a
+  beginning rather than a victory. Ancient Mediterranean colour. Brass and timpani only, no vocals."
+- D to F: "A short ceremonial opening fanfare: a ram's horn and bright trumpets sound a call over a frame drum, like the
+  opening of royal games, ending on an expectant held chord. Energetic and welcoming, a beginning rather than a
+  victory. Ancient Mediterranean colour. Instrumental, no vocals."
+
+Levelled to today's victory sound (A to C and F land about 3 dB under it), tails faded: 2.6 to 5.2 s. About 180
+credits. On the picker page as "Goes first", picks in `picks5` (doc `first`).
+
 ## Parked (Karim: "not now", 2026-12-19)
 
 - **Music ducking under voice chat:** when anyone talks (the speaking-glow loop already reads LiveKit audio levels
