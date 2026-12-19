@@ -105,3 +105,8 @@ IMAGE 2, file name phoenicia_icons.png: eight separate icons in a 4 by 2 grid, e
 What happens next: the build script cuts both sheets, keys out the magenta, checks the dice dot counts, sizes each
 glyph into the navy and gold button (roll, end turn, build, close, confirm, decline), makes the trade button from
 the two arrows, and writes `dice-1..6`, `crown`, `trade/arrow-give` and `trade/arrow-get` under the same names.
+
+Result (2026-12-19): both sheets came back clean on magenta, every dice face with the right dot count, nothing
+touching. `mk_hud2.py <assets-phoenicia> <hud> <dir with the two sheets>` cuts them: dice-1..6 (144 px), roll,
+end turn, build, close, decline, confirm and trade set into the code disc (trade = the two arrows tucked together),
+the crown at its own shape, and the give/get arrows. Canvas board 13 updated.

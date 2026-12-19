@@ -8,7 +8,7 @@ ITEMS = [('radial/open.png', 'Open the menu'), ('radial/close.png', 'Close the m
          ('decline.png', 'Cancel'), ('crown.png', 'Winner crown'), ('star.png', 'Victory confetti'), ('cardback.png', 'Resource card back'),
          ('build-road.png', 'Build menu: road'), ('build-settlement.png', 'Build menu: settlement'), ('build-city.png', 'Build menu: city'), ('trade/bank.png', 'Trade with the bank'),
          ('candidate-road.png', 'Where a road can go'), ('candidate-settlement.png', 'Where a settlement can go'), ('candidate-city.png', 'Where a city can go'), ('trade/arrow-give.png', 'Give / get'),
-         ('wood.png', 'Panel texture')]
+         ('dice-5.png', 'Dice (all six faces painted)'), ('wood.png', 'Panel texture')]
 CW, CH, COLS = 300, 190, 4
 rows = (len(ITEMS) + COLS - 1) // COLS
 img = Image.new('RGB', (COLS * CW, rows * CH), (14, 33, 62)); d = ImageDraw.Draw(img)
@@ -23,6 +23,7 @@ for i, (f, name) in enumerate(ITEMS):
         if f == 'trade/arrow-give.png':  # show give and get together
             g2 = Image.open(f'{src}/trade/arrow-get.png').convert('RGBA'); w = Image.new('RGBA', (im.width * 2 + 10, im.height), (0, 0, 0, 0)); w.paste(im, (0, 0)); w.paste(g2, (im.width + 10, 0)); im = w
         if f == 'wood.png': im = im.crop((0, 0, 256, 256))
+        if f.startswith('dice-'): im.thumbnail((84, 84), Image.LANCZOS)
         im.thumbnail((box, box - 10), Image.LANCZOS)
         cx = x0 + 78 + j * 144; cy = y0 + 76
         if f.startswith('candidate'):  # on a sand swatch, as they sit on the board

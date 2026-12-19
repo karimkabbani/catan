@@ -16,9 +16,9 @@
 <figcaption style="margin-top: 10px; font-size: 14px; color: #9FB2C6"><b class="cz" style="color: #F7DC93; font-size: 15px">The cards</b> (unchanged from round 1). Full art, the new name, the effect in one line, and the old name underneath ("was Knight"). That last line shows in the friends' web build only, never in the store builds.</figcaption></figure>
 <div style="display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 18px">
 <div class="card" style="padding: 18px 22px"><h2 class="h1" style="font-size: 17px; margin-bottom: 8px">Drawn in code for this mock</h2>
-<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #C9D6E3">Ivory dice, the eight-point star, the card-fan and card-back badges, the Greatest Fleet ship (lifted from the app icon), the plaques, the building bases and the seamless sea (made from our sea tile). The menu tab (arrow) and end turn (die and arrow) keep their meaning from today's app.</p></div>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #C9D6E3">The eight-point star, the card-fan and card-back badges, the Greatest Fleet ship (lifted from the app icon), the plaques, the building bases and the seamless sea (made from our sea tile). The menu tab (arrow) and end turn (die and arrow) keep their meaning from today's app.</p></div>
 <div class="card" style="padding: 18px 22px"><h2 class="h1" style="font-size: 17px; margin-bottom: 8px">Still the old art</h2>
-<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #C9D6E3">All of it is now redrawn: see board 13 (menus, build and trade screens, markers). Only the sounds are left.</p></div>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #C9D6E3">All of it is now redrawn: see board 13 (menus, build and trade screens, markers). The dice and button icons are painted (board 13). Only the sounds are left.</p></div>
 </div>
 </div>
 </div>

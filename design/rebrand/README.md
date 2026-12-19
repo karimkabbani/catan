@@ -129,6 +129,9 @@ headings, the system font for body text and numbers.
   hammer and crown worst; close, confirm, trade and give/get so-so; the arrow, cards fan, star and card back fine;
   the markers too solid). Markers redone as see-through ghosts like the original. The glyphs and dice go to ChatGPT
   (`phoenicia-prompts.md` section 5); code keeps the navy disc and gold rim and drops each painted glyph into it.
+  Done the same day: run `mk_hud2.py` with a third argument, the folder holding `phoenicia_dice.png` and
+  `phoenicia_icons.png` (Drive `rebrand-art/mena/`), and the painted dice, button icons, crown and arrows replace
+  the code-drawn ones.
   Round 2 the same day, after Karim's notes (board 11 updated, `screens/11-pieces.jpg`):
   - Numbers: as decided for the board earlier, a big white number in Caudex (bold) with a dark outline straight on
     the land, a red disc only behind 6 and 8, and no probability dots. Bigger than the live app (0.64 hex units,

@@ -4,12 +4,16 @@
 #   dev-back.png and dev-monopoly.png (loaded by path; the card list uses cards/*.webp),
 #   build-{road,settlement,city}.png, candidate-{road,settlement,city}.png, trade/{bank,arrow-give,arrow-get}.png,
 #   wood.png (the table texture: navy now; the name stays so the CSS variable keeps working).
-# usage: python3 mk_hud2.py <assets-phoenicia dir> <out hud dir>
+# usage: python3 mk_hud2.py <assets-phoenicia dir> <out hud dir> [<painted dir>]
+# With the painted dir (Drive 02 Projects/catan/rebrand-art/mena/, holding phoenicia_dice.png and
+# phoenicia_icons.png from ChatGPT, phoenicia-prompts.md section 5), the glyphs are the painted ones: code keeps
+# the navy disc and gold rim and drops each glyph into it. Without it, the code-drawn glyphs are used.
 import math, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageChops
 
 PHX, OUT = sys.argv[1], sys.argv[2]
+PAINT = sys.argv[3] if len(sys.argv) > 3 else None
 os.makedirs(OUT + '/radial', exist_ok=True); os.makedirs(OUT + '/trade', exist_ok=True)
 K = 4  # supersampling
 
@@ -282,3 +286,55 @@ for r in ('wood', 'brick', 'sheep', 'wheat', 'ore'):
     im = Image.open(f'{PHX}/ports/{r}.png').convert('RGBA'); im.resize((218, int(218 * im.height / im.width)), Image.LANCZOS).save(f'{OUT}/res-{r}.png', optimize=True)
 Image.open(f'{PHX}/ui/badge-road.png').save(f'{OUT}/badge-road.png', optimize=True)
 print('copied')
+
+
+# ---- painted glyphs (ChatGPT sheets on magenta), set into the code-drawn buttons --------------------------------
+def key_magenta(path):
+    """Magenta background to transparency, with the pink fringe pulled out of the edges (as build_assets.py)."""
+    a = np.asarray(Image.open(path).convert('RGB')).astype(np.float32)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    m = np.minimum(r, b) - g
+    alpha = np.clip((200 - m) / 120, 0, 1)
+    spill = np.clip(np.minimum(r, b) - g - 20, 0, None) * (alpha < 1)
+    rgb = np.dstack([np.clip(r - spill * 0.8, 0, 255), g, np.clip(b - spill * 0.8, 0, 255)])
+    return Image.fromarray(np.dstack([rgb, alpha * 255]).astype(np.uint8), 'RGBA')
+
+def cell(im, cols, rows, i):
+    """Tight crop of the art in grid cell i (row-major)."""
+    W, H = im.size; x0, y0 = (i % cols) * W // cols, (i // cols) * H // rows
+    sub = im.crop((x0, y0, x0 + W // cols, y0 + H // rows)); bb = sub.split()[3].point(lambda v: 255 if v > 40 else 0).getbbox()
+    return sub.crop(bb)
+
+def fit_box(g, bw, bh):
+    s = min(bw / g.width, bh / g.height); return g.resize((max(1, round(g.width * s)), max(1, round(g.height * s))), Image.LANCZOS)
+
+def pad_to(g, W, H):
+    out = Image.new('RGBA', (W, H), (0, 0, 0, 0)); out.alpha_composite(g, ((W - g.width) // 2, (H - g.height) // 2)); return out
+
+def painted_button(glyph, frac, S=200, dy=0.0):
+    """The code disc (drawn at K x) with a painted glyph fitted into frac of its diameter, a soft shadow under it."""
+    b = disc(S); s = S * K
+    g = fit_box(glyph, s * frac, s * frac)
+    lay = Image.new('RGBA', (s, s), (0, 0, 0, 0)); place(lay, g, s / 2, s / 2 + dy * s)
+    b.alpha_composite(shadow(lay, off=(0, int(s * 0.012)), blur=s * 0.012, alpha=0.6)); return b
+
+if PAINT:
+    dice = key_magenta(f'{PAINT}/phoenicia_dice.png')
+    for n in range(1, 7):                       # sheet order: 1 2 3 / 4 5 6, dot counts checked by eye 2026-12-19
+        d = cell(dice, 3, 2, n - 1); side = max(d.size)
+        pad_to(d, side, side).resize((144, 144), Image.LANCZOS).save(f'{OUT}/dice-{n}.png', optimize=True)
+    ic = key_magenta(f'{PAINT}/phoenicia_icons.png')
+    roll, end, hammer, crown, xx, tick, up, down = (cell(ic, 4, 2, i) for i in range(8))
+    finish(painted_button(roll, 0.6), 200, f'{OUT}/radial/roll.png')
+    finish(painted_button(end, 0.62), 200, f'{OUT}/radial/end.png')
+    finish(painted_button(hammer, 0.6), 200, f'{OUT}/radial/build.png')
+    for n in ('radial/close', 'decline'): finish(painted_button(xx, 0.5), 200, f'{OUT}/{n}.png')
+    finish(painted_button(tick, 0.52), 200, f'{OUT}/confirm.png')
+    # trade: get (green, down) on the left and give (red, up) on the right, as in today's app
+    ov = int(down.width * 0.16)                 # tuck the arrows together so each stays big in the round button
+    pair = Image.new('RGBA', (down.width + up.width - ov, max(down.height, up.height)), (0, 0, 0, 0))
+    pair.alpha_composite(down, (0, (pair.height - down.height) // 2)); pair.alpha_composite(up, (down.width - ov, (pair.height - up.height) // 2))
+    finish(painted_button(pair, 0.66), 200, f'{OUT}/radial/trade.png')
+    cw = 240; crown.resize((cw, round(cw * crown.height / crown.width)), Image.LANCZOS).save(f'{OUT}/crown.png', optimize=True)
+    for name, g in (('arrow-give', up), ('arrow-get', down)): pad_to(fit_box(g, 66 * 2, 86 * 2), 66 * 2, 86 * 2).save(f'{OUT}/trade/{name}.png', optimize=True)
+    print('painted glyphs set')
