@@ -83,3 +83,25 @@ Redo image 2 only, file name phoenicia_robber.png, same painted style, same flat
 Result: both redos came back usable on the first try. The throne's sphinxes now have stern male faces under striped
 headcloths, gold wings, rosettes and palmettes. The robber is front-on in a long cloak, and the second figure ends at
 a folded hood with no head; tested with women's and men's portraits as the head (`screens/10b-robber-faces.jpg`).
+
+## 5. Game-screen icons, painted (2026-12-19)
+
+Karim's verdict on the code-drawn HUD (board 13): the flat glyphs look weak next to the painted art. Fine as they
+are: the menu arrow, the cards fan, the confetti star, the resource card back. Weak: the dice, roll, end turn, the
+hammer, the crown; so-so: close, confirm, trade, give/get. The split from here: ChatGPT paints the glyphs, code
+keeps the navy disc with the gold rim (identical on every button, exact to size) and drops each glyph into it.
+The six dice faces are painted too: today's dice are worn carved bone, ours were flat clip-art.
+
+Two images, one paste, same chat. Save in Drive `02 Projects/catan/rebrand-art/mena/` under the names given.
+
+```
+I'm making the game-screen icons for a board game set in ancient Phoenicia, around 800 BC. Two images, in the same painted realistic style as a richly illustrated board game, soft light from the upper left, each on a flat pure magenta (#FF00FF) background with nothing else on it: no ground, no shadows on the background, no text, no letters, no numbers (the dice show dots only). Every object is drawn with bold, chunky shapes and strong contrast, because it will be shown only 40 to 60 pixels wide on a phone. Make image 1 now, then stop. When I say "next", make image 2. Name each file as I say.
+
+IMAGE 1, file name phoenicia_dice.png: six die faces in a 3 by 2 grid, all the same size, each seen straight from above with no tilt and no perspective, a square face with softly rounded corners. The material is old ivory or bone, warm cream with faint wear, tiny scratches and slightly darker edges. The dots are drilled deep into the bone and inlaid with dark blue lapis lazuli, all the same size. Use the standard dot patterns: top row, left to right, one dot in the centre; two dots on one diagonal; three dots on one diagonal. Bottom row: four dots in the four corners; four corners plus one in the centre; two columns of three. Count the dots carefully. Leave clear magenta space between the faces.
+
+IMAGE 2, file name phoenicia_icons.png: eight separate icons in a 4 by 2 grid, each centred in its own cell with clear magenta space around it, nothing touching. Top row, left to right: (1) two dice made of the same ivory with lapis dots, tumbling in mid-air at different angles; (2) one of those dice sitting still, with a thick curved arrow in glossy red enamel with a thin gold edge sweeping past it from left to right, as if passing the turn on; (3) a stonemason's hammer with a heavy bronze head and a short cedar-wood handle, resting diagonally on a small block of cut sandstone; (4) a gold royal crown of the ancient Near East, seen from the front: a solid gold band with five tall pointed spikes, a pearl on the tip of each spike, the band set with red carnelian and blue lapis stones. Bottom row: (5) a thick X made of glossy red enamel with a thin gold edge; (6) a thick tick mark made of glossy green enamel with a thin gold edge; (7) a thick arrow pointing straight up, glossy red enamel with a thin gold edge; (8) the same arrow pointing straight down in glossy green enamel with a thin gold edge.
+```
+
+What happens next: the build script cuts both sheets, keys out the magenta, checks the dice dot counts, sizes each
+glyph into the navy and gold button (roll, end turn, build, close, confirm, decline), makes the trade button from
+the two arrows, and writes `dice-1..6`, `crown`, `trade/arrow-give` and `trade/arrow-get` under the same names.

@@ -125,7 +125,10 @@ headings, the system font for body text and numbers.
   with a before/after sheet (`13-hud-sheet.jpg`, made by `mk_hudsheet.py`) and the screens that use them: the action
   menu, the build menu, the trade screen, the placement markers and the card sheet. The mock patch swaps
   `assets/hud/` for `phx/hud/`, turns the brown panel washes navy and drops the olive box behind the build tiles.
-  Weakest pieces: the hammer and crown are flatter than the painted cards; if they jar, ChatGPT can paint those two.
+  Karim's verdict the same day: the flat code glyphs look weak next to the painted art (dice, roll, end turn,
+  hammer and crown worst; close, confirm, trade and give/get so-so; the arrow, cards fan, star and card back fine;
+  the markers too solid). Markers redone as see-through ghosts like the original. The glyphs and dice go to ChatGPT
+  (`phoenicia-prompts.md` section 5); code keeps the navy disc and gold rim and drops each painted glyph into it.
   Round 2 the same day, after Karim's notes (board 11 updated, `screens/11-pieces.jpg`):
   - Numbers: as decided for the board earlier, a big white number in Caudex (bold) with a dark outline straight on
     the land, a red disc only behind 6 and 8, and no probability dots. Bigger than the live app (0.64 hex units,
@@ -214,8 +217,8 @@ portraits). Same folders and file names as `assets-mena/`, plus:
     open is an arrow, end turn a die and an arrow, as in today's app; build a hammer, trade green-down and red-up
     arrows, cards a fan of our card backs, roll, close) and `confirm` / `decline`; a gold `crown` and eight-point
     `star`; a parchment resource `cardback` with a navy frame and star medallion; build-menu tiles with the piece in
-    plain sandstone on sand; placement markers (a road bar, a flat-roofed house, a walled fort, white with a navy
-    outline); the trade `bank` as the merchant ship and give/get arrows; `wood.png`, now a seamless navy texture
+    plain sandstone on sand; placement markers (ghosts of our road, settlement and city, white at 40% with a thin
+    solid rim as measured on the original, plus a faint navy halo so they show on our cream hex rims); the trade `bank` as the merchant ship and give/get arrows; `wood.png`, now a seamless navy texture
     (the name stays so the CSS variable keeps working). The development cards and resource medallions are copied in
     under their old names where the app loads them by path (`dev-back`, `dev-monopoly`, `res-*.png`); the card list
   in `CATAN_ASSETS` points at `cards/*.webp`.

@@ -238,42 +238,23 @@ for name, src, ph in [('road', 'road-red.png', 0.2), ('settlement', 'settlement-
         hh = int(H * ph); pc = pc.resize((int(hh * pc.width / pc.height), hh), Image.LANCZOS); place(t, shadow(pc, (0, 6), 6, .5), W / 2, H * .72 - hh / 2 + H * .06)
     t.resize((690, 456), Image.LANCZOS).save(f'{OUT}/build-{name}.png', optimize=True)
 
-# ---- placement candidates: pale silhouettes of our own pieces (the board pulses them where you can build)
-def silhouette(img, w, ow=4):
-    a = img.split()[3].point(lambda v: 255 if v > 90 else 0).filter(ImageFilter.MedianFilter(5))
-    h = int(w * img.height / img.width); a = a.resize((w, h), Image.LANCZOS)
-    pad = 12; big = Image.new('L', (w + pad * 2, h + pad * 2), 0); big.paste(a, (pad, pad))
-    edge = big.filter(ImageFilter.MaxFilter(ow * 2 + 1))
-    out = Image.new('RGBA', big.size, (11, 26, 54, 0)); out.putalpha(edge.point(lambda v: v * 220 // 255))
-    fill = Image.new('RGBA', big.size, (246, 248, 252, 0)); fill.putalpha(big.point(lambda v: v * 235 // 255)); out.alpha_composite(fill); return out
-# settlement and city markers: clean outlines (a flat-roofed house; a walled fort with a tower) read better at
-# board size than a traced piece, which shrinks to a blob
-def marker(draw_fn, W, H, ow):
-    m = Image.new('L', (W * K, H * K), 0); draw_fn(ImageDraw.Draw(m), W * K, H * K); m = m.resize((W, H), Image.LANCZOS)
-    pad = ow + 4; big = Image.new('L', (W + pad * 2, H + pad * 2), 0); big.paste(m, (pad, pad))
-    edge = big.filter(ImageFilter.MaxFilter(ow * 2 + 1))
-    out = Image.new('RGBA', big.size, (11, 26, 54, 0)); out.putalpha(edge.point(lambda v: v * 225 // 255))
-    fill = Image.new('RGBA', big.size, (246, 248, 252, 0)); fill.putalpha(big.point(lambda v: v * 240 // 255)); out.alpha_composite(fill)
-    return out
-def house(d, W, H):
-    d.ellipse((W * .04, H * .82, W * .96, H * .98), fill=255)                       # ground
-    d.rectangle((W * .12, H * .4, W * .88, H * .9), fill=255)                      # walls
-    d.rectangle((W * .06, H * .33, W * .94, H * .42), fill=255)                    # flat roof slab
-    d.rectangle((W * .5, H * .12, W * .86, H * .36), fill=255)                     # rooftop room
-    d.rectangle((W * .46, H * .06, W * .9, H * .14), fill=255)                     # its roof
-    d.rounded_rectangle((W * .22, H * .58, W * .42, H * .9), radius=W * .1, fill=0)  # arched door
-    d.rectangle((W * .58, H * .54, W * .74, H * .68), fill=0)                      # window
-def fort(d, W, H):
-    d.ellipse((W * .02, H * .82, W * .98, H * .98), fill=255)
-    d.rectangle((W * .08, H * .42, W * .66, H * .9), fill=255)                     # wall
-    for i in range(4): d.rectangle((W * (.08 + i * .16), H * .32, W * (.08 + i * .16 + .1), H * .44), fill=255)  # merlons
-    d.rectangle((W * .6, H * .14, W * .92, H * .9), fill=255)                      # tower
-    for i in range(2): d.rectangle((W * (.6 + i * .2), H * .05, W * (.6 + i * .2 + .12), H * .16), fill=255)
-    d.rounded_rectangle((W * .24, H * .6, W * .44, H * .9), radius=W * .1, fill=0)  # gate
-    d.rectangle((W * .72, H * .3, W * .8, H * .42), fill=0)                        # tower window
-marker(house, 140, 150, 7).save(f'{OUT}/candidate-settlement.png', optimize=True)
-marker(fort, 190, 196, 7).save(f'{OUT}/candidate-city.png', optimize=True)
-silhouette(Image.open(f'{PHX}/pieces/road-red.png').convert('RGBA'), 336, 9).save(f'{OUT}/candidate-road.png', optimize=True)
+# ---- placement candidates: ghosts of our own pieces, treated exactly like the original app's markers (measured:
+# pure white, the body at 40% opacity, a thin solid white rim), so the board shows through them
+def ghost(img, w, rim, halo=5):
+    """Plus a faint navy halo just outside the shape (not under it), because our hex rims are cream and a white
+    marker alone vanishes on them; the body stays see-through as in the original."""
+    a = img.split()[3].point(lambda v: 255 if v > 100 else 0).filter(ImageFilter.MedianFilter(5))
+    h = round(w * img.height / img.width); a = a.resize((w, h), Image.LANCZOS)
+    pad = halo * 3; m = Image.new('L', (w + pad * 2, h + pad * 2), 0); m.paste(a, (pad, pad))
+    inner = m.filter(ImageFilter.MinFilter(rim * 2 + 1))
+    body = ImageChops.lighter(m.point(lambda v: v * 102 // 255), ImageChops.subtract(m, inner))
+    out = Image.new('RGBA', m.size, (11, 26, 54, 0))
+    ring = ImageChops.subtract(m.filter(ImageFilter.MaxFilter(halo * 2 + 1)).filter(ImageFilter.GaussianBlur(halo * .6)), m)
+    out.putalpha(ring.point(lambda v: v * 120 // 255))
+    white = Image.new('RGBA', m.size, (255, 255, 255, 0)); white.putalpha(body); out.alpha_composite(white); return out
+ghost(Image.open(f'{PHX}/pieces/settlement-red.png').convert('RGBA'), 150, 3).save(f'{OUT}/candidate-settlement.png', optimize=True)
+ghost(Image.open(f'{PHX}/pieces/city-red.png').convert('RGBA'), 204, 3).save(f'{OUT}/candidate-city.png', optimize=True)
+ghost(Image.open(f'{PHX}/pieces/road-red.png').convert('RGBA'), 336, 3).save(f'{OUT}/candidate-road.png', optimize=True)
 
 # ---- trade: the bank is the harbour's merchant fleet (the gold ship), arrows in the trade colours
 shp = ship(440); bank = Image.new('RGBA', (472, 472), (0, 0, 0, 0)); place(bank, shadow(shp, (0, 8), 8, .5), 236, 236); bank.save(f'{OUT}/trade/bank.png', optimize=True)
