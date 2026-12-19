@@ -359,7 +359,7 @@ All in `design/rebrand/assets-phoenicia/audio/`, levelled to the file each repla
 
 Not yet in the app. Wiring them means copying these over `prototype/assets/audio/` (same names), adding a `first` key to
 the `SFX` map and pointing the spinner's `playSound('win', 0.7)` at it. Total spent on effects across five rounds:
-about 1,300 credits.
+about 1,250 credits.
 
 ## Parked (Karim: "not now", 2026-12-19)
 
