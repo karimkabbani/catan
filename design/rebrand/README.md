@@ -130,7 +130,13 @@ headings, the system font for body text and numbers.
 Player colours (base RGB before shading): red 158,22,16 · blue 30,66,150 · green 24,96,34 · yellow 196,152,6
 (measured against the original pieces, which are darker than the first take).
 
-## `assets-mena/` (exploration, not chosen)
+## `assets-mena/`: the Phoenicia base set (chosen 2026-12-19)
+
+One art set from 2026-12-19: this one, with the settlement, city, robber, development cards and portraits redone
+for Phoenicia, plus House crests and the throne (prompts and the item-by-item table in `phoenicia-prompts.md`).
+The classic set in `assets/` is archived and no longer extended; `--theme classic` still rebuilds it.
+
+Original notes:
 
 A second pass with a Middle East look (Levant, Gulf): cedar forest, mud-brick hills, olive terraces, wind-tower
 cities, Gulf sea, Levant and Gulf portraits, star-pattern card backs. Same folders and file names as `assets/`, minus
@@ -163,4 +169,6 @@ regenerated sheet with a different layout needs its boxes checked.
 - Replace the rest of the ripped material: sounds and music, the Fertigo font (Caudex is the closest free
   font), dice, HUD buttons and badges.
 - The name, app icon, wordmark and screen mocks are done (above); the trademark search and IP lawyer check are still to do.
-- Art for the six House crests and the throne (the mocks use line-drawing stand-ins).
+- Phoenicia art batch (`phoenicia-prompts.md`): new settlement and city, a hooded sea-raider robber, five card
+  faces and a card back, six House crests, the throne, five portrait redos. Then a `phoenicia` theme in
+  `build_assets.py`, with purple (Tylos) and black (Carthage) pieces tinted in code.
