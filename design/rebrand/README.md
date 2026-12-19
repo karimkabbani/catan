@@ -132,9 +132,12 @@ headings, the system font for body text and numbers.
     was too small to read on yellow and green.
 - Player corners (board 12, `screens/12-corners-*.jpg`): four ways to show the House colour. A, the whole plaque in
   the House colour shaded darker toward the bottom with the gold frame (yellow pushed to amber `#e3a514` so it doesn't
-  read olive when shaded); B, colour fading into navy (muddy: red goes maroon, yellow goes olive); C, navy plaque
-  with a House-colour frame (slow to find); D, colour plaque with a navy name band (needs the plaque rearranged).
-  Recommended: A. Open for Karim to choose.
+  read olive when shaded); B, colour fading into navy; C, navy plaque with a House-colour frame (slow to find); D,
+  colour plaque with a navy name band (needs the plaque rearranged). **Karim chose B (2026-12-19).** The first B mixed
+  the bright colour straight into navy and went muddy (red to maroon, yellow to olive), so the chosen B keeps the
+  fade in the House's own hue (amber for yellow) and darkens it, reaching navy only at the dark bottom: stops at
+  0 / 34 / 66 / 86 / 100% in `screens/src/ingame/phx.css` (the default `.corner` style there; A, C and D stay behind
+  body classes for comparison). Ivory names and numbers with a dark shadow.
 - Rebuild a render: `cd screens/src && python3 gen.py s3.tpl Phoenicia-3-Table 390 844 "title"`, then
   `node shot.js $PWD/preview/Phoenicia-3-Table.html 390 844 out.png` (needs `project/` and `preview/` folders
   next to it; `gen.py` also writes the canvas file with the canvas's own image links).

@@ -62,8 +62,10 @@ body.vlive .corner .pava, .corner .pava{ width:74px; height:74px; border-radius:
 body.cA .corner{ background:linear-gradient(180deg, color-mix(in srgb, var(--pl) 94%, #fff) 0%, color-mix(in srgb, var(--pl) 86%, #1c0f04) 45%, color-mix(in srgb, var(--pl) 62%, #1c0f04) 100%) !important; }
 body.cD .corner{ background:linear-gradient(180deg, color-mix(in srgb, var(--pl) 94%, #fff) 0%, color-mix(in srgb, var(--pl) 70%, #1c0f04) 74%, #b58c3a 74%, #b58c3a 75%, #0d1f40 75%, #0a1832 100%) !important; }
 body.cD .corner.tl, body.cD .corner.tr{ background:linear-gradient(0deg, color-mix(in srgb, var(--pl) 70%, #1c0f04) 0%, color-mix(in srgb, var(--pl) 92%, #1c0f04) 74%, #b58c3a 74%, #b58c3a 75%, #0d1f40 75%, #0a1832 100%) !important; }
-body.cB .corner{ background:linear-gradient(180deg, color-mix(in srgb, var(--pc) 88%, #120c06) 0%, color-mix(in srgb, var(--pc) 66%, #0d1f40) 52%, #0b1a36 100%) !important; }
+body.cB0 .corner{ background:linear-gradient(180deg, color-mix(in srgb, var(--pc) 88%, #120c06) 0%, color-mix(in srgb, var(--pc) 66%, #0d1f40) 52%, #0b1a36 100%) !important; }
+/* B, chosen 2026-12-19 (the default): the House colour at the top, darkening in its own hue, reaching navy only at the dark bottom (mixing a bright colour with navy turned red maroon and yellow olive) */
+body:not(.cA):not(.cC):not(.cD):not(.cB0) .corner{ background:linear-gradient(180deg, color-mix(in srgb, var(--pl) 94%, #fff) 0%, color-mix(in srgb, var(--pl) 84%, #1c0f04) 34%, color-mix(in srgb, var(--pl) 50%, #120a04) 66%, color-mix(in srgb, var(--pl) 22%, #0b1a36) 86%, #0b1a36 100%) !important; }
 body.cC .corner{ background:linear-gradient(180deg, color-mix(in srgb, var(--pc) 26%, #142b55) 0%, #0b1a36 70%) !important;
   border:4px solid var(--pc) !important; box-shadow:0 0 0 2px var(--gold-edge), 0 4px 14px rgba(0,0,0,.55) !important; }
-body.cA .pstat b, body.cB .pstat b, body.cD .pstat b, body.cA .pname, body.cB .pname{ text-shadow:0 1px 2px #000, 0 0 4px rgba(0,0,0,.6); }
-body.cA .phouse, body.cB .phouse, body.cD .pstat .x{ color:#ffe7a6; text-shadow:0 1px 2px #000; }
+body.cA .pstat b, body:not(.cC) .pstat b, body.cB0 .pstat b, body.cD .pstat b, body.cA .pname, body:not(.cC) .pname{ text-shadow:0 1px 2px #000, 0 0 4px rgba(0,0,0,.6); }
+body.cA .phouse, body:not(.cC) .phouse, body.cB0 .phouse, body.cD .pstat .x{ color:#ffe7a6; text-shadow:0 1px 2px #000; }
