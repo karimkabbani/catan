@@ -88,4 +88,44 @@ Processed with `design/rebrand/sound/process_music.py` (fades, a gentle level ri
 | ingame_03 at sea | -17.8 LUFS, 30 s drone intro then 6 dB louder when the flute enters, fades out by itself | -18.4 LUFS, step about 4 dB |
 
 For comparison the current tracks are -14.3, -19.6 and -25.0 LUFS, so the volume jumps between songs today.
-Waiting on Karim's ear: keep, or re-roll a track (900 credits each).
+Karim approved all three on 2026-12-19. The processed files are in `design/rebrand/assets-phoenicia/audio/`.
+
+## Round 2, a darker cinematic set (2026-12-19)
+
+Karim's ask: something with the feel of a big fantasy TV score, "soothing, but also the drama and action", with a
+Phoenician colour in the vocals, without copying anything. ElevenLabs refuses prompts that name an artist, show or
+song (`bad_prompt`), and a style is not protected by copyright, only a melody is. So the prompts describe the musical
+ingredients (solo cello, minor key, rolling ostinato, distant war drums, a wordless female voice) and swap the usual
+Western colours for Levantine ones (qanun instead of hammered dulcimer, ney, darbuka, maqam). Never call the music
+"Game of Thrones style" in the store listing or marketing.
+
+Same model and settings as round 1, 900 credits each. Vocals are wordless (custom "lyrics" of vowels only), so there
+are no words to get wrong in Arabic or anything else.
+
+**`ingame_04.mp3`, The Houses (wordless female voice):**
+```
+Dark, majestic medieval-fantasy orchestral score with Levantine colour. A solo cello carries a brooding minor-key theme in maqam Nahawand over a rolling 6/8 ostinato of low strings, a qanun shimmers above it, and soft frame drums pulse like distant war drums, around 84 BPM. A wordless female voice in a Levantine style sings a few long, melismatic phrases in the middle, then drops out. Dramatic and tense but restrained and steady: medium-low energy throughout, no big crescendo, no trailer hits, no brass blasts, and it ends the way it began so it loops. Not Arabian Nights, not belly-dance music.
+```
+Lyrics: `[Intro] {cello and low strings, no vocals} [Instrumental] {qanun joins the cello theme} [Vocal] Aaah... aaah... Ooh... aaah... [Instrumental] {cello theme returns, no vocals} [Outro] {low strings, as at the start}` (one section per line).
+
+**`ingame_05.mp3`, Dusk (low choir and female voice, the soothing one):**
+```
+Slow, melancholic cinematic piece with Levantine instruments. A ney flute plays a sad, noble melody in maqam Kurd over warm sustained low strings and a soft oud, with a deep frame drum on every other bar, around 66 BPM. A low wordless choir hums underneath, and a lone female voice answers the ney once or twice with a few soft, wordless phrases. Soothing and spacious, with a sense of old kingdoms and loss, but quiet enough to talk over. No crescendo, no ending flourish: it ends the way it began so it loops. Not Arabian Nights, not a religious chant.
+```
+Lyrics: `[Intro] {ney over low strings, no vocals} [Verse] {low choir humming} Mmm... mmm... [Vocal] Aaah... ooh... [Instrumental] {ney and oud, no vocals} [Vocal] Ooh... aaah... [Outro] {ney over low strings, as at the start}`.
+
+**`ingame_06.mp3`, The fleet (instrumental, the action one):**
+```
+Driving, tense orchestral piece with Levantine percussion. Staccato low strings and cellos play a relentless minor-key ostinato in maqam Bayati, darbuka and frame drums keep a steady marching rhythm around 108 BPM, an oud doubles the ostinato, and short horn swells answer it from a distance. Feels like warships rowing out at dawn, but held at a steady medium energy so people can still talk: no big climax, no trailer hits, no sudden loud parts, and it ends the way it began so it loops. Instrumental, no vocals. Not Arabian Nights, not an epic trailer.
+```
+
+| Track | Raw take | After processing |
+|---|---|---|
+| ingame_04 The Houses | -11.8 LUFS, 3-4 dB louder from 0:40, 1 s silence at the start, fades out by itself | -18.4 LUFS, LRA 4.2 |
+| ingame_05 Dusk | -17.0 LUFS, quiet first seconds, long natural fade-out | -18.4 LUFS, LRA 7.2 (the most dynamic) |
+| ingame_06 The fleet | -14.7 LUFS, steady, hard start and stop | -18.4 LUFS, LRA 2.2, 1 s fade in, 5 s fade out |
+
+Not checked by ear (Claude can't listen): whether the voice is really there and wordless, and whether anything sounds
+too close to a known theme. Karim's call. Open question for later: a voice under voice chat competes with speech more
+than instruments do, so if these are kept, think about vocals only in the lobby or victory screen, or one voiced track
+in the in-game rotation.
