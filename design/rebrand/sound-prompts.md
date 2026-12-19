@@ -361,6 +361,18 @@ Not yet in the app. Wiring them means copying these over `prototype/assets/audio
 the `SFX` map and pointing the spinner's `playSound('win', 0.7)` at it. Total spent on effects across five rounds:
 about 1,250 credits.
 
+## Music picker (2026-12-19)
+
+https://claude.ai/artifact/4Q4B57ExtK4o8kchzKtA6e: the six new tracks, each with a player and a choice of where it
+plays (in the game, home and lobby screens, not used) plus a note; today's three tracks to compare. A "Game volume"
+switch plays at 20% (the app's `musicEl.volume`) through a Web Audio gain so it also works on iPhone, and "Friends
+talking" loops 30 s of table chatter (ElevenLabs sound effect, normalised to about -20 LUFS, roughly voice-chat level)
+on top. Picks save to collection `music`, one document per track (`t1`..`t6`) plus `overall`:
+`{role: "game" | "lobby" | "none" | "", note, at}`. Home and lobby music would be new: the app plays music only in a game.
+
+Repetition matters more than it looks: a game runs 30 to 60 minutes and the playlist loops, so today's 6-minute loop
+repeats 5 to 10 times. Each new track is 2 minutes, so every track added to the game list buys 2 minutes before a repeat.
+
 ## Parked (Karim: "not now", 2026-12-19)
 
 - **Music ducking under voice chat:** when anyone talks (the speaking-glow loop already reads LiveKit audio levels
