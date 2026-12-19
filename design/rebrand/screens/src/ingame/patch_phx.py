@@ -16,19 +16,21 @@ js = rep(js, "const ROB = { bx: -0.39, by: -0.62, bw: 0.78, bh: 0.78 * 173 / 117
 # the Raider's photo head: a gold ring instead of the brown one
 js = rep(js, '<circle cx="${hx}" cy="${hy}" r="${r + 0.025}" fill="#2a1a0a"/>', '<circle cx="${hx}" cy="${hy}" r="${r + 0.03}" fill="#d8b25a"/>')
 js = rep(js, '<circle cx="${hx}" cy="${hy}" r="${r}" fill="none" stroke="#3a1f10" stroke-width="0.03"/>', '<circle cx="${hx}" cy="${hy}" r="${r + 0.045}" fill="none" stroke="#0b1d3a" stroke-width="0.03"/>')
-# sea: the Phoenicia water tile
-js = rep(js, 'href="assets/tiles/water.png"', 'href="phx/tiles/sea.webp"')
-js = rep(js, '<polygon points="${pts}" fill="#1f6aa8"/>', '<polygon points="${pts}" fill="#18708a"/>')
-js = rep(js, 'stroke="#17578f" stroke-width="0.025" opacity="0.5"', 'stroke="#0c4a5e" stroke-width="0.025" opacity="0.45"')
-# number tokens: parchment coin, navy number (system font), red for 6 and 8, probability dots
+# sea: one continuous (seamless) water texture under the whole grid, with only a faint hex line
+js = rep(js, "    if (stat) {\n    // authentic coast", "    if (stat) {\n    P.push('<defs><pattern id=\"seapat\" patternUnits=\"userSpaceOnUse\" width=\"3.2\" height=\"3.2\"><image href=\"phx/sea-seamless.webp\" width=\"3.2\" height=\"3.2\"/></pattern></defs>');\n    // authentic coast")
+js = rep(js, '<polygon points="${pts}" fill="#1f6aa8"/>', '<polygon points="${pts}" fill="url(#seapat)" stroke="url(#seapat)" stroke-width="0.04"/>')
+js = rep(js, 'P.push(`<image href="assets/tiles/water.png" x="${wh.cx - 1}" y="${wh.cy - 1}" width="2" height="2" preserveAspectRatio="xMidYMid slice" clip-path="url(#wc${i})"/>`);', '')
+js = rep(js, 'stroke="#17578f" stroke-width="0.025" opacity="0.5"', 'stroke="#d8f4ff" stroke-width="0.018" opacity="0.13"')
+# number tokens, as decided for the board: big white number (Caudex) with a dark outline straight on the land,
+# a red disc only behind 6 and 8, no probability dots
 old_tok = js[js.index("    // fallback: white outlined number, red disc for 6/8 (no cream chip)"):]
 old_tok = old_tok[:old_tok.index("  }\n") + 4]
-new_tok = '''    const ink = big ? '#a3271c' : '#13284d', dots = 6 - Math.abs(7 - t), R = 0.25;
-    let pips = ''; for (let i = 0; i < dots; i++) pips += `<circle cx="${(hx.cx + (i - (dots - 1) / 2) * 0.052).toFixed(3)}" cy="${(hx.cy + 0.135).toFixed(3)}" r="0.019" fill="${ink}"/>`;
-    return `<circle cx="${hx.cx}" cy="${hx.cy + 0.02}" r="${R}" fill="#0006"/><circle cx="${hx.cx}" cy="${hx.cy}" r="${R}" fill="#f3e7c9" stroke="#b58c3a" stroke-width="0.032"/>`
-      + `<text x="${hx.cx}" y="${hx.cy - 0.03}" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif" font-size="${big ? 0.27 : 0.24}" font-weight="800" fill="${ink}">${t}</text>${pips}`;
+new_tok = """    const fs = big ? 0.58 : 0.64;
+    const disc = big ? `<circle cx="${hx.cx + 0.02}" cy="${hx.cy + 0.04}" r="0.37" fill="#000" opacity=".35"/><circle cx="${hx.cx}" cy="${hx.cy}" r="0.36" fill="url(#phxred)" stroke="#5a0d0a" stroke-width="0.025"/>` : '';
+    return `<defs><radialGradient id="phxred" cx=".38" cy=".3" r=".75"><stop offset="0" stop-color="#ff8a74"/><stop offset=".55" stop-color="#c8302a"/><stop offset="1" stop-color="#6a100c"/></radialGradient></defs>${disc}`
+      + `<text x="${hx.cx}" y="${(hx.cy + fs * 0.34).toFixed(3)}" text-anchor="middle" font-family="Caudex, Georgia, serif" font-weight="700" font-size="${fs}" fill="#fff" stroke="#1a1208" stroke-width="0.08" stroke-linejoin="round" paint-order="stroke">${t}</text>`;
   }
-'''
+"""
 js = js.replace(old_tok, new_tok)
 # House crest on each portrait
 js = rep(js, "voiceTag(pid) : ''}</div>${wtb.badge}", "voiceTag(pid) : ''}</div><img class=\"pcrest\" src=\"phx/crests/${({red:'tyre',blue:'sidon',green:'byblos',yellow:'arwad',purple:'tylos',black:'carthage'})[p.color]}.png\" alt=\"\">${wtb.badge}")
@@ -55,7 +57,7 @@ hook = r'''window.CATAN = { _phx: (seed, opts) => {
     s = C.applyAction(s, { type: 'buildRoad', edge: e }, col).state;
   }
   const P = (col) => s.players.find((p) => p.color === col);
-  const plan = { red: [3, 1, 1], blue: [2, 1, 0], green: [5, 1, 0], yellow: [2, 0, 1] };   // roads, settlements, cities
+  const plan = { red: [3, 1, 2], blue: [2, 1, 1], green: [5, 1, 1], yellow: [2, 1, 1] };   // roads, settlements, cities
   for (let t = 0; t < 4; t++) {
     const col = C.currentColor(s), [nr, ns, nc] = plan[col];
     s.turnPhase = 'main'; s.hasRolledThisTurn = true; s.dice = [3, 3];
@@ -85,6 +87,7 @@ hook = r'''window.CATAN = { _phx: (seed, opts) => {
   return 'ok:' + C.currentColor(s) + ':' + s.robberHex + ':' + C.longestRoadLength(s, 'green');
 }, '''
 js = rep(js, "window.CATAN = { ", hook)
+js = rep(js, '<image class="piece${cls}" href="${art}" x="${x - 0.32}" y="${y - 0.42}" width="0.64" height="0.72" preserveAspectRatio="xMidYMid meet"/>', '<ellipse cx="${x}" cy="${y + (b.type === \'city\' ? 0.22 : 0.15)}" rx="${b.type === \'city\' ? 0.4 : 0.27}" ry="${b.type === \'city\' ? 0.13 : 0.1}" fill="${c}" stroke="#0b1a36" stroke-width="0.035"/><image class="piece${cls}" href="${art}" ${b.type === \'city\' ? `x="${x - 0.46}" y="${y - 0.62}" width="0.92" height="0.96"` : `x="${x - 0.3}" y="${y - 0.44}" width="0.6" height="0.66"`} preserveAspectRatio="xMidYMid meet"/>')
 exec(open(D + 'extra_patch.py').read())
 open(D + 'app-phx.js', 'w').write(js)
 

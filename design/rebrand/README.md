@@ -120,6 +120,21 @@ headings, the system font for body text and numbers.
   never shipped: `screens/src/ingame/` has the skin (`phx.css`), the patch that applies it and the new game terms
   (`patch_phx.py` + `extra_patch.py`; the `ROB` geometry, number coins, House under the name, crest on the portrait,
   "?" on 3:1 harbours, card layout) and the HUD art maker (`mk_hud.py`). Use them as the spec when wiring the theme in.
+  Round 2 the same day, after Karim's notes (board 11 updated, `screens/11-pieces.jpg`):
+  - Numbers: as decided for the board earlier, a big white number in Caudex (bold) with a dark outline straight on
+    the land, a red disc only behind 6 and 8, and no probability dots. Bigger than the live app (0.64 hex units,
+    0.58 on the red disc). Round 1 had wrongly used parchment coins with dots.
+  - Sea: one continuous water texture (`assets-phoenicia/tiles/sea-seamless.webp`, made by `mk_sea.py`) as an SVG
+    pattern under the whole water grid, with only a faint light hex line, instead of one clipped tile per hex
+    (which looked like a mosaic).
+  - Cities: drawn about 1.4 times a settlement's size (they used to share one box, so the wider city came out barely
+    taller), and every building stands on an oval base in its House colour, because the colour on the roofs alone
+    was too small to read on yellow and green.
+- Player corners (board 12, `screens/12-corners-*.jpg`): four ways to show the House colour. A, the whole plaque in
+  the House colour shaded darker toward the bottom with the gold frame (yellow pushed to amber `#e3a514` so it doesn't
+  read olive when shaded); B, colour fading into navy (muddy: red goes maroon, yellow goes olive); C, navy plaque
+  with a House-colour frame (slow to find); D, colour plaque with a navy name band (needs the plaque rearranged).
+  Recommended: A. Open for Karim to choose.
 - Rebuild a render: `cd screens/src && python3 gen.py s3.tpl Phoenicia-3-Table 390 844 "title"`, then
   `node shot.js $PWD/preview/Phoenicia-3-Table.html 390 844 out.png` (needs `project/` and `preview/` folders
   next to it; `gen.py` also writes the canvas file with the canvas's own image links).

@@ -1,3 +1,4 @@
+@font-face{ font-family:'Caudex'; src:url('phx/Caudex-Bold.woff2') format('woff2'); font-weight:700; }
 @font-face{ font-family:'Cinzel'; src:url('phx/Cinzel.ttf') format('truetype'); font-weight:400 900; }
 :root{ --gold:#e2bd5e; --gold-edge:#b58c3a; --ink:#f5ecd6; --muted:#cbbf9f; --wood-edge:#06101f;
   --wood-tex: linear-gradient(#16305a,#0b1a36); --serif:'Cinzel', Georgia, serif; }
@@ -56,3 +57,13 @@ body.vlive .corner .pava, .corner .pava{ width:74px; height:74px; border-radius:
 .devclose::after, .devok::after{ content:''; position:absolute; inset:0; background:center/46% no-repeat; }
 .devclose::after{ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23f5ecd6' d='M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z'/%3E%3C/svg%3E"); }
 .devok::after{ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23e2bd5e' d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E"); }
+
+/* corner options (body class): A = the House colour, B = House colour fading into navy, C = navy with a House frame */
+body.cA .corner{ background:linear-gradient(180deg, color-mix(in srgb, var(--pl) 94%, #fff) 0%, color-mix(in srgb, var(--pl) 86%, #1c0f04) 45%, color-mix(in srgb, var(--pl) 62%, #1c0f04) 100%) !important; }
+body.cD .corner{ background:linear-gradient(180deg, color-mix(in srgb, var(--pl) 94%, #fff) 0%, color-mix(in srgb, var(--pl) 70%, #1c0f04) 74%, #b58c3a 74%, #b58c3a 75%, #0d1f40 75%, #0a1832 100%) !important; }
+body.cD .corner.tl, body.cD .corner.tr{ background:linear-gradient(0deg, color-mix(in srgb, var(--pl) 70%, #1c0f04) 0%, color-mix(in srgb, var(--pl) 92%, #1c0f04) 74%, #b58c3a 74%, #b58c3a 75%, #0d1f40 75%, #0a1832 100%) !important; }
+body.cB .corner{ background:linear-gradient(180deg, color-mix(in srgb, var(--pc) 88%, #120c06) 0%, color-mix(in srgb, var(--pc) 66%, #0d1f40) 52%, #0b1a36 100%) !important; }
+body.cC .corner{ background:linear-gradient(180deg, color-mix(in srgb, var(--pc) 26%, #142b55) 0%, #0b1a36 70%) !important;
+  border:4px solid var(--pc) !important; box-shadow:0 0 0 2px var(--gold-edge), 0 4px 14px rgba(0,0,0,.55) !important; }
+body.cA .pstat b, body.cB .pstat b, body.cD .pstat b, body.cA .pname, body.cB .pname{ text-shadow:0 1px 2px #000, 0 0 4px rgba(0,0,0,.6); }
+body.cA .phouse, body.cB .phouse, body.cD .pstat .x{ color:#ffe7a6; text-shadow:0 1px 2px #000; }

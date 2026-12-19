@@ -1,5 +1,5 @@
 # panels: navy plaque with a wash of the House colour (CSS reads --pc)
-js = rep(js, "el.style.background = `linear-gradient(${hexA(pc, 0.92)}, ${hexA(pc, 0.62)}), var(--wood-tex)`;", "el.style.setProperty('--pc', pc); el.style.background = '';")
+js = rep(js, "el.style.background = `linear-gradient(${hexA(pc, 0.92)}, ${hexA(pc, 0.62)}), var(--wood-tex)`;", "el.style.setProperty('--pc', pc); el.style.setProperty('--pl', p.color === 'yellow' ? '#e3a514' : pc); el.style.background = '';")
 # the House under the name
 js = rep(js, '`<div class="pname">${escapeHtml(p.name)}</div>`', '`<div class="pname">${escapeHtml(p.name)}<span class="phouse">${({red:\'Tyre\',blue:\'Sidon\',green:\'Byblos\',yellow:\'Arwad\',purple:\'Tylos\',black:\'Carthage\'})[p.color]}</span></div>`')
 # 3:1 harbour: a big "?" on the blank medallion
