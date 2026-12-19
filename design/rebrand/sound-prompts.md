@@ -72,3 +72,20 @@ Instrumental, no vocals. Light, friendly background music for a board game set i
 ```
 Instrumental, no vocals. Slow, open background music for a board game about Phoenician merchant ships crossing the Mediterranean. A ney flute plays long, breathing phrases in maqam Kurd over a soft low oud and a deep frame drum that beats like slow oars, around 70 BPM, with a faint sound of waves far in the background. Calm and spacious, quiet enough to talk over. No sudden loud parts, no build-up, ends the way it began so it loops. Not Arabian Nights, not an epic film score. 2 minutes.
 ```
+
+## Round 1, generated 2026-12-19
+
+Made through the ElevenLabs connection in Claude Code (Creator plan): model `eleven_music_v2_5`, the three prompts
+above (without the "2 minutes."), `duration_seconds` 120, instrumental, one take each. Cost 900 credits per track,
+2,700 in total. The takes stay in Karim's ElevenLabs account (one flow, "ufr6Eo2iVapS0UhKN2Do").
+
+Processed with `design/rebrand/sound/process_music.py` (fades, a gentle level ride capped at 3 dB, -18 LUFS, 128 kbps):
+
+| Track | Raw take | After processing |
+|---|---|---|
+| ingame_01 harbour | -11.9 LUFS, gets 3-4 dB louder at 0:50, stops mid-phrase | -18.4 LUFS, step about 2 dB, 1 s fade in, 5 s fade out |
+| ingame_02 market | -17.1 LUFS, steady, stops mid-phrase | -18.4 LUFS, 1 s fade in, 5 s fade out |
+| ingame_03 at sea | -17.8 LUFS, 30 s drone intro then 6 dB louder when the flute enters, fades out by itself | -18.4 LUFS, step about 4 dB |
+
+For comparison the current tracks are -14.3, -19.6 and -25.0 LUFS, so the volume jumps between songs today.
+Waiting on Karim's ear: keep, or re-roll a track (900 credits each).
