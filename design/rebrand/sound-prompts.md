@@ -331,6 +331,36 @@ Music tool, instrumental, asked 4 s:
 Levelled to today's victory sound (A to C and F land about 3 dB under it), tails faded: 2.6 to 5.2 s. About 180
 credits. On the picker page as "Goes first", picks in `picks5` (doc `first`).
 
+Result: **Goes first D** kept (ram's horn and trumpets over a frame drum, 5.2 s), saved as `first.mp3`.
+
+## Final effects (2026-12-19)
+
+All in `design/rebrand/assets-phoenicia/audio/`, levelled to the file each replaces, mono 96 kbps.
+
+| File | Plays when | Chosen | What it is |
+|---|---|---|---|
+| `button_up.mp3` | any button tap | round 2, D | dashboard button click |
+| `button_down.mp3` | buying a card, card slots | round 3, D | chunky physical button |
+| `whoosh.mp3` | cards stolen or lost | round 3, C | playing card swept past |
+| `dice_finished.mp3` | dice roll | round 3, H | wooden dice land, roll and settle, 1.6 s |
+| `road.mp3` | building a road | round 3, D | horse and cart on a stone road |
+| `village.mp3` | building a settlement | round 3, A | solo trumpet, rooster-crow call |
+| `city.mp3` | upgrading to a city | round 5, C | big bell struck twice a second apart, raised 3 semitones, tower wind |
+| `robber.mp3` | moving the Raider | round 3, C | tiptoes and a sly snicker |
+| `trade.mp3` | trades, offer and message chime | round 3, C | purse of coins tipped out |
+| `knight.mp3` | 10 s left, or poked | round 3, E (levelled E2) | three knocks on a ship's door |
+| `res_brick.mp3` | brick collected | round 3, E (levelled E2) | three bricks tapped in with a trowel |
+| `res_lumber.mp3` | lumber collected | round 2, D | axe chop |
+| `res_ore.mp3` | ore collected | round 2, C | pickaxe on rock with a ding |
+| `res_grain.mp3` | grain collected | round 1, C | |
+| `res_wool.mp3` | wool collected | round 1, C | |
+| `fanfare.mp3` | someone wins | round 4, I | music tool: soft drum roll, royal fanfare, 9.2 s |
+| `first.mp3` | the game picks who starts (new) | D | music tool: ram's horn and trumpets, 5.2 s |
+
+Not yet in the app. Wiring them means copying these over `prototype/assets/audio/` (same names), adding a `first` key to
+the `SFX` map and pointing the spinner's `playSound('win', 0.7)` at it. Total spent on effects across five rounds:
+about 1,300 credits.
+
 ## Parked (Karim: "not now", 2026-12-19)
 
 - **Music ducking under voice chat:** when anyone talks (the speaking-glow loop already reads LiveKit audio levels
