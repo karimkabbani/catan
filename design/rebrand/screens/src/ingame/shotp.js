@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   await p.goto('http://localhost:8777/phx.html'); await p.waitForTimeout(2000);
   if (process.env.BODY) await p.evaluate((c) => document.body.classList.add(...c.split(' ')), process.env.BODY);
-  const r = await p.evaluate((sd) => CATAN._phx(+sd, {}), seed || 11).catch(e => 'ERR ' + e.message);
+  const r = await p.evaluate(([sd, o]) => CATAN._phx(+sd, JSON.parse(o)), [seed || 11, process.env.OPTS || '{}']).catch(e => 'ERR ' + e.message);
   await p.waitForTimeout(1500);
   await p.evaluate(() => CATAN._noTips()).catch(()=>{}); await p.waitForTimeout(900);
   if (process.env.EXTRA) console.log('extra:', await p.evaluate(process.env.EXTRA)), await p.waitForTimeout(900);

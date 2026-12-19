@@ -57,7 +57,7 @@ hook = r'''window.CATAN = { _phx: (seed, opts) => {
     s = C.applyAction(s, { type: 'buildRoad', edge: e }, col).state;
   }
   const P = (col) => s.players.find((p) => p.color === col);
-  const plan = { red: [3, 1, 2], blue: [2, 1, 1], green: [5, 1, 1], yellow: [2, 1, 1] };   // roads, settlements, cities
+  const plan = Object.assign({ red: [3, 1, 2], blue: [2, 1, 1], green: [5, 1, 1], yellow: [2, 1, 1] }, opts.plan || {});   // roads, settlements, cities
   for (let t = 0; t < 4; t++) {
     const col = C.currentColor(s), [nr, ns, nc] = plan[col];
     s.turnPhase = 'main'; s.hasRolledThisTurn = true; s.dice = [3, 3];
@@ -70,6 +70,7 @@ hook = r'''window.CATAN = { _phx: (seed, opts) => {
   while (C.currentColor(s) !== 'red') { s.hasRolledThisTurn = true; s.turnPhase = 'main'; s = C.applyAction(s, { type: 'endTurn' }, C.currentColor(s)).state; }
   const hand = { red: { wood: 2, brick: 1, sheep: 3, wheat: 2, ore: 1 }, blue: { wood: 1, brick: 2, sheep: 0, wheat: 1, ore: 0 }, green: { wood: 3, brick: 1, sheep: 1, wheat: 0, ore: 2 }, yellow: { wood: 0, brick: 0, sheep: 2, wheat: 3, ore: 1 } };
   s.players.forEach((p) => { p.resources = hand[p.color]; });
+  if (opts.rich) P('red').resources = { wood: 4, brick: 4, sheep: 3, wheat: 4, ore: 4 };
   P('red').devCards = ['knight']; P('blue').devCards = ['victory_point', 'monopoly']; P('green').devCards = ['road_building']; P('yellow').devCards = [];
   P('blue').playedKnights = 3; P('red').playedKnights = 1; P('green').playedKnights = 1;
   s.players.forEach((p) => { p.hasLargestArmy = p.color === 'blue'; });
@@ -89,6 +90,7 @@ hook = r'''window.CATAN = { _phx: (seed, opts) => {
 js = rep(js, "window.CATAN = { ", hook)
 js = rep(js, '<image class="piece${cls}" href="${art}" x="${x - 0.32}" y="${y - 0.42}" width="0.64" height="0.72" preserveAspectRatio="xMidYMid meet"/>', '<ellipse cx="${x}" cy="${y + (b.type === \'city\' ? 0.22 : 0.15)}" rx="${b.type === \'city\' ? 0.4 : 0.27}" ry="${b.type === \'city\' ? 0.13 : 0.1}" fill="${c}" stroke="#0b1a36" stroke-width="0.035"/><image class="piece${cls}" href="${art}" ${b.type === \'city\' ? `x="${x - 0.46}" y="${y - 0.62}" width="0.92" height="0.96"` : `x="${x - 0.3}" y="${y - 0.44}" width="0.6" height="0.66"`} preserveAspectRatio="xMidYMid meet"/>')
 exec(open(D + 'extra_patch.py').read())
+js = js.replace('assets/hud/', 'phx/hud/')   # the Phoenicia HUD set (same file names)
 open(D + 'app-phx.js', 'w').write(js)
 
 # ---- phx.html ----------------------------------------------------------------
@@ -120,5 +122,12 @@ manifest = '''      ['red','blue','green','yellow','purple','black'].forEach(fun
 html = html[:m0] + manifest + html[m1:]
 css = open(D + 'phx.css').read()
 html = rep(html, '</head>', '<style id="phx">\n' + css + '\n</style>\n</head>')
+html = html.replace('assets/hud/', 'phx/hud/')
+# the brown wood washes over the panel texture become navy (same opacity, so panels keep their depth)
+def _navy(m):
+    a1, a2 = m.group(1), m.group(2)
+    return f'linear-gradient(rgba(24,52,99,{a1}),rgba(9,22,46,{a2})), var(--wood-tex)'
+html, n = re.subn(r'linear-gradient\(rgba\(\d+,\s*\d+,\s*\d+,\s*([\d.]+)\),\s*rgba\(\d+,\s*\d+,\s*\d+,\s*([\d.]+)\)\),\s*var\(--wood-tex\)', _navy, html)
+print('navy washes', n)
 open(D + 'phx.html', 'w').write(html)
 print('patched')

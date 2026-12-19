@@ -119,7 +119,13 @@ headings, the system font for body text and numbers.
   Raider wears Kay's photo. Then the card sheet with the new cards. Made from a LOCAL hooked copy of `prototype/`,
   never shipped: `screens/src/ingame/` has the skin (`phx.css`), the patch that applies it and the new game terms
   (`patch_phx.py` + `extra_patch.py`; the `ROB` geometry, number coins, House under the name, crest on the portrait,
-  "?" on 3:1 harbours, card layout) and the HUD art maker (`mk_hud.py`). Use them as the spec when wiring the theme in.
+  "?" on 3:1 harbours, card layout) and the HUD art makers (`mk_hud.py`, `mk_hud2.py`). Use them as the spec when
+  wiring the theme in.
+- Buttons, menus and markers (board 13, `screens/13-*.jpg`, 2026-12-19): every HUD file redrawn (see `hud/` below),
+  with a before/after sheet (`13-hud-sheet.jpg`, made by `mk_hudsheet.py`) and the screens that use them: the action
+  menu, the build menu, the trade screen, the placement markers and the card sheet. The mock patch swaps
+  `assets/hud/` for `phx/hud/`, turns the brown panel washes navy and drops the olive box behind the build tiles.
+  Weakest pieces: the hammer and crown are flatter than the painted cards; if they jar, ChatGPT can paint those two.
   Round 2 the same day, after Karim's notes (board 11 updated, `screens/11-pieces.jpg`):
   - Numbers: as decided for the board earlier, a big white number in Caudex (bold) with a dark outline straight on
     the land, a red disc only behind 6 and 8, and no probability dots. Bigger than the live app (0.64 hex units,
@@ -200,9 +206,21 @@ portraits). Same folders and file names as `assets-mena/`, plus:
   in (`key_outside`), so the merchant's purple cloth stays solid.
 - `crests/<house>.png` with the field in the House colour (Arwad's yellow darkened to ochre so its gold tower reads),
   and `<house>-grey.png` masters.
-- `hud/`: ivory dice with navy pips, and the plaque badges: `badge-res` (a fan of cards), `badge-card` (the card
-  back), `badge-vp` (gold eight-point star), `badge-army` (Greatest Fleet: the ship from the app icon). Drawn in
-  code by `screens/src/ingame/mk_hud.py`; `ui/badge-road.png` is the road badge.
+- `hud/`: a drop-in for `prototype/assets/hud/`: every file the app loads from there by path, under the same name
+  and shape, so the theme only has to point at this folder (plus the card list at `cards/*.webp`).
+  - Dice (ivory, navy pips) and the plaque badges (`badge-res` fan of cards, `badge-card` card back, `badge-vp` gold
+    star, `badge-army` Greatest Fleet ship from the app icon, `badge-road` copied from `ui/`): `mk_hud.py`.
+  - The rest (2026-12-19, board 13): `mk_hud2.py`. Navy buttons with a gold rim for the action menu (`radial/`:
+    open is an arrow, end turn a die and an arrow, as in today's app; build a hammer, trade green-down and red-up
+    arrows, cards a fan of our card backs, roll, close) and `confirm` / `decline`; a gold `crown` and eight-point
+    `star`; a parchment resource `cardback` with a navy frame and star medallion; build-menu tiles with the piece in
+    plain sandstone on sand; placement markers (a road bar, a flat-roofed house, a walled fort, white with a navy
+    outline); the trade `bank` as the merchant ship and give/get arrows; `wood.png`, now a seamless navy texture
+    (the name stays so the CSS variable keeps working). The development cards and resource medallions are copied in
+    under their old names where the app loads them by path (`dev-back`, `dev-monopoly`, `res-*.png`); the card list
+  in `CATAN_ASSETS` points at `cards/*.webp`.
+  - Not redrawn because the app never loads them: `bar`, `orb`, `victory-star`, `build-knight`, `dev-bg`. Leave them
+    out of store builds.
 - `ui/throne.png` for the victory screen: winged lion sphinxes with stern male faces, as on the Ahiram throne (the
   first try had Cleopatra faces; redone 2026-12-19).
 
@@ -245,7 +263,8 @@ regenerated sheet with a different layout needs its boxes checked.
 ## Still to do before a store release
 
 - Wire the set into `prototype/` (`window.CATAN_ASSETS` in `index.html`) and check it on phones.
-- Replace the rest of the ripped material: sounds and music, the Fertigo font (the in-game mock uses Cinzel), the
-  build menu, the trade screen art and the confirm/decline buttons. Dice and plaque badges are done (`hud/`).
+- Replace the rest of the ripped material: sounds and music, the Fertigo font (the in-game mock uses Cinzel). The
+  game-screen art is done (`hud/`, board 13); the panels' brown wood washes become navy when the theme is wired
+  (`patch_phx.py` maps them).
 - The name, app icon, wordmark and screen mocks are done (above); the trademark search and IP lawyer check are still to do.
 - The Phoenicia art batch is complete (pieces, robber, cards, crests, throne, five portrait redos).
