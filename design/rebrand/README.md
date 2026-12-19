@@ -114,6 +114,12 @@ headings, the system font for body text and numbers.
   House colours, the Raider with a woman's and a man's photo as the head, the throne, the six cards with their
   new names, effect lines and the "was …" hint. Source:
   `screens/src/s10.tpl` with the blob ids in `phx_assets.json`.
+- In the game (board 11, 2026-12-19, renders `screens/11-ingame.jpg` and `screens/11-ingame-cards.jpg`): the real
+  app at 852x393 (phone landscape), mid-game on Karim's turn, with the Phoenicia set and a navy and gold skin; the
+  Raider wears Kay's photo. Then the card sheet with the new cards. Made from a LOCAL hooked copy of `prototype/`,
+  never shipped: `screens/src/ingame/` has the skin (`phx.css`), the patch that applies it and the new game terms
+  (`patch_phx.py` + `extra_patch.py`; the `ROB` geometry, number coins, House under the name, crest on the portrait,
+  "?" on 3:1 harbours, card layout) and the HUD art maker (`mk_hud.py`). Use them as the spec when wiring the theme in.
 - Rebuild a render: `cd screens/src && python3 gen.py s3.tpl Phoenicia-3-Table 390 844 "title"`, then
   `node shot.js $PWD/preview/Phoenicia-3-Table.html 390 844 out.png` (needs `project/` and `preview/` folders
   next to it; `gen.py` also writes the canvas file with the canvas's own image links).
@@ -174,6 +180,9 @@ portraits). Same folders and file names as `assets-mena/`, plus:
   in (`key_outside`), so the merchant's purple cloth stays solid.
 - `crests/<house>.png` with the field in the House colour (Arwad's yellow darkened to ochre so its gold tower reads),
   and `<house>-grey.png` masters.
+- `hud/`: ivory dice with navy pips, and the plaque badges: `badge-res` (a fan of cards), `badge-card` (the card
+  back), `badge-vp` (gold eight-point star), `badge-army` (Greatest Fleet: the ship from the app icon). Drawn in
+  code by `screens/src/ingame/mk_hud.py`; `ui/badge-road.png` is the road badge.
 - `ui/throne.png` for the victory screen: winged lion sphinxes with stern male faces, as on the Ahiram throne (the
   first try had Cleopatra faces; redone 2026-12-19).
 
@@ -216,7 +225,7 @@ regenerated sheet with a different layout needs its boxes checked.
 ## Still to do before a store release
 
 - Wire the set into `prototype/` (`window.CATAN_ASSETS` in `index.html`) and check it on phones.
-- Replace the rest of the ripped material: sounds and music, the Fertigo font (Caudex is the closest free
-  font), dice, HUD buttons and badges.
+- Replace the rest of the ripped material: sounds and music, the Fertigo font (the in-game mock uses Cinzel), the
+  build menu, the trade screen art and the confirm/decline buttons. Dice and plaque badges are done (`hud/`).
 - The name, app icon, wordmark and screen mocks are done (above); the trademark search and IP lawyer check are still to do.
 - The Phoenicia art batch is complete (pieces, robber, cards, crests, throne, five portrait redos).
