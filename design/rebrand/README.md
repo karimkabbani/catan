@@ -30,6 +30,16 @@ Bahrain islands Tyros and Arados) has them coming from the Gulf, so the name cov
 - Before a release: a full trademark search (EU and US, classes 9, 28 and 41), the name reserved in
   App Store Connect, domains, and the IP lawyer check. Only light web searches have been done so far: no
   current game or app called Phoenicia was found (a 2007 board game of that name is out of print).
+- First-pass TMview search (2026-12-19; EU, UK, US and most national offices, not Lebanon or the Gulf): 258
+  marks contain "Phoenicia" or "Phoenician", almost all food, hotels and goods. Live in classes 9, 28 or 41: none
+  at the EU, UK or Benelux offices; Spain and Italy have Sheraton's "PHOENICIAN" resort marks (41); the US has two
+  music marks with "Phoenician" (41) and one pending "PHOENICIA" in class 9 (serial 99844327, Xiaoxia Fan, filed
+  2026-05-25, goods not yet checked); also Argentina, Australia, China and Morocco (consulting). The 2007 board
+  game was never registered (no Rio Grande, JKLM or Lehmann marks), Phoenician Entertainment's marks are all dead,
+  and nothing in class 28 is live. "Houses of the Sea": no marks at all. Still needed: the US 99844327 goods
+  list, the Gulf and Lebanon (not in TMview), App Store and Play names, and the lawyer.
+- Houses: "House Tyre" etc. is a centuries-old naming habit (House of Saud) and safe. Keep clear of Game of
+  Thrones' look: no dragons, no sword throne, don't call the crests "sigils", no slogans that play on the show.
 
 ## App icon (chosen 2026-12-18)
 
