@@ -256,6 +256,44 @@ round-2 favourites for the win (2A, 2B, 2C, 2G) and the settlement (2F) to compa
 
 Picks save to collection `picks3`, same document shape.
 
+Round-3 result (picks3, 2026-12-19): kept **Buy D, Whoosh C, Dice H, Road D, Settlement A, Raider C, Trade C**
+(saved under the game's file names) and **Nudge E** (the knock) and **Brick E** (trowel). Brick E measured 8 dB and Nudge E
+3 dB under today's level: more limiting can't fix that (the energy is in 1 to 2 ms clicks), so the levelled versions
+(E2) use a compressor before the usual processing (brick: `acompressor` threshold 0.03, ratio 6, attack 0.05 ms,
+release 40 ms; nudge: same with a 90 Hz high-pass first so room rumble isn't raised). Both now within 1 dB of today's,
+same three knocks. Karim confirms E or E2 on the page; `assets-phoenicia/audio/` holds his exact E picks until then.
+`process_sfx.py` now takes `PHX_MAX_GR` and `PHX_RELEASE` from the environment for such cases.
+
+Still open: city ("a big doom doom, loud, not rushed; these don't work") and win ("an iconic drum roll, then the big
+fanfare, majestic and royal, announcing the throne").
+
+## Effects, round 4 (2026-12-19)
+
+Today's city: two equal strikes 0.95 s apart with a loud sustained hum (only 8 dB under the strike), centre about
+1 kHz. Four new two-strike prompts all came back as one strike, so the takes are built (`sound/compose.py bell`): one
+strike repeated 1.0 s later at 95%, 3.3 s, faded. Strikes from: "A huge bronze city bell in a tower struck twice, slow
+and heavy: DOONG ... DOONG, the second strike a full second after the first. Deep, loud and powerful, recorded up close,
+with a strong sustained hum that rings on between and after the strikes. Majestic, solid, not distant, not tinny, no
+echo." (takes B and C of that prompt give city A and B) and "One strike of a huge bronze tower bell, recorded up close: a
+deep, loud, powerful DOONG with a strong sustained hum that rings out for two seconds. Majestic, solid, not distant,
+not tinny, no echo." (city C and D). Centres 0.8 to 1.2 kHz, today's is 0.96.
+
+Win:
+- A to C: drum roll ("A crisp snare drum roll that builds from soft to loud over one and a half seconds, a classic drum
+  roll before a big announcement, stopping right before the hit, no cymbal, close-mic, dry.", take A, first 1.45 s, 5 dB
+  under the fanfare) in front of round-2 effects A, B, C, which Karim liked (`sound/compose.py roll`). About 4.2 s.
+- D, E: "An iconic snare drum roll builds for a second, then a big royal brass fanfare bursts out over timpani and
+  cymbals while a crowd cheers, ending on a huge triumphant held chord. Majestic, royal, victorious, announcing a
+  champion." (4.5 s).
+- F to I, music tool, asked 6 s, came back 8 to 10 s: "A royal victory fanfare for the winner of a game: it opens with
+  an iconic snare drum roll that builds for about one second, then a big orchestral fanfare bursts in: regal trumpets
+  and horns play a bold, triumphant heraldic melody over timpani and crashing cymbals, ending on a huge held major
+  chord. Majestic, royal, celebratory and victorious, like crowning a champion. Ancient Mediterranean colour.
+  Instrumental, no vocals." Tails faded where they fall 32 dB under the peak: 4.9 to 9.2 s. The win sound also plays
+  when the first player is chosen at the start, so a long one would need trimming or a shorter cut there.
+
+About 230 credits. Picks save to collection `picks4`; the page lists the four open rows first.
+
 ## Parked (Karim: "not now", 2026-12-19)
 
 - **Music ducking under voice chat:** when anyone talks (the speaking-glow loop already reads LiveKit audio levels

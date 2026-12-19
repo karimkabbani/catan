@@ -50,7 +50,8 @@ def fade(x, secs, start):
     else: x[-k:] *= r[::-1]
     return x
 
-MAX_GR = 6.0
+MAX_GR = float(os.environ.get('PHX_MAX_GR', '6'))      # override per file for sharp hits that need more
+RELEASE = float(os.environ.get('PHX_RELEASE', '0.08'))  # shorter release keeps a knock's ring from ducking
 
 def limit(x, lim, look=0.0015, release=0.08):
     """Look-ahead peak limiter: instant attack over a 1.5 ms window, 80 ms release."""
@@ -86,7 +87,7 @@ def main():
     x = x * 10 ** (need / 20)
     gr_db = 0.0
     if float(np.abs(x).max()) > lim:
-        x, gr_db = limit(x, lim)
+        x, gr_db = limit(x, lim, release=RELEASE)
     pk = float(np.abs(x).max())
     with tempfile.TemporaryDirectory() as td:
         wav = os.path.join(td, 'x.wav')
