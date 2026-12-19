@@ -154,3 +154,82 @@ pearl diver). Chat copies of the sheets are in `portraits/chat-copies/`; the 24 
 and M1-M12) are in `portraits/candidates/` and on the rebrand canvas board "Pick the portraits". Sheet 1 drew
 the faces small, so its cut-outs are cropped tighter. The final set gets rebuilt from ChatGPT's original PNGs
 (Drive `rebrand-art/portraits/`) once Karim picks.
+
+## Round 2: broader cast (2026-12-19)
+
+Karim: the first 24 were well made but not diverse enough (one Gulf look, no Saudi, no tarbush, no folkloric
+dress; the ancient set mostly Levantine). Round 2 adds 36: 12 ancient from the peoples Phoenicia traded with
+(Saba, Kush, Egypt, Babylon, Cyprus, Aram, Libya, Tartessos, the Garamantes, Assyria, Sardinia, Qedarite Arabia)
+and 24 modern, about half in traditional or folk dress named garment by garment, so ChatGPT doesn't blur one
+country's dress into another's (Saudi, Emirati, Omani, Yemeni, Hadrami, Kuwaiti, Lebanese, Palestinian,
+Damascene, Iraqi, Kurdish, Armenian-Lebanese, Jordanian, Upper Egyptian, Alexandrian, Sudanese, Nubian,
+Moroccan, Amazigh, Algerian, Tuareg). Half women. Traditional dress keeps its real colours (a red tarbush);
+the House ring still carries the player colour. Paste in the same ChatGPT chat as round 1, then "next" eight times.
+Codes on the picking board: A13-A24 (sheets 7-9), M13-M36 (sheets 10-15).
+
+```
+Great work. Now nine more sheets, same rules as before: 2x2 circular medallions on flat pure magenta, the same painting style, faces filling about two-thirds of the circle, soft simple backgrounds, and everyone clearly different from all 24 people so far. One image per sheet. Make Sheet 7 now, then stop; each time I say "next", make the following sheet.
+
+Changes for this round:
+- Traditional and folk dress is welcome. It must be accurate to that exact place and worn naturally, the way a real person wears it at home, a wedding or a festival, never like a costume or a stereotype.
+- Traditional dress keeps its true colours (a red tarbush, embroidered dresses), just not neon. Everything else stays in natural tones.
+- Faces fully visible unless I say otherwise.
+
+Sheets 7 to 9 are ANCIENT, around 800 BC: the peoples the Phoenicians traded with. They must not look Greek or Roman.
+
+SHEET 7 (ancient)
+- Top left: a woman in her 30s, an incense trader from the kingdom of Saba (ancient Yemen). Brown skin, dark hair under a light headcloth, gold earrings, a small bowl of frankincense, a stone city and desert hills behind her.
+- Top right: a man in his 40s, a gold trader from the Nile kingdom of Kush (ancient Sudan). Very dark brown skin, shaved head, a broad gold collar, white linen, the Nile and the pyramids of Kush behind him.
+- Bottom left: a woman in her 50s, an Egyptian healer. Kohl-lined eyes, black braided hair to the shoulders, a simple beaded collar, a temple with painted columns behind her.
+- Bottom right: a man in his 70s, a Babylonian astronomer. Long white beard in tight curls, tall rounded cap, a clay tablet, a ziggurat at dusk behind him.
+
+SHEET 8 (ancient)
+- Top left: a woman in her 20s, a potter from Cyprus. Light olive skin, wavy brown hair pinned up, clay on her hands, painted jars on shelves behind her.
+- Top right: a man in his 30s, a horse trader from Aramean Damascus. Thick curly black beard, wool headband, fringed wool shawl, horses and orchards behind him.
+- Bottom left: a woman in her 70s, a Libyan tribal elder from the North African coast, an ancestor of the Amazigh. Deeply lined face, traditional chin tattoos, heavy silver jewellery, striped wool shawl, dry hills behind her.
+- Bottom right: a man in his 20s, a silver miner from Tartessos in southern Spain. Fair skin, reddish-brown hair and beard, leather cap, a lump of silver ore, hills and a mine entrance behind him.
+
+SHEET 9 (ancient)
+- Top left: a woman in her 40s, an oasis trader of the Garamantes of the Sahara. Dark brown skin, dark headwrap, silver earrings, a palm oasis and red rock behind her.
+- Top right: a man in his 60s, an Assyrian envoy. Square-cut black-and-grey beard in rows of curls, fringed shawl with bronze pins, a carved stone relief wall behind him.
+- Bottom left: a woman in her 20s, a weaver from Sardinia. Freckles, light brown hair in long braids, wool shawl, round stone towers (nuraghi) behind her.
+- Bottom right: a man in his 50s, a caravan chief of the Qedarite Arabs of northern Arabia. Sun-darkened skin, short greying beard, simple headcloth, a camel caravan and desert behind him.
+
+Sheets 10 to 15 are MODERN, present day.
+
+SHEET 10 (modern)
+- Top left: a Saudi man in his 40s. Red-and-white checked shemagh with a black agal, white thobe, the Riyadh skyline at dusk behind him.
+- Top right: a Saudi grandfather in his 70s. Brown bisht cloak with gold trim over a white thobe, red-and-white shemagh and black agal, the mud-brick old town of Diriyah behind him.
+- Bottom left: a Saudi woman in her 20s from Jeddah. Black abaya worn open over modern clothes, a loose patterned headscarf, the coral-stone houses of Al-Balad behind her.
+- Bottom right: an Emirati grandmother in her 70s. Black shayla and the traditional gold-coloured burqa face mask (battoulah) over her brows and nose, kind eyes, a courtyard with a palm tree behind her.
+
+SHEET 11 (modern)
+- Top left: an Omani man in his 30s. Embroidered kumma cap, white dishdasha with a tassel at the neck, Muttrah harbour behind him.
+- Top right: a Yemeni man in his 50s. Patterned wrapped turban, jacket over a white robe, the tower houses of old Sana'a behind him.
+- Bottom left: a woman in her 40s from Hadramawt, Yemen. The tall pointed straw madhalla hat over a black headscarf, face uncovered, the mud-brick towers of Shibam behind her.
+- Bottom right: a Kuwaiti woman in her 30s. Business blazer, loose cream headscarf, gold earrings, the Kuwait Towers behind her.
+
+SHEET 12 (modern)
+- Top left: a Lebanese villager in his 60s from Mount Lebanon. Red tarbush, white shirt, black embroidered vest, a stone village and terraced hills behind him.
+- Top right: a Lebanese woman in her 20s in dabke costume. Embroidered dark velvet vest, a headband of small gold coins, a village festival with string lights behind her.
+- Bottom left: a Palestinian grandmother in her 60s. Hand-embroidered tatreez thob, white head veil, olive trees behind her.
+- Bottom right: a Damascene man in his 50s. Red tarbush, dark jacket, thick moustache, an old Damascus courtyard behind him.
+
+SHEET 13 (modern)
+- Top left: an Iraqi man in his 40s. Black-and-white yashmagh with a black agal, grey dishdasha, date palms along the Euphrates behind him.
+- Top right: a Kurdish woman in her 40s. Kurdish folk dress: a long layered dress and a coin-trimmed headscarf, the mountains of Kurdistan behind her.
+- Bottom left: an Armenian-Lebanese man in his 30s from Bourj Hammoud, Beirut. Thick dark eyebrows, rolled-up shirt sleeves, a jeweller's workshop behind him.
+- Bottom right: a Jordanian woman in her 20s, a university student. Denim jacket, patterned headscarf, the Roman columns of Jerash behind her.
+
+SHEET 14 (modern)
+- Top left: an Upper Egyptian farmer in his 60s. Galabeya and white turban, sugar-cane fields behind him.
+- Top right: an Alexandrian woman in her 30s. Classic black melaya wrap over a floral dress, gold bracelets, the Alexandria seafront behind her.
+- Bottom left: a Sudanese woman in her 40s. A toob wrap in deep ochre and gold, a Khartoum market street behind her.
+- Bottom right: a Nubian man in his 20s from Aswan. Dark skin, white galabeya, brightly painted Nubian houses behind him.
+
+SHEET 15 (modern)
+- Top left: a Moroccan grandfather in his 70s. Hooded striped wool djellaba, the Fes medina behind him.
+- Top right: an Amazigh woman in her 60s from the Atlas mountains. Traditional chin tattoos, heavy silver and amber jewellery, striped wool shawl, an Atlas village behind her.
+- Bottom left: an Algerian woman in her 20s in a karakou: embroidered velvet jacket with gold thread, the white city of Algiers behind her.
+- Bottom right: a Tuareg man in his 30s from southern Algeria. Indigo tagelmust turban with the veil lowered so his face shows, Sahara dunes behind him.
+```
