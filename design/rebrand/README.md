@@ -111,7 +111,7 @@ headings, the system font for body text and numbers.
   take the House colour, so the grouping is only for browsing. New players start with a random portrait, and
   computer players draw from the pool without repeating a face at the table. Source: `screens/src/mk_picker.py`.
 - The art set (board 10, 2026-12-19, render `screens/10-art-set.jpg`): crests, settlement and city in the six
-  House colours, the robber with and without a face in the hood, the throne (redo pending), the six cards. Source:
+  House colours, the robber with a woman's and a man's photo as the head, the throne, the six cards. Source:
   `screens/src/s10.tpl` with the blob ids in `phx_assets.json`.
 - Rebuild a render: `cd screens/src && python3 gen.py s3.tpl Phoenicia-3-Table 390 844 "title"`, then
   `node shot.js $PWD/preview/Phoenicia-3-Table.html 390 844 out.png` (needs `project/` and `preview/` folders
@@ -140,14 +140,17 @@ and falls back to `mena_*.png` for everything not redrawn (tiles, sea, ports, pi
 portraits). Same folders and file names as `assets-mena/`, plus:
 
 - `pieces/`: six colours. Purple (Tylos) and black (Carthage) are tinted in code from the grey parts.
-- `robber/robber.png` (glowing eyes in the hood) and `robber-body.png` (the empty hood that wears the robbing
-  player's face). No fox.
+- `robber/robber.png` (glowing eyes in the hood) and `robber-body.png` (the same figure, hood down, no head: the
+  thief's photo becomes its head, as in the live app). Drawn front-on at eye level like the live robber, in a long
+  cloak with no bare limbs or beard, so a woman's photo fits as well as a man's (`screens/10b-robber-faces.jpg`).
+  Both cut with one box, so they line up. App geometry when wiring it in (hex units, `ROB` in `app.js`): body
+  0.654 wide x 1.153 tall from y -0.62, head circle r 0.27 centred at y -0.592. No fox.
 - `cards/`: the five faces and the back, with transparent rounded corners. The sheet is keyed only from the outside
   in (`key_outside`), so the merchant's purple cloth stays solid.
 - `crests/<house>.png` with the field in the House colour (Arwad's yellow darkened to ochre so its gold tower reads),
   and `<house>-grey.png` masters.
-- `ui/throne.png` for the victory screen. Redo pending: the sphinxes came out as Cleopatra faces (prompt in
-  `phoenicia-prompts.md`, section 3).
+- `ui/throne.png` for the victory screen: winged lion sphinxes with stern male faces, as on the Ahiram throne (the
+  first try had Cleopatra faces; redone 2026-12-19).
 
 25 of the 60 files are byte-identical to `assets-mena/` (git stores them once). The mena build is unchanged by the
 phoenicia theme (rebuilt and compared byte for byte).
@@ -191,5 +194,6 @@ regenerated sheet with a different layout needs its boxes checked.
 - Replace the rest of the ripped material: sounds and music, the Fertigo font (Caudex is the closest free
   font), dice, HUD buttons and badges.
 - The name, app icon, wordmark and screen mocks are done (above); the trademark search and IP lawyer check are still to do.
-- The throne redo (`phoenicia-prompts.md`, section 3), then rebuild `assets-phoenicia/`. The rest of the Phoenicia
-  art batch is in (pieces, robber, cards, crests, five portrait redos).
+- The Phoenicia art batch is complete (pieces, robber, cards, crests, throne, five portrait redos). Open: the
+  card names (proposal: Marine, Road Builders, Full Harbour, Tyrian Purple, Temple of Melqart; the robber becomes
+  the Raider and Largest Army becomes Greatest Fleet).

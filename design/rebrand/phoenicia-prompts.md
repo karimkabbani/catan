@@ -79,3 +79,7 @@ drawing a head on the second one, use the first and cut the hood away in code, a
 ```
 Redo image 2 only, file name phoenicia_robber.png, same painted style, same flat magenta background. The robber, twice, side by side, same size and pose, seen straight from the front at eye level, not from above: a sea raider of ancient Phoenicia standing square to the viewer, feet apart, wrapped in a long dark wool cloak with a red woven border that falls to the ankles and hides the body, so the figure could be a man or a woman: no bare arms or legs, no beard, no muscles showing. Wrapped leather boots, hands wrapped in dark cloth. A coil of rope over one shoulder, a sack of stolen goods in one hand, the other hand on the hip, a wide and solid silhouette. Left: the hood up, the face hidden in its shadow, only two small glowing eyes. Right: exactly the same figure, pose and clothes, but the hood is pushed back and lies folded around the shoulders like a collar, and there is no head and no neck: the figure ends flat at the collar with nothing above it. No weapons, no ground, no shadow.
 ```
+
+Result: both redos came back usable on the first try. The throne's sphinxes now have stern male faces under striped
+headcloths, gold wings, rosettes and palmettes. The robber is front-on in a long cloak, and the second figure ends at
+a folded hood with no head; tested with women's and men's portraits as the head (`screens/10b-robber-faces.jpg`).

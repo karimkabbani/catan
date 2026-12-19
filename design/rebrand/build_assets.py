@@ -77,7 +77,9 @@ LAYOUT = {
 LAYOUT['phoenicia'] = dict(LAYOUT['mena'], **{
     # Settlement left, city right; the city's pennant already flies left, and both plates are drawn wide.
     'settlement': (0, .25, .42, .8), 'city': (.42, .15, 1, .82),
-    'robber': {'robber': (0, 0, .5, 1), 'robber-body': (.5, 0, 1, 1)},
+    # Robber drawn front-on at eye level (like the app's), the second figure headless with the hood down: the
+    # thief's photo becomes its head. Both cut with one box so the body keeps the hood's empty space above it.
+    'robber': {'robber': (0, 0, .5, 1), 'robber-body': (.5, 0, 1, 1)}, 'robber_align': True,
     'base_scale': None, 'city_paint': [], 'city_sheet_base_scale': None,
     # Crests: Tylos, Tyre, Sidon on top; Byblos, Arwad, Carthage below. The grey field takes the House colour.
     'crests': dict(zip(['tylos', 'tyre', 'sidon', 'byblos', 'arwad', 'carthage'], G3x2)),
@@ -479,8 +481,19 @@ save(road_badge(road), 'ui/badge-road.png', optimize=True)
 
 # 3. Robber: with eyes, and the empty hood that wears the robbing player's face.
 rob = key_magenta(src('robber'))
-for name, box in LAYOUT['robber'].items():
-    save(fit(crop(rob, box), h=400), f'robber/{name}.png', optimize=True)
+if LAYOUT.get('robber_align'):   # one box for both figures, so the headless body lines up with the hooded one
+    W, H = rob.size
+    boxes = {n: (int(b[0] * W), int(b[1] * H), int(b[2] * W), int(b[3] * H)) for n, b in LAYOUT['robber'].items()}
+    ext = []
+    for x0, y0, x1, y1 in boxes.values():
+        ys, xs = np.where(np.asarray(rob.crop((x0, y0, x1, y1)))[..., 3] > 40)
+        ext.append((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
+    u = [f(e[i] for e in ext) for i, f in enumerate((min, min, max, max))]
+    for name, (x0, y0, x1, y1) in boxes.items():
+        save(fit(rob.crop((x0 + u[0], y0 + u[1], x0 + u[2], y0 + u[3])), h=400), f'robber/{name}.png', optimize=True)
+else:
+    for name, box in LAYOUT['robber'].items():
+        save(fit(crop(rob, box), h=400), f'robber/{name}.png', optimize=True)
 
 # 4. Port and resource badges (one round medallion per resource; "any" is blank for 3:1), pier.
 ports = key_magenta(src('ports'))
