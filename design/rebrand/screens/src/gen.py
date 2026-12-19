@@ -24,6 +24,8 @@ ASSETS = {
 }
 
 import json, os
+if os.path.exists('phx_assets.json'):
+    ASSETS.update({k: tuple(v) for k, v in json.load(open('phx_assets.json')).items()})
 if os.path.exists('portraits.json'):
     ASSETS.update({k: tuple(v) for k, v in json.load(open('portraits.json')).items()})
 

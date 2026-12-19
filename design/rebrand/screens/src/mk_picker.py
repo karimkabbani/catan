@@ -101,7 +101,7 @@ ANCIENT = [
 TODAY = [
     ('Levant', [('M1', 'Beirut'), ('M2', 'Byblos'), ('M21', 'Mount Lebanon'), ('M22', 'Lebanon'), ('M27', 'Bourj Hammoud'),
                 ('M24', 'Damascus'), ('M10', 'Aleppo'), ('M23', 'Palestine'), ('M9', 'Amman'), ('M28', 'Jordan')]),
-    ('Gulf and Arabia', [('M13', 'Riyadh'), ('M14', 'Diriyah'), ('M15', 'Jeddah'), ('M5', 'The Gulf'), ('M6', 'The Gulf'),
+    ('Gulf and Arabia', [('M13', 'Riyadh'), ('M14', 'Diriyah'), ('M15', 'Jeddah'), ('M5', 'Manama'), ('M6', 'The Gulf'),
                          ('M16', 'Emirates'), ('M20', 'Kuwait'), ('M17', 'Muscat'), ('M18', "Sana'a"), ('M19', 'Hadramawt')]),
     ('Iraq and Kurdistan', [('M25', 'Iraq'), ('M11', 'Baghdad'), ('M26', 'Kurdistan')]),
     ('Nile', [('M3', 'Cairo'), ('M4', 'Cairo'), ('M30', 'Alexandria'), ('M29', 'Upper Egypt'), ('M32', 'Aswan'),

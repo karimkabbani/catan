@@ -110,6 +110,9 @@ headings, the system font for body text and numbers.
   Sardinia) and Today, grouped by region; chips jump to a section. Any face sits in any House: the ring and crest
   take the House colour, so the grouping is only for browsing. New players start with a random portrait, and
   computer players draw from the pool without repeating a face at the table. Source: `screens/src/mk_picker.py`.
+- The art set (board 10, 2026-12-19, render `screens/10-art-set.jpg`): crests, settlement and city in the six
+  House colours, the robber with and without a face in the hood, the throne (redo pending), the six cards. Source:
+  `screens/src/s10.tpl` with the blob ids in `phx_assets.json`.
 - Rebuild a render: `cd screens/src && python3 gen.py s3.tpl Phoenicia-3-Table 390 844 "title"`, then
   `node shot.js $PWD/preview/Phoenicia-3-Table.html 390 844 out.png` (needs `project/` and `preview/` folders
   next to it; `gen.py` also writes the canvas file with the canvas's own image links).

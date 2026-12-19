@@ -3,7 +3,7 @@
 ANCIENT = [
     ('The Phoenician cities, two per House (round 1)', [
         ('A1', 'Pearl diver', 'Tylos', ''), ('A2', 'Pearl merchant', 'Tylos', ''),
-        ('A3', 'Dye master', 'Tyre', ''), ('A4', 'Sailor', 'Tyre', 'Painted eye on the ship behind'),
+        ('A3', 'Dye master', 'Tyre', ''), ('A4', 'Sailor', 'Tyre', 'Redone: plain bow'),
         ('A5', 'Glassmaker', 'Sidon', ''), ('A6', 'Harbour master', 'Sidon', ''),
         ('A7', 'Scribe', 'Byblos', ''), ('A8', 'Shipwright', 'Byblos', ''),
         ('A9', 'Captain', 'Arwad', ''), ('A10', 'Navigator', 'Arwad', ''),
@@ -11,49 +11,50 @@ ANCIENT = [
     ]),
     ('The peoples Phoenicia traded with (round 2)', [
         ('A13', 'Incense trader', 'Saba, Yemen', ''), ('A14', 'Gold trader', 'Kush, Sudan', ''),
-        ('A15', 'Healer', 'Egypt', ''), ('A16', 'Astronomer', 'Babylon', 'Cap reads a bit modern'),
-        ('A17', 'Potter', 'Cyprus', 'Close to A23'), ('A18', 'Horse trader', 'Aramean Damascus', ''),
+        ('A15', 'Healer', 'Egypt', ''), ('A16', 'Astronomer', 'Babylon', 'Redone: Babylonian cap'),
+        ('A17', 'Potter', 'Cyprus', ''), ('A18', 'Horse trader', 'Aramean Damascus', ''),
         ('A19', 'Tribal elder', 'Libya', ''), ('A20', 'Silver miner', 'Tartessos, Spain', ''),
         ('A21', 'Oasis trader', 'Garamantes, Sahara', ''), ('A22', 'Envoy', 'Assyria', ''),
-        ('A23', 'Weaver', 'Sardinia', 'Close to A17'), ('A24', 'Caravan chief', 'Qedar, Arabia', ''),
+        ('A23', 'Weaver', 'Sardinia', 'Redone: 50s, grey hair'), ('A24', 'Caravan chief', 'Qedar, Arabia', ''),
     ]),
 ]
 
 MODERN = [
     ('Levant', [
         ('M1', 'Woman, 30s', 'Beirut', ''), ('M2', 'Man, 30s', 'Byblos', ''),
-        ('M21', 'Villager, tarbush', 'Mount Lebanon', ''), ('M22', 'Dabke dancer', 'Lebanon', 'Close to M26'),
+        ('M21', 'Villager, tarbush', 'Mount Lebanon', ''), ('M22', 'Dabke dancer', 'Lebanon', ''),
         ('M27', 'Jeweller', 'Armenian-Lebanese', ''), ('M24', 'Man, tarbush', 'Damascus', ''),
         ('M10', 'Grandfather', 'Aleppo', ''), ('M23', 'Grandmother, tatreez', 'Palestine', ''),
         ('M9', 'Teacher, 50s', 'Amman', ''), ('M28', 'Student', 'Jordan', ''),
     ]),
     ('Gulf and Arabia', [
         ('M13', 'Man, shemagh', 'Riyadh', ''), ('M14', 'Grandfather, bisht', 'Diriyah', ''),
-        ('M15', 'Woman, 20s', 'Jeddah', ''), ('M5', 'Woman, 40s', 'the Gulf', 'Close to M30'),
+        ('M15', 'Woman, 20s', 'Jeddah', ''), ('M5', 'Woman, 40s', 'Manama', 'Redone: Bahrain'),
         ('M6', 'Man, 20s', 'the Gulf', ''), ('M16', 'Grandmother, battoulah', 'Emirates', ''),
         ('M20', 'Woman, blazer', 'Kuwait', ''), ('M17', 'Man, kumma', 'Oman', ''),
         ('M18', 'Man, turban', "Sana'a", ''), ('M19', 'Woman, madhalla hat', 'Hadramawt', ''),
     ]),
     ('Iraq and Kurdistan', [
         ('M25', 'Man, yashmagh', 'Iraq', ''), ('M11', 'Oud player, 20s', 'Baghdad', ''),
-        ('M26', 'Woman, folk dress', 'Kurdistan', 'Close to M22'),
+        ('M26', 'Woman, kofi', 'Kurdistan', 'Redone: no coins'),
     ]),
     ('Nile', [
         ('M3', 'Woman, 20s', 'Cairo', ''), ('M4', 'Man, 50s', 'Cairo', ''),
-        ('M30', 'Woman, melaya', 'Alexandria', 'Close to M5'), ('M29', 'Farmer', 'Upper Egypt', ''),
+        ('M30', 'Woman, melaya', 'Alexandria', ''), ('M29', 'Farmer', 'Upper Egypt', ''),
         ('M32', 'Man, 20s', 'Nubia', ''), ('M31', 'Woman, toob', 'Sudan', ''),
         ('M8', 'Man, 40s', 'Sudan', ''),
     ]),
     ('Maghreb and Sahara', [
         ('M7', 'Grandmother', 'Morocco', ''), ('M33', 'Grandfather, djellaba', 'Fes', ''),
         ('M34', 'Grandmother, tattoos', 'Amazigh, Atlas', ''), ('M35', 'Woman, karakou', 'Algiers', ''),
-        ('M12', 'Man, 20s', 'Tunis', ''), ('M36', 'Man, tagelmust', 'Tuareg', 'Lots of blue near the blue player'),
+        ('M12', 'Man, 20s', 'Tunis', ''), ('M36', 'Man, tagelmust', 'Tuareg', ''),
     ]),
 ]
 
 
 def card(code, role, place, note, face):
-    n = (f'<span style="font-size: 11.5px; line-height: 1.25; color: #F2B66B; text-align: center; padding: 0 4px">{note}</span>'
+    nc = '#7FD49A' if note.startswith('Redone') else '#F2B66B'
+    n = (f'<span style="font-size: 11.5px; line-height: 1.25; color: {nc}; text-align: center; padding: 0 4px">{note}</span>'
          if note else '')
     return (f'<div style="display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 12px 4px 10px; '
             f'border-radius: 16px; background: rgba(8,26,44,.7); border: 1px solid rgba(201,154,62,.25)">'
@@ -94,12 +95,12 @@ def board(w, h, kick, title, intro, sections, cols, face):
 
 open('s5.tpl', 'w').write(board(
     1240, 1330, 'PHOENICIA · DEFAULT PORTRAITS', 'Pick the portraits: ancient',
-    '24 candidates, around 800 BC. Half women, ages 20s to 70s. Orange notes flag the few to look at twice. '
+    '24 candidates, around 800 BC. Half women, ages 20s to 70s. Green notes mark the ones redone on 19 December. '
     'The gold ring becomes the player\'s House colour in the game.',
     ANCIENT, 6, 112))
 open('s6.tpl', 'w').write(board(
     1240, 2140, 'PHOENICIA · DEFAULT PORTRAITS', 'Pick the portraits: modern',
     '36 candidates from across the Arab world, grouped by region. Half women, ages 20s to 70s, '
-    'about half in traditional or folk dress. Orange notes flag the few to look at twice.',
+    'about half in traditional or folk dress. Green notes mark the ones redone on 19 December.',
     MODERN, 8, 100))
 print('ok')
