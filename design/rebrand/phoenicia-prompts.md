@@ -50,3 +50,19 @@ Five single replacement portraits now, each one circular medallion on flat pure 
 4, file name portraits_M26.png: a Kurdish woman in her 40s in Kurdish folk dress: a tall round hat wrapped with colourful fringed scarves, a long layered dress, no coins anywhere, the mountains of Kurdistan behind her.
 5, file name portraits_M5.png: a Bahraini woman in her 40s, black abaya with gold-embroidered cuffs, a loosely draped black shayla showing her hairline, reading glasses pushed up on her head, small pearl earrings, the Manama seafront at dusk behind her. She must look clearly different from the Alexandrian woman in the black melaya.
 ```
+
+## 3. Result (2026-12-19) and the throne redo
+
+All five sheets and five portraits came back clean on magenta. `build_assets.py --theme phoenicia` cuts them into
+`assets-phoenicia/` (pieces in six colours, robber pair, cards with transparent corners, crests tinted per House
+plus grey masters, throne). Checked: the recolourable parts are plain grey and tint cleanly, including purple and
+black; the pennant flies left; the empty-hood robber matches the other exactly; the card order matches the build
+script; the crests read at 28 px. Arwad's crest field is darkened to ochre in code, because the gold tower
+disappeared on the yellow field.
+
+The throne needs one redo: the sphinxes came out with young women's faces, a blunt fringed bob and a gold
+headband, which reads as Cleopatra, not as the winged lions of the Ahiram throne. Paste in the same chat:
+
+```
+Redo image 5 only, file name phoenicia_throne.png, same style, same angle, same magenta background, same cushion and footstool. The two sides of the throne are winged sphinxes like the throne on King Ahiram's sarcophagus from Byblos and the Megiddo ivories: a powerful lion's body and lion's paws, large curved feathered wings sweeping back along the sides of the throne, and a stern, beardless male face. Each sphinx wears a plain striped royal headcloth that falls behind the ears onto the shoulders, or a tall Phoenician double crown. No fringe or bangs, no bob haircut, no headband, no jewellery, no make-up, nothing feminine or Egyptian-queen. The lion should dominate: the head small in proportion to the body. Carved cedar with ivory and gold inlay, palmette and rosette patterns rather than lotus flowers.
+```

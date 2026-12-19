@@ -251,3 +251,11 @@ To look at twice: A4 has a painted eye on the ship behind him (the motif Karim t
 cap reads a little like a modern felt hat; A17 and A23 (Cypriot potter, Sardinian weaver) look alike; M22 and
 M26 (dabke dancer, Kurdish woman) both wear gold coins; M5 and M30 are both smiling women in black headscarves;
 M36's indigo tagelmust is close to the blue player colour. Each can be fixed with the one-portrait redo line above.
+
+## Redos (2026-12-19)
+
+A4, A16, A23, M26 and M5 came back as single 1200 px medallions (`portraits_A4.png` …), each fixing its flag:
+A4's ship has a plain bow, A16 wears a banded Babylonian cap, A23 is an older Sardinian weaver with grey-streaked
+hair (no longer close to A17), M26 wears the Kurdish kofi with fringed scarves and no coins, M5 is a Bahraini woman
+in a black shayla with pearl earrings and the Manama seafront (no longer close to M30). They replace the old
+cut-outs in `portraits/candidates/`; originals as `portraits/sheets/redo-<code>.webp`. M36 stays as it is.

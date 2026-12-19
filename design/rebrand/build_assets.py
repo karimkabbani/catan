@@ -2,7 +2,7 @@
 """Turn the ChatGPT art sheets into the game-ready rebrand asset set.
 
 Usage:
-    python3 design/rebrand/build_assets.py <sources-dir> [<out-dir>] [--theme classic|mena]
+    python3 design/rebrand/build_assets.py <sources-dir> [<out-dir>] [--theme classic|mena|phoenicia]
 
 <sources-dir> holds the originals as saved in Drive (02 Projects/catan/rebrand-art):
     forest.png hills.png pasture.png fields.png mountains.png desert.png sea.png
@@ -15,6 +15,10 @@ different layout needs its boxes adjusted (check the printed sizes and the conta
 <out-dir> defaults to design/rebrand/assets (classic) or design/rebrand/assets-mena next to this script.
 --theme mena reads the Middle Eastern pass (rebrand-art/mena/mena_*.png): its sheets have a different
 layout (three robbers incl. a fox, 2x2 portraits, cards on a cream background, no standalone resources).
+--theme phoenicia is the one set we ship (chosen 2026-12-19): the Middle Eastern pass as its base, with the
+Phoenicia sheets (rebrand-art/mena/phoenicia_*.png) on top: pieces, robber, cards, plus the six House crests
+and the throne. A name without a phoenicia_ sheet falls back to mena_ (tiles, ports, pier, road, textures,
+default portraits). Six player colours: purple (Tylos) and black (Carthage) are tinted in code.
 Needs Pillow and numpy.
 """
 import os
@@ -26,13 +30,18 @@ from PIL import Image, ImageDraw, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ARGS = [a for a in sys.argv[1:] if not a.startswith('--')]
-THEME = 'mena' if '--theme' in sys.argv and sys.argv[sys.argv.index('--theme') + 1] == 'mena' else 'classic'
-ARGS = [a for a in ARGS if a not in ('classic', 'mena')]
+THEMES = ('classic', 'mena', 'phoenicia')
+THEME = sys.argv[sys.argv.index('--theme') + 1] if '--theme' in sys.argv else 'classic'
+if THEME not in THEMES:
+    sys.exit(f'unknown theme {THEME}: use one of {", ".join(THEMES)}')
+ARGS = [a for a in ARGS if a not in THEMES]
 SRC = ARGS[0] if ARGS else None
-OUT = ARGS[1] if len(ARGS) > 1 else os.path.join(HERE, 'assets-mena' if THEME == 'mena' else 'assets')
+OUT = ARGS[1] if len(ARGS) > 1 else os.path.join(HERE, {'classic': 'assets', 'mena': 'assets-mena', 'phoenicia': 'assets-phoenicia'}[THEME])
 if not SRC:
     sys.exit(__doc__)
-PREFIX = 'mena_' if THEME == 'mena' else ''
+PREFIX = {'classic': '', 'mena': 'mena_', 'phoenicia': 'phoenicia_'}[THEME]
+FALLBACK = 'mena_' if THEME == 'phoenicia' else None   # phoenicia: sheets not redrawn come from the mena pass
+NO_FALLBACK = {'city'}                                # its city is on the phoenicia pieces sheet, not mena_city
 
 # Where each object sits on its sheet (fractions of the sheet), per theme.
 G3x2 = [(0, 0, .34, .5), (.34, 0, .66, .5), (.66, 0, 1, .5), (0, .5, .34, 1), (.34, .5, .66, 1), (.66, .5, 1, 1)]
@@ -64,15 +73,32 @@ LAYOUT = {
         # 45% toward grey, a touch cooler, contrast x1.3, brightness 128, so ore reads as stone at a glance.
         'mountains_grade': (1.30, 128, 0.45, 6),
     },
-}[THEME]
+}
+LAYOUT['phoenicia'] = dict(LAYOUT['mena'], **{
+    # Settlement left, city right; the city's pennant already flies left, and both plates are drawn wide.
+    'settlement': (0, .25, .42, .8), 'city': (.42, .15, 1, .82),
+    'robber': {'robber': (0, 0, .5, 1), 'robber-body': (.5, 0, 1, 1)},
+    'base_scale': None, 'city_paint': [], 'city_sheet_base_scale': None,
+    # Crests: Tylos, Tyre, Sidon on top; Byblos, Arwad, Carthage below. The grey field takes the House colour.
+    'crests': dict(zip(['tylos', 'tyre', 'sidon', 'byblos', 'arwad', 'carthage'], G3x2)),
+})
+LAYOUT = LAYOUT[THEME]
 
 # Player colours, measured against the original pieces (darker and more saturated than v1).
 COLOURS = {'red': (158, 22, 16), 'blue': (30, 66, 150), 'green': (24, 96, 34), 'yellow': (196, 152, 6)}
+if THEME == 'phoenicia':   # seats 5 and 6, as PCOLOR purple #8e4cc9 and black #3a3a40, darkened like the others
+    COLOURS.update({'purple': (104, 46, 156), 'black': (64, 64, 72)})
+HOUSES = {'tylos': 'purple', 'tyre': 'red', 'sidon': 'blue', 'byblos': 'green', 'arwad': 'yellow', 'carthage': 'black'}
+# Crest fields: the player colours, except yellow, darkened to ochre so Arwad's gold tower doesn't melt into it.
+CREST_FIELD = dict(COLOURS, yellow=(118, 82, 14))
 TILES = ['forest', 'hills', 'pasture', 'fields', 'mountains', 'desert']
 
 
 def src(name):
-    return os.path.join(SRC, PREFIX + name + '.png')
+    p = os.path.join(SRC, PREFIX + name + '.png')
+    if not os.path.exists(p) and FALLBACK and name not in NO_FALLBACK:
+        return os.path.join(SRC, FALLBACK + name + '.png')
+    return p
 
 
 def out(rel):
@@ -90,6 +116,45 @@ def key_magenta(path):
     spill = np.clip(np.minimum(r, b) - g - 20, 0, None) * (alpha < 1)
     rgb = np.dstack([np.clip(r - spill * 0.8, 0, 255), g, np.clip(b - spill * 0.8, 0, 255)])
     return Image.fromarray(np.dstack([rgb, alpha * 255]).astype(np.uint8), 'RGBA')
+
+
+def key_outside(path):
+    """key_magenta, but only for the magenta around the art: purple inside it (a cloth, a cushion) stays solid.
+    The background is the low-alpha area connected to the sheet's edge, grown step by step from the border."""
+    im = key_magenta(path)
+    a = np.asarray(im).astype(np.float32)
+    raw = np.asarray(Image.open(path).convert('RGB')).astype(np.float32)
+    m = np.minimum(raw[..., 0], raw[..., 2]) - raw[..., 1]
+    bg = a[..., 3] < 128
+    H, W, k = *bg.shape, 4                        # flood on a 4x coarser grid (fast), then back to full size
+    hc, wc = H // k, W // k
+    coarse = bg[:hc * k, :wc * k].reshape(hc, k, wc, k).all(axis=(1, 3))
+
+    def flood(seen, inside, steps=None):
+        n = 0
+        while steps is None or n < steps:
+            g = seen.copy()
+            g[1:] |= seen[:-1]
+            g[:-1] |= seen[1:]
+            g[:, 1:] |= seen[:, :-1]
+            g[:, :-1] |= seen[:, 1:]
+            g &= inside
+            if (g == seen).all():
+                break
+            seen, n = g, n + 1
+        return seen
+
+    seed = np.zeros_like(coarse)
+    seed[0], seed[-1], seed[:, 0], seed[:, -1] = coarse[0], coarse[-1], coarse[:, 0], coarse[:, -1]
+    out = np.zeros_like(bg)
+    out[:hc * k, :wc * k] = np.repeat(np.repeat(flood(seed, coarse), k, 0), k, 1)
+    out[0], out[-1], out[:, 0], out[:, -1] = bg[0], bg[-1], bg[:, 0], bg[:, -1]
+    seen = flood(out & bg, bg, steps=3 * k)
+    edge = np.asarray(Image.fromarray(seen.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(7))) > 0
+    keep = edge | (m > 230)                       # keep the key at the art's outline and in pure-magenta holes
+    al = np.where(keep, a[..., 3], 255)
+    rgb = np.where(keep[..., None], a[..., :3], raw)
+    return Image.fromarray(np.dstack([rgb, al]).astype(np.uint8), 'RGBA')
 
 
 def crop(im, box):
@@ -449,13 +514,29 @@ def key_corner(path):
     return Image.fromarray(np.dstack([a, (d > 45) * 255.0]).astype(np.uint8), 'RGBA')
 
 
-corner = np.asarray(Image.open(src('devcards')).convert('RGB'))[2, 2].astype(int)
-dev = key_magenta(src('devcards')) if corner[1] < 60 and corner[0] > 200 and corner[2] > 200 else key_corner(src('devcards'))
-for name, box in zip(['knight', 'road-building', 'year-of-plenty', 'monopoly', 'victory-point', 'back'], G3x2):
-    save(crop(dev, box).convert('RGB'), f'cards/{name}.webp', quality=90, method=6)
+if THEME == 'phoenicia':   # magenta sheet with a purple cloth on the monopoly card: key the outside only,
+    dev = key_outside(src('cards'))    # and keep the rounded corners transparent
+    for name, box in zip(['knight', 'road-building', 'year-of-plenty', 'monopoly', 'victory-point', 'back'], G3x2):
+        save(crop(dev, box), f'cards/{name}.webp', quality=90, method=6)
+else:
+    corner = np.asarray(Image.open(src('devcards')).convert('RGB'))[2, 2].astype(int)
+    dev = key_magenta(src('devcards')) if corner[1] < 60 and corner[0] > 200 and corner[2] > 200 else key_corner(src('devcards'))
+    for name, box in zip(['knight', 'road-building', 'year-of-plenty', 'monopoly', 'victory-point', 'back'], G3x2):
+        save(crop(dev, box).convert('RGB'), f'cards/{name}.webp', quality=90, method=6)
 av = key_magenta(src('avatars'))
 for i, (name, box) in enumerate(zip(['red', 'blue', 'green', 'yellow'], LAYOUT['avatars']), 1):
     save(fit(crop(av, box), h=256), f'avatars/p{i}-{name}.png', optimize=True)
+
+# 6b. Phoenicia: the six House crests (gold emblem, grey field tinted to the House colour; plus the grey master)
+#     and the throne for the victory screen.
+if 'crests' in LAYOUT and os.path.exists(src('crests')):
+    cr = key_magenta(src('crests'))
+    for house, box in LAYOUT['crests'].items():
+        c = crop(cr, box)
+        save(fit(c, h=256), f'crests/{house}-grey.png', optimize=True)
+        save(fit(tint_pieces(c, CREST_FIELD[HOUSES[house]]), h=256), f'crests/{house}.png', optimize=True)
+if THEME == 'phoenicia' and os.path.exists(src('throne')):
+    save(fit(crop(key_outside(src('throne')), (0, 0, 1, 1)), h=512), 'ui/throne.png', optimize=True)
 
 # 7. UI textures: wood planks and parchment (left and right halves).
 tex = Image.open(src('textures')).convert('RGB')

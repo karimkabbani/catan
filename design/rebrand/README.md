@@ -130,6 +130,25 @@ headings, the system font for body text and numbers.
 Player colours (base RGB before shading): red 158,22,16 · blue 30,66,150 · green 24,96,34 · yellow 196,152,6
 (measured against the original pieces, which are darker than the first take).
 
+## `assets-phoenicia/`: the set we ship (built 2026-12-19)
+
+`python3 design/rebrand/build_assets.py <rebrand-art/mena> --theme phoenicia`. Reads the `phoenicia_*.png` sheets
+and falls back to `mena_*.png` for everything not redrawn (tiles, sea, ports, pier, road, textures, the four default
+portraits). Same folders and file names as `assets-mena/`, plus:
+
+- `pieces/`: six colours. Purple (Tylos) and black (Carthage) are tinted in code from the grey parts.
+- `robber/robber.png` (glowing eyes in the hood) and `robber-body.png` (the empty hood that wears the robbing
+  player's face). No fox.
+- `cards/`: the five faces and the back, with transparent rounded corners. The sheet is keyed only from the outside
+  in (`key_outside`), so the merchant's purple cloth stays solid.
+- `crests/<house>.png` with the field in the House colour (Arwad's yellow darkened to ochre so its gold tower reads),
+  and `<house>-grey.png` masters.
+- `ui/throne.png` for the victory screen. Redo pending: the sphinxes came out as Cleopatra faces (prompt in
+  `phoenicia-prompts.md`, section 3).
+
+25 of the 60 files are byte-identical to `assets-mena/` (git stores them once). The mena build is unchanged by the
+phoenicia theme (rebuilt and compared byte for byte).
+
 ## `assets-mena/`: the Phoenicia base set (chosen 2026-12-19)
 
 One art set from 2026-12-19: this one, with the settlement, city, robber, development cards and portraits redone
@@ -169,6 +188,5 @@ regenerated sheet with a different layout needs its boxes checked.
 - Replace the rest of the ripped material: sounds and music, the Fertigo font (Caudex is the closest free
   font), dice, HUD buttons and badges.
 - The name, app icon, wordmark and screen mocks are done (above); the trademark search and IP lawyer check are still to do.
-- Phoenicia art batch (`phoenicia-prompts.md`): new settlement and city, a hooded sea-raider robber, five card
-  faces and a card back, six House crests, the throne, five portrait redos. Then a `phoenicia` theme in
-  `build_assets.py`, with purple (Tylos) and black (Carthage) pieces tinted in code.
+- The throne redo (`phoenicia-prompts.md`, section 3), then rebuild `assets-phoenicia/`. The rest of the Phoenicia
+  art batch is in (pieces, robber, cards, crests, five portrait redos).
