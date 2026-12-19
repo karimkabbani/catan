@@ -1513,6 +1513,8 @@
   .profhbtns{display:flex; gap:8px;}
   .profhbtns .btn{padding:9px 16px; font-size:14px;}
   .proflbl{display:block; color:var(--muted); font-size:13px; margin:4px 2px 2px; text-align:left;}
+  .phxrow{margin:6px 0 2px;}   /* Profile: the Phoenicia look switch (test logins only) */
+  .phxsub{display:block; margin-top:2px; font-size:12px; font-weight:500; color:var(--muted); text-shadow:none;}
   .profname{display:flex; gap:8px; align-items:center;}
   /* preferred-color picker: four swatches + a "no preference" pill */
   .prefrow{display:flex; align-items:center; gap:10px; margin:4px 0 12px;}
@@ -2448,6 +2450,106 @@
     body.vlive.np5 .corner.sa .pava, body.vlive.np5 .corner.sb .pava, body.vlive.np5 .corner.sc .pava, body.vlive.np5 .corner.sd .pava{width:48px; height:48px;}
     body.vlive.np5 .corner.sb{left:calc(var(--sa-l) * 0.15 + 112px);} }
 </style>
+<style id="phxcss" media="not all">
+  /* ===== Phoenicia look (test switch). Off for everyone: this sheet only applies when the switch script below turns it on.
+     Spec: design/rebrand/screens/src/ingame/phx.css (the in-game mock, board 11-13), corner style B (chosen 2026-12-19). ===== */
+  @font-face{ font-family:'Caudex'; src:url('phx/fonts/Caudex-Bold.woff2') format('woff2'); font-weight:700; font-display:swap; }
+  @font-face{ font-family:'Cinzel'; src:url('phx/fonts/Cinzel-wght.ttf') format('truetype'); font-weight:400 900; font-display:swap; }
+  :root{ --gold:#e2bd5e; --gold-edge:#b58c3a; --ink:#f5ecd6; --muted:#cbbf9f; --wood-edge:#06101f;
+    --wood1:#1d3d72; --wood2:#142d58; --wood3:#0b1a36; --serif:'Cinzel', Georgia, serif; }
+  body{ background-color:#0b1a36; }
+  #stage{ background:#17657d; }
+  /* title banner: the gold Phoenicia lockup on navy */
+  .t-banner{ background:linear-gradient(180deg,#183463,#0a1832); border-bottom:2px solid var(--gold-edge); }
+  .t-banner img{ inset:10% 6%; width:88%; height:80%; }
+  /* corner plaques, style B: the House colour at the top, darkening in its own hue, navy only at the dark bottom
+     (--pl is the House colour, yellow pushed to amber; set by renderPanels). Top-row plaques run the fade upward,
+     so the colour always faces the board. The first declaration is for phones without color-mix(). */
+  .corner{ background:linear-gradient(180deg, var(--pl) 0%, #0b1a36 100%) !important;
+    background:linear-gradient(180deg, color-mix(in srgb, var(--pl) 94%, #fff) 0%, color-mix(in srgb, var(--pl) 84%, #1c0f04) 34%, color-mix(in srgb, var(--pl) 50%, #120a04) 66%, color-mix(in srgb, var(--pl) 22%, #0b1a36) 86%, #0b1a36 100%) !important;
+    border:2px solid var(--gold-edge); box-shadow:0 4px 14px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,230,170,.28); }
+  .corner.tl, .corner.tr, .corner.sa, .corner.sb, .corner.sc, .corner.sd{ background:linear-gradient(0deg, var(--pl) 0%, #0b1a36 100%) !important;
+    background:linear-gradient(0deg, color-mix(in srgb, var(--pl) 94%, #fff) 0%, color-mix(in srgb, var(--pl) 84%, #1c0f04) 34%, color-mix(in srgb, var(--pl) 50%, #120a04) 66%, color-mix(in srgb, var(--pl) 22%, #0b1a36) 86%, #0b1a36 100%) !important; }
+  .corner:not(.active){ opacity:.94; filter:saturate(.85) brightness(.92); }
+  .pava{ background:#0b1a36; box-shadow:0 0 0 2px var(--gold-edge), 0 3px 8px rgba(0,0,0,.55); }
+  /* round portraits (the new faces are drawn as circles); in a video call the frame stays square so the camera badges show */
+  body:not(.vlive) .pava{ border-radius:50% !important; aspect-ratio:1/1; height:auto !important; }
+  body:not(.vlive) .pava img{ object-position:center; }
+  body:not(.vlive) .pstatus{ bottom:12%; right:12%; }
+  .pcrest{ position:absolute; width:22px; height:22px; z-index:8; right:-9px; top:28px; filter:drop-shadow(0 2px 3px rgba(0,0,0,.7)); pointer-events:none; }
+  .corner.tl .pcrest, .corner.bl .pcrest, .corner.sa .pcrest, .corner.sb .pcrest{ right:auto; left:-7px; }
+  .pname{ color:var(--ink); font-family:var(--serif); font-weight:700; line-height:1.05; text-shadow:0 1px 2px #000, 0 0 4px rgba(0,0,0,.6); }
+  .phouse{ display:block; font-family:var(--serif); font-size:8px; font-weight:700; letter-spacing:.08em; color:#ffe7a6; text-transform:uppercase; margin-top:1px; text-shadow:0 1px 2px #000; }
+  .pstat b{ color:var(--ink); font-family:-apple-system,Roboto,sans-serif; text-shadow:0 1px 2px #000, 0 0 4px rgba(0,0,0,.6); }
+  .pstat img{ filter:drop-shadow(0 1px 2px #000a); }
+  .pstat.hot{ background:linear-gradient(90deg, rgba(226,189,94,.42), rgba(226,189,94,.10)); border-radius:6px; }
+  #banner{ background:linear-gradient(180deg, rgba(25,54,104,.96), rgba(10,24,50,.96)) !important; border:1px solid var(--gold-edge) !important; color:var(--ink); }
+  #banner .btimer{ background:rgba(226,189,94,.14); color:var(--gold); }
+  #hand{ background:linear-gradient(180deg,#183463,#0a1832) !important; border:2px solid var(--gold-edge) !important; border-bottom:none !important;
+    box-shadow:0 -3px 12px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,230,170,.3) !important; }
+  .pemo, .pchat, .pwt{ background:radial-gradient(circle at 50% 35%, #21457f, #0b1a36 75%) !important; border:1.5px solid var(--gold-edge) !important; color:var(--gold) !important; }
+  /* development cards: full-art cards, a navy plate at the foot for the name and the effect */
+  .devfull{ background:radial-gradient(ellipse at 50% 28%, #1d3d72, #0a1832 72%) !important; }
+  .devcard2{ aspect-ratio:406/612; }
+  .devcard2::after{ content:''; position:absolute; left:4.6%; right:4.6%; bottom:3%; height:34%; z-index:1; border-radius:0 0 3.4cqh 3.4cqh;
+    background:linear-gradient(180deg, rgba(9,22,46,0) 0%, rgba(9,22,46,.9) 26%, rgba(9,22,46,.97) 100%); }
+  .dcolor{ display:none !important; }
+  .devcard2.dim{ filter:drop-shadow(0 6px 14px rgba(0,0,0,.5)) grayscale(.85) brightness(.62); }
+  .dtitle{ top:auto; bottom:21.5%; left:7%; right:7%; font-family:'Cinzel', Georgia, serif; color:var(--gold); font-size:6cqh; font-weight:800; letter-spacing:.02em; text-shadow:0 1px 2px #000; }
+  .dtext{ top:auto; bottom:6.5%; left:9%; right:9%; color:#f5ecd6; font-family:-apple-system,Roboto,sans-serif; font-size:3.7cqh; line-height:1.28; font-weight:500; }
+  .dwas{ display:block; margin-top:1cqh; color:#bfb497; font-size:3.1cqh; font-style:italic; }
+  .dcount{ bottom:auto; top:3.6%; right:7%; width:8.6cqh; height:8.6cqh; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    background:radial-gradient(circle at 40% 35%, #f3d98a, #c19a3e); color:#13284d; text-shadow:none; font-family:-apple-system,Roboto,sans-serif; font-size:5cqh;
+    box-shadow:0 0 0 .5cqh #0a1832, 0 2px 6px rgba(0,0,0,.6); }
+  .devcard2.buy .dtext{ top:auto; bottom:18%; color:var(--gold); font-family:'Cinzel', Georgia, serif; font-weight:800; font-size:5.6cqh; }
+  .dcost2{ top:auto; bottom:9.5%; color:#f5ecd6; }
+  .dremain2{ top:auto; bottom:5%; color:#bfb497; font-size:3cqh; font-weight:600; }
+  .devnav.left i{ border-right-color:var(--gold); } .devnav.right i{ border-left-color:var(--gold); }
+  .devbar{ background:linear-gradient(180deg,#183463,#0a1832) !important; border-top:2px solid var(--gold-edge) !important; }
+  /* the HUD buttons are the art itself now (phx/hud/radial/open.png, end.png, confirm/decline), so no CSS disc */
+  #radialtab{ filter:drop-shadow(-2px 3px 5px rgba(0,0,0,.5)); }
+  /* build menu: the Phoenicia tile is the whole card (navy, gold frame), so no olive inset around it */
+  .binset{ background:none !important; border:0 !important; box-shadow:none !important; }
+  .binset img{ height:100%; width:100%; object-fit:contain; filter:drop-shadow(0 3px 6px rgba(0,0,0,.55)); }
+  .bcount{ right:20px; bottom:15px; color:var(--gold); font-family:-apple-system,Roboto,sans-serif; }
+  /* radial utilities (Settings, Dice stats, Leave): navy discs and labels with a gold rim */
+  .radbtn.util{ background:radial-gradient(circle at 50% 35%, #21457f, #0b1a36 75%) !important; color:var(--gold) !important; }
+  .radbtn.util .ulbl{ background:linear-gradient(180deg,#183463,#0a1832) !important; color:var(--ink) !important; border:1px solid var(--gold-edge); font-family:var(--serif); }
+  .radbtn.util.out .ulbl{ color:#ff9d8f !important; }
+  /* profile: Houses instead of plain colours */
+  .prefsw{ position:relative; }
+  .prefsw img{ position:absolute; inset:3px; width:calc(100% - 6px); height:calc(100% - 6px); object-fit:contain; filter:drop-shadow(0 1px 2px rgba(0,0,0,.6)); pointer-events:none; }
+  .prefhouse{ display:block; margin-top:6px; font-size:12px; color:var(--muted); }
+</style>
+<script>
+  /* Phoenicia look, a per-phone switch only test logins can turn on (Profile, "Phoenicia look"). Off = nothing changes.
+     On: the stylesheet above applies, the main sheet's brown wood washes turn navy and its HUD art points at phx/hud/
+     (the mock's patch_phx.py, done here at load), and app.js reads window.CATAN_PHX for the art set, sounds and words. */
+  (function () {
+    var on = false; try { on = localStorage.getItem('catanPhx') === '1'; } catch (e) { }
+    if (!on) return;
+    window.CATAN_PHX = true;
+    document.documentElement.classList.add('phx');
+    var main = document.querySelector('style'), phx = document.getElementById('phxcss');
+    // every other dark brown (hue 15-42 degrees, lightness under 38%) becomes navy at the same lightness; golds, reds and
+    // everything light stay as they are
+    var navy = function (r, g, b, a) {
+      var R = r / 255, G = g / 255, B = b / 255, mx = Math.max(R, G, B), mn = Math.min(R, G, B), l = (mx + mn) / 2, d = mx - mn;
+      if (!d || l >= 0.38) return null;
+      var s = d / (1 - Math.abs(2 * l - 1)), h = mx === R ? 60 * (((G - B) / d) % 6) : mx === G ? 60 * ((B - R) / d + 2) : 60 * ((R - G) / d + 4);
+      if (h < 0) h += 360;
+      if (h < 15 || h > 42 || s < 0.15) return null;
+      return 'hsla(218,' + Math.round(Math.min(0.62, s) * 100) + '%,' + Math.round(l * 108) + '%,' + a + ')';
+    };
+    if (main) main.textContent = main.textContent
+      .replace(/linear-gradient\(rgba\(\d+,\s*\d+,\s*\d+,\s*([\d.]+)\),\s*rgba\(\d+,\s*\d+,\s*\d+,\s*([\d.]+)\)\),\s*var\(--wood-tex\)/g,
+        function (m, a1, a2) { return 'linear-gradient(rgba(24,52,99,' + a1 + '),rgba(9,22,46,' + a2 + ')), var(--wood-tex)'; })
+      .replace(/#([0-9a-fA-F]{6})\b/g, function (m, x) { return navy(parseInt(x.slice(0, 2), 16), parseInt(x.slice(2, 4), 16), parseInt(x.slice(4, 6), 16), 1) || m; })
+      .replace(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)/g, function (m, r, g, b, a) { return navy(+r, +g, +b, a == null ? 1 : a) || m; })
+      .split('assets/hud/').join('phx/hud/');
+    if (phx) phx.media = 'all';
+  })();
+</script>
 </head>
 <body>
   <div id="app">
@@ -2535,6 +2637,35 @@
           devArt:{ knight:'assets/hud/dev-knight.png', road_building:'assets/hud/dev-road.png', year_of_plenty:'assets/hud/dev-plenty.png', monopoly:'assets/hud/dev-monopoly.png', victory_point:'assets/hud/dev-vp.png', buy:'assets/hud/dev-buy.png' },
           trade:{ bank:'assets/hud/trade/bank.png', give:'assets/hud/trade/arrow-give.png', get:'assets/hud/trade/arrow-get.png' },
           badge:{ road:'assets/hud/badge-road.png', army:'assets/hud/badge-army.png', vp:'assets/hud/badge-vp.png', card:'assets/hud/badge-card.png', res:'assets/hud/badge-res.png' },
+        },
+      };
+      if (!window.CATAN_PHX) return;
+      /* Phoenicia look (test switch on): the set from design/rebrand/assets-phoenicia, copied into phx/. No token images:
+         the app draws the numbers itself (Caudex, a red disc behind 6 and 8). No sea image: a seamless water pattern. */
+      var P = 'phx/', ph = { settlement: {}, city: {} }, pr = {};
+      colors.forEach(function (c) { ph.settlement[c] = P + 'pieces/settlement-' + c + '.png'; ph.city[c] = P + 'pieces/city-' + c + '.png'; pr[c] = P + 'pieces/road-' + c + '.png'; });
+      var pres = { brick: P + 'ports/brick.png', wood: P + 'ports/wood.png', sheep: P + 'ports/sheep.png', wheat: P + 'ports/wheat.png', ore: P + 'ports/ore.png' };
+      var card = function (k) { return P + 'cards/' + k + '.webp'; };
+      var cards = { knight: card('knight'), road_building: card('road-building'), year_of_plenty: card('year-of-plenty'), monopoly: card('monopoly'), victory_point: card('victory-point') };
+      window.CATAN_ASSETS = {
+        tiles:  { wood: P + 'tiles/forest.webp', brick: P + 'tiles/hills.webp', sheep: P + 'tiles/pasture.webp', wheat: P + 'tiles/fields.webp', ore: P + 'tiles/mountains.webp', desert: P + 'tiles/desert.webp' },
+        icons:  pres,
+        ports:  { '3:1': P + 'ports/any.png', brick: P + 'ports/brick.png', wood: P + 'ports/wood.png', sheep: P + 'ports/sheep.png', wheat: P + 'ports/wheat.png', ore: P + 'ports/ore.png', bridge: P + 'ports/pier.png' },
+        pieces: ph,
+        roads: pr,
+        avatars: ['A18', 'A5', 'A8', 'A9', 'M5', 'A23'].map(function (a) { return P + 'avatars/' + a + '.png'; }),
+        robber: P + 'robber/robber.png',
+        robberBody: P + 'robber/robber-body.png',
+        logo:   P + 'ui/lockup-gold.png',
+        hud: {
+          dice: [1,2,3,4,5,6].reduce(function(o,n){o[n]=P+'hud/dice-'+n+'.png';return o;},{}),
+          res:  { brick: P + 'hud/res-brick.png', wood: P + 'hud/res-wood.png', sheep: P + 'hud/res-sheep.png', wheat: P + 'hud/res-wheat.png', ore: P + 'hud/res-ore.png' },
+          build:{ placeRoad: P + 'hud/build-road.png', placeSettlement: P + 'hud/build-settlement.png', placeCity: P + 'hud/build-city.png' },
+          dev:  Object.assign({ back: card('back') }, cards),
+          devFace: Object.assign({ buy: card('back') }, cards),
+          devArt: Object.assign({ buy: card('back') }, cards),
+          trade:{ bank: P + 'hud/trade/bank.png', give: P + 'hud/trade/arrow-give.png', get: P + 'hud/trade/arrow-get.png' },
+          badge:{ road: P + 'hud/badge-road.png', army: P + 'hud/badge-army.png', vp: P + 'hud/badge-vp.png', card: P + 'hud/badge-card.png', res: P + 'hud/badge-res.png' },
         },
       };
     })();

@@ -5,6 +5,37 @@
 (function () {
   'use strict';
   const C = window.Catan;
+  // Phoenicia look (test switch, index.html sets window.CATAN_PHX from this phone's setting): the rebrand's art, sounds
+  // and words in place of the classic ones. Off for everyone but the test logins who turn it on in their Profile.
+  const PHX = !!window.CATAN_PHX;
+  const HUDP = PHX ? 'phx/hud/' : 'assets/hud/', AUDP = PHX ? 'phx/audio/' : 'assets/audio/';
+  // Phoenicia words: the classic game's own terms are swapped on screen, in text only (never attributes, ids or friends'
+  // chat). The game state and its shared log keep the classic words, so a classic phone at the same table sees no change.
+  const PHX_WORDS = [
+    [/\bLargest Army\b/gi, 'Greatest Fleet'], [/\bYear of Plenty\b/g, 'Full Harbour'], [/\bRoad Building\b/g, 'Road Builders'],
+    [/\bMonopoly\b/g, 'Tyrian Purple'], [/\bmonopolised\b/g, 'played Tyrian Purple:'], [/\bVictory Point card/g, 'Temple of Melqart card'],
+    [/\b[Kk]nights\b/g, 'Marines'], [/\b[Kk]night\b/g, 'Marine'], [/\b[Rr]obbers\b/g, 'Raiders'], [/\b[Rr]obber\b/g, 'Raider'],
+    [/\bCATAN\b/g, 'PHOENICIA'], [/\bCatan\b/g, 'Phoenicia'],
+  ];
+  const PHX_HIT = /robber|knight|army|plenty|road building|monopol|victory point|catan/i;
+  const PHX_SKIP = '.dwas, .lvmsgs, .lvchat, .lvmsg, .pmsg, .tmsg, .tpmsg, .wchat, .pchat, textarea, input, script, style';   // .dwas: the "was Knight" hint keeps the old name
+  function phxWords(t) { for (const [re, to] of PHX_WORDS) t = t.replace(re, to); return t; }
+  function phxNode(n) {
+    if (n.nodeType === 3) {
+      const d = n.data; if (!PHX_HIT.test(d)) return;
+      const pe = n.parentElement; if (pe && pe.closest(PHX_SKIP)) return;
+      const t = phxWords(d); if (t !== d) n.data = t;
+    } else if (n.nodeType === 1 && PHX_HIT.test(n.textContent || '')) {
+      const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT); let x;
+      while ((x = w.nextNode())) phxNode(x);
+    }
+  }
+  if (PHX) {
+    document.title = 'Phoenicia';
+    phxNode(document.body);
+    new MutationObserver((recs) => { for (const r of recs) { if (r.type === 'characterData') phxNode(r.target); else r.addedNodes.forEach(phxNode); } })
+      .observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
   const APP_VERSION = 'v276';   // shown in the corner so you can confirm the live build (bump with the SW version)
   let ARCHIVE = null;   // { at } while a past game (Stats → Recent games) is on screen: read-only, nothing is written
   const RES = ['brick', 'wood', 'sheep', 'wheat', 'ore'];
@@ -13,7 +44,7 @@
   // Document-canvas backgrounds per screen. iOS standalone paints the safe-area strip
   // (below the home indicator) with the <body> bg, which no fixed element can cover —
   // so we switch body bg to match: dark wood on menus, deep sea in-game.
-  const MENU_BG = '', GAME_BG = '#0c3d68';   // '' = revert to the CSS wood-texture page canvas
+  const MENU_BG = '', GAME_BG = PHX ? '#0b1a36' : '#0c3d68';   // '' = revert to the CSS wood-texture page canvas
   // per-device preferences (each player's own phone) — persisted in localStorage. The
   // effects of these are wired up per-setting; here we just store + expose them.
   const SETTINGS = (() => {
@@ -50,19 +81,23 @@
   function aDur(ms) { return Math.round(ms * aScale()); }
   const PSTROKE = { red: '#7d1f1b', blue: '#17376f', green: '#1f6b2c', yellow: '#9a7d0c', purple: '#4a1f75', black: '#0d0d10' };
   const PINK = { red: '#fff', blue: '#fff', green: '#fff', yellow: '#23303c', purple: '#fff', black: '#fff' };
+  const HOUSE = { red: 'Tyre', blue: 'Sidon', green: 'Byblos', yellow: 'Arwad', purple: 'Tylos', black: 'Carthage' };   // Phoenicia: a House per colour
+  const crestSrc = (c) => 'phx/crests/' + String(HOUSE[c] || '').toLowerCase() + '.png';
   function hexA(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`; }
 
   // ---- sound (Web Audio: overlapping SFX + iOS unlock-on-first-tap) ----------
   const SFX = {
-    roll: 'assets/audio/dice_finished.mp3', road: 'assets/audio/road.mp3',
-    settlement: 'assets/audio/village.mp3', city: 'assets/audio/city.mp3',
-    robber: 'assets/audio/robber.mp3', trade: 'assets/audio/trade.mp3',
-    buy: 'assets/audio/button_down.mp3', click: 'assets/audio/button_up.mp3',
-    win: 'assets/audio/fanfare.mp3', knight: 'assets/audio/knight.mp3', whoosh: 'assets/audio/whoosh.mp3',
-    res_brick: 'assets/audio/res_brick.mp3', res_wood: 'assets/audio/res_lumber.mp3',
-    res_sheep: 'assets/audio/res_wool.mp3', res_wheat: 'assets/audio/res_grain.mp3',
-    res_ore: 'assets/audio/res_ore.mp3',
+    roll: AUDP + 'dice_finished.mp3', road: AUDP + 'road.mp3',
+    settlement: AUDP + 'village.mp3', city: AUDP + 'city.mp3',
+    robber: AUDP + 'robber.mp3', trade: AUDP + 'trade.mp3',
+    buy: AUDP + 'button_down.mp3', click: AUDP + 'button_up.mp3',
+    win: AUDP + 'fanfare.mp3', knight: AUDP + 'knight.mp3', whoosh: AUDP + 'whoosh.mp3',
+    res_brick: AUDP + 'res_brick.mp3', res_wood: AUDP + 'res_lumber.mp3',
+    res_sheep: AUDP + 'res_wool.mp3', res_wheat: AUDP + 'res_grain.mp3',
+    res_ore: AUDP + 'res_ore.mp3',
+    ...(PHX ? { first: AUDP + 'first.mp3' } : {}),   // Phoenicia: its own short fanfare for who goes first
   };
+  const FIRST_SND = PHX ? 'first' : 'win';
   // iOS can leave the one AudioContext dead until the app is relaunched: 'interrupted' after a call,
   // Siri, another app's audio or a lock (never 'suspended', so a plain resume check misses it), or
   // 'running' but silent after a mic recording / headphone switch. So: resume anything not running,
@@ -163,7 +198,7 @@
   // ---- background music: the three in-game tracks looped as a playlist (iOS + Android) ----
   // mp3 (not the source .ogg) so it plays on iOS too. Browsers won't autoplay audio, so the
   // first play() must land inside a user gesture — unlockAudio (any tap) drives that.
-  const MUSIC = ['ingame_01', 'ingame_02', 'ingame_03'];
+  const MUSIC = PHX ? ['ingame_01', 'ingame_02', 'ingame_03', 'ingame_04', 'ingame_05', 'ingame_06'] : ['ingame_01', 'ingame_02', 'ingame_03'];   // Phoenicia: the six generated candidates, until Karim picks
   let musicEl = null, musicIdx = 0;
   function inGame() { const t = $('title'); return !!t && t.classList.contains('hidden'); }
   function ensureMusicEl() {
@@ -172,7 +207,7 @@
     musicEl.id = 'bgmusic'; musicEl.volume = 0.2;
     musicEl.addEventListener('ended', () => {                 // next track, looping 01->02->03->01
       musicIdx = (musicIdx + 1) % MUSIC.length;
-      musicEl.src = `assets/audio/${MUSIC[musicIdx]}.mp3`;
+      musicEl.src = `${AUDP}${MUSIC[musicIdx]}.mp3`;
       musicEl.play().catch(() => {});
     });
     document.body.appendChild(musicEl);                       // (no `controls` -> renders nothing)
@@ -181,20 +216,20 @@
   function startMusic() {
     if (!SETTINGS.music || !inGame()) return;
     const el = ensureMusicEl();
-    if (!el.getAttribute('src')) el.src = `assets/audio/${MUSIC[musicIdx]}.mp3`;
+    if (!el.getAttribute('src')) el.src = `${AUDP}${MUSIC[musicIdx]}.mp3`;
     if (el.paused) el.play().catch(() => {});                 // succeeds within a gesture; retried on the next tap otherwise
   }
   function stopMusic() { if (musicEl) { try { musicEl.pause(); } catch (_) {} } }
   function musicSkip(dir) {                                   // ‹ › track navigation in the settings menu
     const el = ensureMusicEl();
     musicIdx = (musicIdx + dir + MUSIC.length) % MUSIC.length;
-    el.src = `assets/audio/${MUSIC[musicIdx]}.mp3`;
+    el.src = `${AUDP}${MUSIC[musicIdx]}.mp3`;
     if (SETTINGS.music) el.play().catch(() => {});
     if (!$('overlay').classList.contains('hidden')) openSettings();   // refresh the track number
   }
 
   // Translucent placement-ghost markers (match the original game's look).
-  const GHOST = { settlement: 'assets/hud/candidate-settlement.png', city: 'assets/hud/candidate-city.png', road: 'assets/hud/candidate-road.png' };
+  const GHOST = { settlement: HUDP + 'candidate-settlement.png', city: HUDP + 'candidate-city.png', road: HUDP + 'candidate-road.png' };
 
   // The sea is the real water-hex tile replicated across the whole background:
   // every hex from just outside the island (cube distance 3) out to WATER_MAXR.
@@ -533,6 +568,11 @@
       const h = big ? 0.62 : 0.5;
       return `<image href="${ASSETS.tokens[t]}" x="${hx.cx - 0.5}" y="${hx.cy - h / 2}" width="1" height="${h}" preserveAspectRatio="xMidYMid meet"/>`;
     }
+    if (PHX) {
+      const fs = big ? 0.58 : 0.64;
+      const disc = big ? `<circle cx="${hx.cx + 0.02}" cy="${hx.cy + 0.04}" r="0.37" fill="#000" opacity=".35"/><circle cx="${hx.cx}" cy="${hx.cy}" r="0.36" fill="url(#phxred)" stroke="#5a0d0a" stroke-width="0.025"/>` : '';
+      return `${disc}<text x="${hx.cx}" y="${(hx.cy + fs * 0.34).toFixed(3)}" text-anchor="middle" font-family="Caudex, Georgia, serif" font-weight="700" font-size="${fs}" fill="#fff" stroke="#1a1208" stroke-width="0.08" stroke-linejoin="round" paint-order="stroke">${t}</text>`;
+    }
     // fallback: white outlined number, red disc for 6/8 (no cream chip)
     const disc = big ? `<circle cx="${hx.cx}" cy="${hx.cy}" r="0.3" fill="#c0392b" stroke="#fff" stroke-width="0.03"/>` : '';
     return `${disc}<text x="${hx.cx}" y="${hx.cy}" text-anchor="middle" dominant-baseline="central" font-size="0.5" font-weight="800" fill="#fff" stroke="#222" stroke-width="0.035" paint-order="stroke">${t}</text>`;
@@ -556,10 +596,17 @@
     const P = [defs(state.board.hexes)];
 
     if (stat) {
+    if (PHX) P.push('<defs><pattern id="seapat" patternUnits="userSpaceOnUse" width="3.2" height="3.2"><image href="phx/tiles/sea-seamless.webp" width="3.2" height="3.2"/></pattern>'
+      + '<radialGradient id="phxred" cx=".38" cy=".3" r=".75"><stop offset="0" stop-color="#ff8a74"/><stop offset=".55" stop-color="#c8302a"/><stop offset="1" stop-color="#6a100c"/></radialGradient></defs>');
     // authentic coast: a ring of water hexes (real ripped water tile) around the
     // island; the animated sea texture shows beyond it.
     waterHexes(state.board).forEach((wh, i) => {
       const pts = wh.pts.map((p) => `${p[0].toFixed(3)},${p[1].toFixed(3)}`).join(' ');
+      if (PHX) {
+        P.push(`<polygon points="${pts}" fill="url(#seapat)" stroke="url(#seapat)" stroke-width="0.04"/>`);
+        P.push(`<polygon points="${pts}" fill="none" stroke="#d8f4ff" stroke-width="0.018" opacity="0.13"/>`);
+        return;
+      }
       P.push(`<polygon points="${pts}" fill="#1f6aa8"/>`);
       P.push(`<image href="assets/tiles/water.png" x="${wh.cx - 1}" y="${wh.cy - 1}" width="2" height="2" preserveAspectRatio="xMidYMid slice" clip-path="url(#wc${i})"/>`);
       P.push(`<polygon points="${pts}" fill="none" stroke="#17578f" stroke-width="0.025" opacity="0.5"/>`);
@@ -617,6 +664,7 @@
       // the resource / ratio badge in the water
       if (ASSETS.ports && ASSETS.ports[v.port]) {
         PORTS.push(`<image href="${ASSETS.ports[v.port]}" x="${bx - 0.32}" y="${by - 0.32}" width="0.64" height="0.64" preserveAspectRatio="xMidYMid meet" filter="url(#soft)"/>`);
+        if (PHX && v.port === '3:1') PORTS.push(`<text x="${bx}" y="${by + 0.01}" text-anchor="middle" dominant-baseline="central" font-family="-apple-system,Roboto,sans-serif" font-size="0.34" font-weight="800" fill="#13284d">?</text>`);
       } else {
         const lbl = v.port === '3:1' ? '3:1' : '2:1';
         PORTS.push(`<circle cx="${bx}" cy="${by}" r="0.3" fill="#6b4423" stroke="#3f2410" stroke-width="0.03"/>`);
@@ -731,7 +779,11 @@
       const target = stealMode && robberVerts.has(Number(id)) && state.stealCandidates.includes(b.owner);
       const cls = bpop + (target ? ' blink' : '');
       if (art) {
-        P.push(`<image class="piece${cls}" href="${art}" x="${x - 0.32}" y="${y - 0.42}" width="0.64" height="0.72" preserveAspectRatio="xMidYMid meet"/>`);
+        if (PHX) {
+          const city = b.type === 'city';
+          P.push(`<ellipse cx="${x}" cy="${y + (city ? 0.22 : 0.15)}" rx="${city ? 0.4 : 0.27}" ry="${city ? 0.13 : 0.1}" fill="${c}" stroke="#0b1a36" stroke-width="0.035"/>`
+            + `<image class="piece${cls}" href="${art}" ${city ? `x="${x - 0.46}" y="${y - 0.62}" width="0.92" height="0.96"` : `x="${x - 0.3}" y="${y - 0.44}" width="0.6" height="0.66"`} preserveAspectRatio="xMidYMid meet"/>`);
+        } else P.push(`<image class="piece${cls}" href="${art}" x="${x - 0.32}" y="${y - 0.42}" width="0.64" height="0.72" preserveAspectRatio="xMidYMid meet"/>`);
       } else if (b.type === 'city') {
         P.push(`<g class="${target ? 'blink' : ''}" filter="url(#soft)"><rect x="${x - 0.28}" y="${y - 0.16}" width="0.56" height="0.4" rx="0.05" fill="${c}" stroke="${s}" stroke-width="0.05"/><polygon points="${x - 0.28},${y - 0.16} ${x},${y - 0.34} ${x + 0.06},${y - 0.34} ${x + 0.06},${y - 0.05} ${x + 0.28},${y - 0.05} ${x + 0.28},${y - 0.16}" fill="${c}" stroke="${s}" stroke-width="0.04"/><rect x="${x - 0.18}" y="${y + 0.02}" width="0.12" height="0.14" fill="${s}"/></g>`);
       } else {
@@ -948,7 +1000,8 @@
       el.className = 'corner ' + seatKey(i) + (!ui.spinning && p.color === activeColor() ? ' active' : '') + rpsCornerClass(p.color) + (wtTalking(p.color) ? ' wtalk' : '') + (state.phase === 'ended' && p.color === state.winner ? ' vwinner' : '');
       // tint the panel with the player's colour
       const pc = PCOLOR[p.color];
-      el.style.background = `linear-gradient(${hexA(pc, 0.92)}, ${hexA(pc, 0.62)}), var(--wood-tex)`;
+      if (PHX) { el.style.setProperty('--pc', pc); el.style.setProperty('--pl', p.color === 'yellow' ? '#e3a514' : pc); el.style.background = ''; }   // the House fade lives in the Phoenicia stylesheet
+      else el.style.background = `linear-gradient(${hexA(pc, 0.92)}, ${hexA(pc, 0.62)}), var(--wood-tex)`;
       el.style.backgroundSize = 'cover';
       // you see your OWN victory-point cards in your star total; opponents stay public (VP cards are secret).
       // online -> your seat; offline pass-and-play -> whoever's turn it is sees their own.
@@ -1000,8 +1053,8 @@
       const statusDot = online ? `<span class="pstatus ${off ? 'off' : 'on'}" title="${off ? 'Offline' : 'Online'}"></span>` : '';
       const wtb = wtCornerBits(p.color);
       el.innerHTML = `${di}${tbadge}${chatBtn}${dot}${viewing}${wtb.mic}
-        <div class="pcol">${stat(bdg.res, cards, '🃏', 'Resource cards', false, cards > 7)}${stat(bdg.card, dev, '🎴', 'Development cards')}${stat(bdg.vp, vp, '⭐', 'Victory points')}${stat(bdg.army, p.playedKnights, '⚔️', 'Knights played', p.hasLargestArmy)}${stat(bdg.road, road, '🛣️', 'Longest road', p.hasLongestRoad)}</div>
-        <div class="pport"${tap}><div class="pava${flagged ? ' flagged' : ''}${off ? ' offline' : ''}"${pid ? ` data-vid="${pid}"` : ''} style="border-color:${PCOLOR[p.color]}">${av}${statusDot}${pid ? (vrow ? '' : vbs) + voiceTag(pid) : ''}</div>${wtb.badge}${vrow ? `<div class="pname prow"><span class="nm">${escapeHtml(p.name)}</span><span class="vrow">${vbs}</span></div>` : `<div class="pname">${escapeHtml(p.name)}</div>`}</div>${flagged ? (p.color === myColor && online ? '<span class="pflag mine" title="Lower your white flag" onclick="event.stopPropagation();CATAN.flagTap()">🏳️</span>' : '<span class="pflag">🏳️</span>') : ''}${luckStrip(p)}${robbedPill(p.color)}${cupPts ? `<span class="pcup" title="Cup points">🏆<b>${cupPts[p.color]}</b></span>` : ''}`;
+        <div class="pcol">${stat(bdg.res, cards, '🃏', 'Resource cards', false, cards > 7)}${stat(bdg.card, dev, '🎴', 'Development cards')}${stat(bdg.vp, vp, '⭐', 'Victory points')}${stat(bdg.army, p.playedKnights, '⚔️', PHX ? 'Marines played' : 'Knights played', p.hasLargestArmy)}${stat(bdg.road, road, '🛣️', 'Longest road', p.hasLongestRoad)}</div>
+        <div class="pport"${tap}><div class="pava${flagged ? ' flagged' : ''}${off ? ' offline' : ''}"${pid ? ` data-vid="${pid}"` : ''} style="border-color:${PCOLOR[p.color]}">${av}${statusDot}${pid ? (vrow ? '' : vbs) + voiceTag(pid) : ''}</div>${PHX ? `<img class="pcrest" src="${crestSrc(p.color)}" alt="">` : ''}${wtb.badge}${vrow ? `<div class="pname prow"><span class="nm">${escapeHtml(p.name)}</span><span class="vrow">${vbs}</span></div>` : `<div class="pname">${escapeHtml(p.name)}${PHX ? `<span class="phouse">${HOUSE[p.color]}</span>` : ''}</div>`}</div>${flagged ? (p.color === myColor && online ? '<span class="pflag mine" title="Lower your white flag" onclick="event.stopPropagation();CATAN.flagTap()">🏳️</span>' : '<span class="pflag">🏳️</span>') : ''}${luckStrip(p)}${robbedPill(p.color)}${cupPts ? `<span class="pcup" title="Cup points">🏆<b>${cupPts[p.color]}</b></span>` : ''}`;
     });
     renderWatchRail();
     voiceMountVideos();   // live camera pictures survive the corner re-render
@@ -1387,7 +1440,7 @@
       hi(step % n); playSound('click', 0.35); step++;
       if (step >= steps) {
         const el = $('p-' + seatKey(ti)); if (el) { el.classList.remove('spin-on'); el.classList.add('spin-win'); }
-        playSound('win', 0.7); toast(state.players[ti].name + ' goes first!');   // fanfare on landing
+        playSound(FIRST_SND, 0.7); toast(state.players[ti].name + ' goes first!');   // fanfare on landing
         setTimeout(() => { clear(); ui.spinning = false; if (done) done(); }, aDur(1500));
         return;
       }
@@ -1534,7 +1587,8 @@
   //      works as it is. It stands where the classic robber stands (hex centre, over the number), as before.
   // Geometry in hex units around the hex centre: body box x ±0.39 from y -0.62 (0.78 wide, art 117×173),
   // head circle r 0.31 centred 0.52 above the centre; the whole figure spans x ±0.39, y -0.83 … +0.53.
-  const ROB = { bx: -0.39, by: -0.62, bw: 0.78, bh: 0.78 * 173 / 117, hy: -0.52, hr: 0.31, top: -0.83, bot: 0.53 };
+  const ROB = PHX ? { bx: -0.327, by: -0.62, bw: 0.654, bh: 1.153, hy: -0.592, hr: 0.27, top: -0.862, bot: 0.533 }   // Phoenicia Raider (design/rebrand README)
+    : { bx: -0.39, by: -0.62, bw: 0.78, bh: 0.78 * 173 / 117, hy: -0.52, hr: 0.31, top: -0.83, bot: 0.53 };
   const robberBodyImg = new Image();
   robberBodyImg.src = ASSETS.robberBody || 'assets/robber-body.png';
   const robFaceImgs = {};   // preloaded faces, so the flying robber can be drawn the moment it moves
@@ -1548,8 +1602,9 @@
     return `<g class="robtoken"${tappable ? ' onclick="CATAN.robberInfo()"' : ''}>`
       + `<clipPath id="robclip"><circle cx="${hx}" cy="${hy}" r="${r}"/></clipPath>`
       + `<image href="${ASSETS.robberBody || 'assets/robber-body.png'}" x="${cx + ROB.bx}" y="${cy + ROB.by}" width="${ROB.bw}" height="${ROB.bh}" preserveAspectRatio="xMidYMid meet"/>`
-      + `<circle cx="${hx}" cy="${hy}" r="${r + 0.025}" fill="#2a1a0a"/>${face}`
-      + `<circle cx="${hx}" cy="${hy}" r="${r}" fill="none" stroke="#3a1f10" stroke-width="0.03"/></g>`;
+      + (PHX ? `<circle cx="${hx}" cy="${hy}" r="${r + 0.03}" fill="#d8b25a"/>${face}<circle cx="${hx}" cy="${hy}" r="${r + 0.045}" fill="none" stroke="#0b1d3a" stroke-width="0.03"/></g>`
+        : `<circle cx="${hx}" cy="${hy}" r="${r + 0.025}" fill="#2a1a0a"/>${face}`
+      + `<circle cx="${hx}" cy="${hy}" r="${r}" fill="none" stroke="#3a1f10" stroke-width="0.03"/></g>`);
   }
   // the same figure drawn to an image for the flying robber (falls back to the classic robber until
   // the body and face images have loaded)
@@ -1562,7 +1617,7 @@
       const cv = document.createElement('canvas'); cv.width = Math.round(W); cv.height = Math.round(H);
       const g = cv.getContext('2d'), X = (u) => (u - ROB.bx) * S, Y = (v) => (v - ROB.top) * S;
       g.drawImage(robberBodyImg, X(ROB.bx), Y(ROB.by), ROB.bw * S, ROB.bh * S);
-      g.beginPath(); g.arc(X(0), Y(ROB.hy), (ROB.hr + 0.025) * S, 0, Math.PI * 2); g.fillStyle = '#2a1a0a'; g.fill();
+      g.beginPath(); g.arc(X(0), Y(ROB.hy), (ROB.hr + (PHX ? 0.03 : 0.025)) * S, 0, Math.PI * 2); g.fillStyle = PHX ? '#d8b25a' : '#2a1a0a'; g.fill();
       g.save(); g.beginPath(); g.arc(X(0), Y(ROB.hy), ROB.hr * S, 0, Math.PI * 2); g.clip();
       const side = Math.min(fi.naturalWidth, fi.naturalHeight);   // centre-crop to a square (like "slice")
       g.drawImage(fi, (fi.naturalWidth - side) / 2, (fi.naturalHeight - side) / 2, side, side, X(-ROB.hr), Y(ROB.hy - ROB.hr), 2 * ROB.hr * S, 2 * ROB.hr * S);
@@ -1639,7 +1694,7 @@
       <div class="qbanner">Development Card</div>
       <div class="qbody">
         <p class="qtext">${DEV_TITLE[card] || 'Development'} Card bought.</p>
-        <button class="devboughtok" onclick="CATAN.devBoughtOk()"><img src="assets/hud/confirm.png" alt="OK"></button>
+        <button class="devboughtok" onclick="CATAN.devBoughtOk()"><img src="${HUDP}confirm.png" alt="OK"></button>
       </div></div>`;
     o.classList.remove('hidden', 'menu', 'devmode', 'trademode');
     o.classList.add('qmode');
@@ -1657,7 +1712,7 @@
     const br = svg ? svg.getBoundingClientRect() : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
     const cx = br.left + br.width / 2, cy = br.top + br.height / 2;
     playSound('buy', 0.5);
-    flyImage('assets/hud/dev-back.png', cx, cy, px, py, 0, { card: true, w: 42, h: 58 });
+    flyImage((HUDP + 'dev-back.png'), cx, cy, px, py, 0, { card: true, w: 42, h: 58 });
   }
   // year of plenty: the 2 taken cards fly FACE-DOWN from the island centre into your panel
   function showYoPFly(color, resources) {
@@ -1670,7 +1725,7 @@
     const cx = br.left + br.width / 2, cy = br.top + br.height / 2;
     playSound('trade', 0.5);
     let d = 0;
-    (resources || []).forEach((r2) => { flyImage('assets/hud/cardback.png', cx, cy, px, py, d, { card: true, onland: () => landCard(color, r2) }); d += 170; });
+    (resources || []).forEach((r2) => { flyImage((HUDP + 'cardback.png'), cx, cy, px, py, d, { card: true, onland: () => landCard(color, r2) }); d += 170; });
   }
   // monopoly: a staged show on EVERY screen (v250). The card is announced in the middle ("Ramzi plays
   // Monopoly / takes every Brick"), then each opponent in turn is ringed with their count and their cards
@@ -1693,7 +1748,7 @@
     const box = document.createElement('div');
     box.className = 'monoshow';
     box.style.setProperty('--pc', PCOLOR[toColor] || '#e0b64a');
-    box.innerHTML = `<img class="mcard" src="assets/hud/dev-monopoly.png" alt="">
+    box.innerHTML = `<img class="mcard" src="${HUDP}dev-monopoly.png" alt="">
       <div class="mtxt"><div class="mhead">Monopoly!</div>
         <div class="mline">${who} ${mine ? 'take' : 'takes'} every</div>
         <div class="mres"><img src="${resImg}" alt=""><span>${rn}</span></div>
@@ -1778,7 +1833,7 @@
     const vr = vp.getBoundingClientRect(), tr = tp.getBoundingClientRect();
     // reveal (thief/victim) shows the card face-up; everyone else sees a face-down cardback. The count
     // callbacks always use the real `res` (state is shared) so both corners + the hand tick correctly.
-    const img = (reveal && res && ((HUD.res || {})[res] || (ASSETS.icons || {})[res])) || 'assets/hud/cardback.png';
+    const img = (reveal && res && ((HUD.res || {})[res] || (ASSETS.icons || {})[res])) || (HUDP + 'cardback.png');
     flyImage(img, vr.left + vr.width / 2, vr.top + vr.height / 2,
       tr.left + tr.width / 2, tr.top + tr.height / 2, 0, { card: true, sound: 'whoosh', vol: 0.55, onlift: () => liftCard(victimColor, res), onland: () => landCard(thiefColor, res) });
   }
@@ -1797,9 +1852,9 @@
     // face-down cardbacks (the swap is secret to the table) but each carries its real resource in the
     // count callbacks, so a -> b cards tick a down / b up per-resource, then b -> a comes back.
     let d = 0;
-    RES.forEach((r) => { for (let i = 0; i < ((giveObj && giveObj[r]) || 0); i++) { flyImage('assets/hud/cardback.png', ax, ay, bx, by, d, { card: true, onlift: () => liftCard(aColor, r), onland: () => landCard(bColor, r) }); d += STAG; } });
+    RES.forEach((r) => { for (let i = 0; i < ((giveObj && giveObj[r]) || 0); i++) { flyImage((HUDP + 'cardback.png'), ax, ay, bx, by, d, { card: true, onlift: () => liftCard(aColor, r), onland: () => landCard(bColor, r) }); d += STAG; } });
     d += 340;   // brief pause, THEN the return cards come back (sequential, not simultaneous)
-    RES.forEach((r) => { for (let i = 0; i < ((wantObj && wantObj[r]) || 0); i++) { flyImage('assets/hud/cardback.png', bx, by, ax, ay, d, { card: true, onlift: () => liftCard(bColor, r), onland: () => landCard(aColor, r) }); d += STAG; } });
+    RES.forEach((r) => { for (let i = 0; i < ((wantObj && wantObj[r]) || 0); i++) { flyImage((HUDP + 'cardback.png'), bx, by, ax, ay, d, { card: true, onlift: () => liftCard(bColor, r), onland: () => landCard(aColor, r) }); d += STAG; } });
   }
   // a bank/port trade: the given resources fly to the bank (board centre), then one
   // comes back. Face-up, since a bank trade is open (your own cards at a known ratio).
@@ -1813,7 +1868,7 @@
     const cx = br.left + br.width / 2, cy = br.top + br.height / 2;
     const res = HUD.res || {}, ic = ASSETS.icons || {};
     // observers (covered) see face-down cards so the resource type stays secret; the trader sees them face-up
-    const img = (rr) => covered ? 'assets/hud/cardback.png' : (res[rr] || ic[rr]);
+    const img = (rr) => covered ? (HUDP + 'cardback.png') : (res[rr] || ic[rr]);
     const opt = covered ? { card: true } : {};
     const STAG = 120;
     playSound('trade', 0.5);
@@ -2295,7 +2350,7 @@
       <div class="tradesheet">
         <div class="tgrid">${cols}</div>
       </div>
-      <button class="tconfirm${total === need ? '' : ' hidden'}" onclick="CATAN.discSubmit()"><img src="assets/hud/confirm.png" alt="Confirm"></button>
+      <button class="tconfirm${total === need ? '' : ' hidden'}" onclick="CATAN.discSubmit()"><img src="${HUDP}confirm.png" alt="Confirm"></button>
     </div>`);
     $('overlay').classList.add('trademode');
     document.body.classList.add('trading');
@@ -2362,14 +2417,21 @@
         ${card('placeCity', b.placeCity, 'City', COST.city, p.citiesLeft)}
       </div>
       <div class="menubar">${handBar()}</div>
-      <button class="menuclose" onclick="CATAN.close()"><img src="assets/hud/decline.png" alt="Close"></button>
+      <button class="menuclose" onclick="CATAN.close()"><img src="${HUDP}decline.png" alt="Close"></button>
     </div>`);
   }
   // Cards screen — full-bleed, matching the original app (8267): a horizontal row
   // of parchment cards (composited faces: template + faded illustration), with the
   // title on the banner, the exact rules text, and the owned-count in the corner.
-  const DEV_TITLE = { knight: 'Knight', year_of_plenty: 'Year of Plenty', road_building: 'Road Building', monopoly: 'Monopoly', victory_point: 'Victory Point' };
-  const DEV_RULES = {
+  const DEV_WAS = { knight: 'Knight', year_of_plenty: 'Year of Plenty', road_building: 'Road Building', monopoly: 'Monopoly', victory_point: 'Victory Point' };
+  const DEV_TITLE = PHX ? { knight: 'Marine', year_of_plenty: 'Full Harbour', road_building: 'Road Builders', monopoly: 'Tyrian Purple', victory_point: 'Temple of Melqart' } : DEV_WAS;
+  const DEV_RULES = PHX ? {
+    knight: 'Move the Raider and steal a card.',
+    year_of_plenty: 'Take any two resources from the bank.',
+    road_building: 'Build two roads for free.',
+    monopoly: 'Name a resource: everyone gives you all of theirs.',
+    victory_point: 'One point. Kept secret until the end.',
+  } : {
     knight: 'When you play this Card, you move the Robber and steal a Resource from the owner of an adjacent Settlement or City.',
     year_of_plenty: 'When you play this Card, you can select 2 Resources of your choice from the bank.',
     road_building: 'When you play this Card, you can build 2 Roads free of charge.',
@@ -2394,9 +2456,9 @@
     const costRow = (c) => RES.filter((r) => c[r]).map((r) => `<span class="ci"><img src="${res[r] || ''}">${c[r]}</span>`).join('');
     let cards = `<div class="devcard2 buy${canBuy ? ' act' : ' dim'}" data-act="${canBuy ? 'buy' : ''}" style="background-image:url('${face.buy || ''}')" onclick="CATAN.devTap('${canBuy ? 'buy' : ''}')">
       ${canBuy && art.buy ? `<img class="dcolor" src="${art.buy}" alt="">` : ''}
-      <div class="dtext">Buy Development Card</div>
+      <div class="dtext">${PHX ? 'Buy a card' : 'Buy Development Card'}</div>
       <div class="dcost2">${costRow(COSTD)}</div>
-      <div class="dremain2">Dev. Cards remaining: ${state.devDeck.length}</div></div>`;
+      <div class="dremain2">${PHX ? `${state.devDeck.length} left in the deck` : `Dev. Cards remaining: ${state.devDeck.length}`}</div></div>`;
 
     // every card type, always shown; owned -> colour art overlay, count in the corner
     for (const c of ORDER) {
@@ -2409,7 +2471,7 @@
       cards += `<div class="devcard2${n > 0 ? '' : ' dim'}${tappable ? ' act' : ''}" data-act="${tap}" style="background-image:url('${face[c] || ''}')" onclick="CATAN.devTap('${tap}')">
         ${n > 0 && art[c] ? `<img class="dcolor" src="${art[c]}" alt="">` : ''}
         <div class="dtitle">${DEV_TITLE[c]}</div>
-        <div class="dtext">${DEV_RULES[c]}</div>
+        <div class="dtext">${DEV_RULES[c]}${PHX ? `<span class="dwas">was ${DEV_WAS[c]}</span>` : ''}</div>
         <div class="dcount">${n}</div></div>`;
     }
 
@@ -2419,8 +2481,8 @@
       <button class="devnav right" onclick="CATAN.devScroll(1)"><i></i></button>
       <div class="devbar">${handBar()}</div>
       ${view ? '<div class="devview">View only · play cards on your turn</div>' : ''}
-      <button class="devclose" onclick="CATAN.close()"><img src="assets/hud/decline.png" alt="Close"></button>
-      <button class="devok hidden" id="devok" data-act="" onclick="CATAN.devOk()"><img src="assets/hud/confirm.png" alt="Confirm"></button>
+      <button class="devclose" onclick="CATAN.close()"><img src="${HUDP}decline.png" alt="Close"></button>
+      <button class="devok hidden" id="devok" data-act="" onclick="CATAN.devOk()"><img src="${HUDP}confirm.png" alt="Confirm"></button>
     </div>`);
     $('overlay').classList.add('devmode');
     setTimeout(devFocus, 40);
@@ -2446,8 +2508,8 @@
     panel.innerHTML = `<div class="dcpanel">
       <div class="dcbanner">${DEV_TITLE[c]}</div>
       <div class="dcq">Would you like to play this Development Card now?</div>
-      <button class="dcbtn no" onclick="CATAN.devCancelPlay()"><img src="assets/hud/decline.png" alt="No"></button>
-      <button class="dcbtn yes" onclick="CATAN.dev('${c}')"><img src="assets/hud/confirm.png" alt="Yes"></button>
+      <button class="dcbtn no" onclick="CATAN.devCancelPlay()"><img src="${HUDP}decline.png" alt="No"></button>
+      <button class="dcbtn yes" onclick="CATAN.dev('${c}')"><img src="${HUDP}confirm.png" alt="Yes"></button>
     </div>`;
     full.appendChild(panel);
   }
@@ -2479,8 +2541,8 @@
     showFullMenu(`<div class="traderoot discard">
       <div class="ttitle2">Year of Plenty — take <span class="rpsn">${Math.max(0, 2 - total)}</span></div>
       <div class="tradesheet"><div class="tgrid">${cols}</div></div>
-      <button class="tclose" onclick="CATAN.yopCancel()"><img src="assets/hud/decline.png" alt="Cancel"></button>
-      <button class="tconfirm${total === 2 ? '' : ' hidden'}" onclick="CATAN.yopSubmit()"><img src="assets/hud/confirm.png" alt="Confirm"></button>
+      <button class="tclose" onclick="CATAN.yopCancel()"><img src="${HUDP}decline.png" alt="Cancel"></button>
+      <button class="tconfirm${total === 2 ? '' : ' hidden'}" onclick="CATAN.yopSubmit()"><img src="${HUDP}confirm.png" alt="Confirm"></button>
     </div>`);
     $('overlay').classList.add('trademode');
     document.body.classList.add('trading');
@@ -2796,8 +2858,8 @@
         <div class="ttargets">${targets}</div>
         <div class="tgrid">${cols}</div>
       </div>
-      <button class="tclose" onclick="CATAN.tradeClose()"><img src="assets/hud/decline.png" alt="Cancel"></button>
-      <button class="tconfirm${valid ? '' : ' hidden'}" onclick="CATAN.tradeConfirmTrade()"><img src="assets/hud/confirm.png" alt="Confirm"></button>
+      <button class="tclose" onclick="CATAN.tradeClose()"><img src="${HUDP}decline.png" alt="Cancel"></button>
+      <button class="tconfirm${valid ? '' : ' hidden'}" onclick="CATAN.tradeConfirmTrade()"><img src="${HUDP}confirm.png" alt="Confirm"></button>
     </div>`);
     $('overlay').classList.add('trademode');
     document.body.classList.add('trading');     // hide the in-game HUD so the board shows clean above the sheet
@@ -2917,9 +2979,9 @@
       <div class="tradesheet"><div class="tmsg hidden"></div><div class="tgrid">${cols}</div></div>
       <div class="trespbtns">
         <button class="tautodecline" onclick="CATAN.tradeAutoDecline()" title="Auto-decline every trade this turn"><img class="tadg" src="${(HUD.trade || {}).get || ''}" alt=""><img class="tadv" src="${(HUD.trade || {}).give || ''}" alt=""></button>
-        <button class="tclose" onclick="CATAN.tradeRespDecline()"><img src="assets/hud/decline.png" alt="Decline"></button>
+        <button class="tclose" onclick="CATAN.tradeRespDecline()"><img src="${HUDP}decline.png" alt="Decline"></button>
       </div>
-      <button class="tconfirm${valid ? '' : ' hidden'}" onclick="CATAN.tradeRespSend()"><img src="assets/hud/confirm.png" alt="Send"></button>
+      <button class="tconfirm${valid ? '' : ' hidden'}" onclick="CATAN.tradeRespSend()"><img src="${HUDP}confirm.png" alt="Send"></button>
     </div>`);
     $('overlay').classList.add('trademode');
     document.body.classList.add('trading');
@@ -2984,7 +3046,7 @@
     const tok = ++podTok, rows = finishOrder(state), w = state.players.find((p) => p.color === state.winner), dom = podDomination(rows);
     const src = seatAvatarSrc(w, state.players.indexOf(w)), wr = rows.find((r) => r.p.color === w.color);
     showOverlay(`<div class="winwrap podin${dom ? ' domination' : ''}">
-      <div class="winhead"><div class="winrays"></div><img class="crown" src="assets/hud/crown.png" alt="">
+      <div class="winhead"><div class="winrays"></div><img class="crown" src="${HUDP}crown.png" alt="">
         <div class="winava" style="background:${PCOLOR[w.color]}">${src ? `<img src="${src}" alt="">` : ''}</div></div>
       <h2>${victoryTitle()}</h2><div class="podinsub">${wr ? wr.vp : ''} VP</div>
       ${dom ? '<div class="dombadge">DOMINATION<span>every rival held under 10</span></div>' : ''}
@@ -3044,7 +3106,7 @@
       const r = top[ri]; if (!r) return '';
       const p = r.p, c = p.color, me = online && c === myColor, first = ri === 0;
       return `<div class="pslot${first ? ' p1' : ''}" style="left:${X[k]}px">
-        ${me ? '<span class="pyou">YOU</span>' : ''}${first ? '<img class="pcrown" src="assets/hud/crown.png" alt="">' : ''}
+        ${me ? '<span class="pyou">YOU</span>' : ''}${first ? '<img class="pcrown" src="' + HUDP + 'crown.png" alt="">' : ''}
         <div class="ptile" data-pc="${c}" onclick="CATAN.podPick('${c}')">${podFace(p, 'pface')}<span class="pnm">${escapeHtml(p.name)}</span></div>
           <span class="pmk" data-mk="${c}"></span></div>
         <div class="pstep" style="height:${stepH[ri]}px"><span class="prk">${ordinal(ri + 1)}</span>${c === quit ? '<span class="pquit">🚪 quit</span>' : ''}<b class="pstvp">${r.vp}<small>VP</small></b><span class="pbks">${podBits(c)}</span></div>
@@ -3158,7 +3220,7 @@
         return podVoteBox(rm, 'No rematch', `<span class="pnomsg">${msg}</span>`) + icons() + exitI;
       }
     }
-    return `<button class="btn pb grow" onclick="CATAN.rmPropose()">${POD_ICO.re}Rematch</button>` + gg + full() + lobby(PRACTICE.on ? 'Back' : 'Lobby');
+    return `<button class="btn pb grow" onclick="CATAN.rmPropose()">${POD_ICO.re}${PHX ? 'Sail again' : 'Rematch'}</button>` + gg + full() + lobby(PRACTICE.on ? 'Back' : 'Lobby');
   }
   function podAskHTML() {   // v-NEXT: the question moved into the strip's vote box (kept as a no-op for the refresh)
     return '';
@@ -3202,7 +3264,7 @@
     const btns = ARCHIVE ? `<button class="btn full" onclick="CATAN.closePast()">Back to stats</button>` : myColor ? `<button class="btn wood full" onclick="CATAN.leaveEnded()">${fin ? 'Back to lobby' : 'Step away · come back later'}</button>`
       : `<button class="btn full" onclick="CATAN.confirmExit()">Back to lobby</button>`;
     showOverlay(`<div class="winwrap${fin ? ' cupfinal' : ''}">
-      <div class="winhead"><div class="winrays"></div><img class="crown" src="assets/hud/crown.png" alt="">
+      <div class="winhead"><div class="winrays"></div><img class="crown" src="${HUDP}crown.png" alt="">
         <div class="winava" style="background:${PCOLOR[hero.color]}">${src ? `<img src="${src}" alt="">` : ''}</div>${fin ? '<span class="cuptrophy">🏆</span>' : ''}</div>
       <h2>${title}</h2>${sub}${ARCHIVE ? `<div class="pastnote">📅 Final board · ${pastWhen()}</div>` : ''}${state.friendly ? '<div class="quitnote">🤝 Friendly tournament: not recorded in Stats.</div>' : ''}${quitNoteHTML()}
       ${myColor ? `<div id="rmpanel">${rematchPanelHTML()}</div>` : ''}
@@ -3226,7 +3288,7 @@
       const star = Math.random() < 0.55;
       const c = document.createElement(star ? 'img' : 'i');
       c.className = 'confetti' + (star ? ' star' : '');
-      if (star) { c.src = 'assets/hud/star.png'; const sz = rnd(12, 22).toFixed(0); c.style.width = sz + 'px'; c.style.height = sz + 'px'; }
+      if (star) { c.src = (HUDP + 'star.png'); const sz = rnd(12, 22).toFixed(0); c.style.width = sz + 'px'; c.style.height = sz + 'px'; }
       else { c.style.background = colors[(Math.random() * colors.length) | 0]; c.style.width = rnd(6, 11).toFixed(0) + 'px'; c.style.height = rnd(8, 15).toFixed(0) + 'px'; if (Math.random() < 0.45) c.style.borderRadius = '50%'; }
       c.style.left = rnd(0, 100).toFixed(1) + 'vw';
       c.style.setProperty('--sway', rnd(-70, 70).toFixed(0) + 'px');
@@ -4115,6 +4177,8 @@
   const PRACTICE_BOTS = [{ name: 'Zaatar', id: 'bot-zaatar' }, { name: 'Kibbeh', id: 'bot-kibbeh' }, { name: 'Tabbouleh', id: 'bot-tabbouleh' }, { name: 'Hummus', id: 'bot-hummus' }, { name: 'Fattoush', id: 'bot-fattoush' }];   // v-NEXT: 4 by default, 5 or 6 to try the bigger table   // v249: three, so all four corners are in use
   const PRACTICE_SAY = { robbed: ['sorry habibi', 'haha', 'tfeh'], won: ['yalla', 'fayyish'], seven: ['wleeee', 'ma32oul?!'], offer: ['yalla trade?', 'good deal habibi', 'anyone?'] };
   function practiceAllowed() { return !!(AUTH.me && /^test2?$/i.test(String(AUTH.me.name || '').trim())); }
+  // the Phoenicia look (test switch): the same test logins; a phone that has it on goes back to classic when anyone else signs in
+  const phxAllowed = () => practiceAllowed();
   function practiceRoomCode() { return 'P' + String((AUTH.me && AUTH.me.id) || 'x').replace(/[^A-Za-z0-9]/g, '').slice(0, 10); }
   function isBot(color) { return PRACTICE.on && PRACTICE.bots.indexOf(color) >= 0; }
   const BOT_PIPS = (t) => (t ? 6 - Math.abs(7 - t) : 0);
@@ -4940,7 +5004,7 @@
       }
       if (!rpsLocal.winShown[wk]) {
         rpsLocal.winShown[wk] = now;
-        playSound('win', 0.7);
+        playSound(FIRST_SND, 0.7);
         setTimeout(() => {
           rpsLocal.winShown[wk] = 'gone'; rpsBoardClear(); rpsBanner = null; rpsLocal.key = null;
           ui.spinning = false; afterAction(); render();   // setup begins at the winner's corner
@@ -5937,7 +6001,7 @@
   function victoryTitle() {
     const w = escapeHtml(nameOf(state.winner));
     if (state.quitBy && state.qv && !(state.qv.done && state.qv.count)) return state.qv.done ? 'Game not counted' : 'Game ended early';
-    return `${w} wins!`;
+    return PHX ? `${w} takes the Throne` : `${w} wins!`;
   }
   function quitNoteHTML() {
     const q = state && state.quitBy; if (!q) return '';
@@ -6070,13 +6134,13 @@
     // build/trade/end only on your turn's main phase; Cards any time during play (view-only off-turn)
     const canAct = state.phase === 'play' && state.turnPhase === 'main' && isMyTurn();
     const hasHand = state.phase === 'play' && (!online || !!myColor);
-    let html = `<button class="radbtn center" onclick="CATAN.closeRadial()"><img src="assets/hud/radial/close.png" alt="close"></button>`;
+    let html = `<button class="radbtn center" onclick="CATAN.closeRadial()"><img src="${HUDP}radial/close.png" alt="close"></button>`;
     if (hasHand) {
       [{ k: 'build', label: 'Build', x: 0, y: -R, on: canAct },
        { k: 'trade', label: 'Trade', x: R, y: 0, on: canAct },
        { k: 'end', label: 'End turn', x: 0, y: R, on: canAct },
        { k: 'dev', label: 'Cards', x: -R, y: 0, on: true }].forEach((it) => {
-        html += `<button class="radbtn${it.on ? '' : ' off'}" style="--x:${it.x}px;--y:${it.y}px" onclick="CATAN.radial('${it.k}')"><img src="assets/hud/radial/${it.k}.png" alt="${it.label}"></button>`;
+        html += `<button class="radbtn${it.on ? '' : ' off'}" style="--x:${it.x}px;--y:${it.y}px" onclick="CATAN.radial('${it.k}')"><img src="${HUDP}radial/${it.k}.png" alt="${it.label}"></button>`;
       });
     }
     const utils = [{ k: 'settings', label: 'Settings', x: -167, y: -83, click: 'CATAN.closeRadial();CATAN.openSettings()' }];
@@ -8480,6 +8544,7 @@
   function showLobby() {
     if (window.catanUpdatePending && !NET.started && !LOBBY.table) { window.catanUpdatePending = false; location.reload(); return; }   // a new build arrived mid-game: take it now
     if (!AUTH.me) { showIdentity(); return; }
+    if (PHX && !phxAllowed()) { phxSet(false); return; }   // Phoenicia look is for the test logins only
     exitGameUI();      // clear any lingering game layer before the lobby paints
     lobbyShell();      // build the frame (title + footer + empty dyn slot) once
     LOBBY.join();
@@ -8530,16 +8595,28 @@
         <button class="btn wood" onclick="CATAN.saveName()">Save</button>
       </div>
       <div id="profErr" class="auerr"></div>
-      <label class="proflbl">Preferred color</label>
+      <label class="proflbl">${PHX ? 'Your House' : 'Preferred color'}</label>
       <div class="prefrow">
-        ${SEAT_COLORS.map((c) => `<button class="prefsw${AUTH.me.prefColor === c ? ' on' : ''}" style="background:${PCOLOR[c]}" onclick="CATAN.setPrefColor('${c}')" aria-label="${c}"></button>`).join('')}
+        ${SEAT_COLORS.map((c) => `<button class="prefsw${AUTH.me.prefColor === c ? ' on' : ''}" style="background:${PCOLOR[c]}" onclick="CATAN.setPrefColor('${c}')" aria-label="${PHX ? HOUSE[c] : c}">${PHX ? `<img src="${crestSrc(c)}" alt="">` : ''}</button>`).join('')}
         <button class="prefnone${!AUTH.me.prefColor ? ' on' : ''}" onclick="CATAN.setPrefColor(null)">No preference</button>
       </div>
+      ${PHX && AUTH.me.prefColor ? `<span class="prefhouse">House ${HOUSE[AUTH.me.prefColor]}</span>` : ''}
+      ${phxAllowed() || PHX ? `<div class="setrow phxrow"><span class="setlbl">Phoenicia look<span class="phxsub">Test only. New art, sounds and names on this phone.</span></span><button class="swtch${PHX ? ' on' : ''}" role="switch" aria-checked="${PHX}" onclick="CATAN.phxToggle()"><span class="knob"></span></button></div>` : ''}
       <button class="btn wood full" onclick="CATAN.manageQuick('profile')">💬 Quick messages</button>
       <button class="btn wood full" data-nav="changepin">🔒 Change PIN</button>
       <button class="btn ghost full" data-nav="logout">Switch player</button>`);
   }
   window.CATAN.manageProfile = () => manageProfile();
+  // Phoenicia look: saved on this phone only; the art set is picked as the app starts, so it reloads (never at a table)
+  function phxSet(on) {
+    try { if (on) localStorage.setItem('catanPhx', '1'); else localStorage.removeItem('catanPhx'); } catch (_) { }
+    location.reload();
+  }
+  window.CATAN.phxToggle = () => {
+    if (window.catanBusy && window.catanBusy()) { toast('Leave the table first'); return; }
+    if (!PHX && !phxAllowed()) return;
+    phxSet(!PHX);
+  };
   window.CATAN.setPrefColor = async (c) => {
     const r = await AUTH.setPrefColor(c);
     if (r && r.ok) { LOBBY.track(); manageProfile(); }   // re-track so the lobby/table sees the new preference
