@@ -86,6 +86,14 @@ headings, the system font for body text and numbers.
   `portraits/candidates/` (codes A1-A24, M1-M36), prompts and sheet-to-code mapping in `portrait-prompts.md`.
   The new portraits wear no player colour: the colour moves to the ring and the House crest. Waiting for
   Karim's pick. Boards: `cd screens/src && python3 mk_boards.py`, then `gen.py s5.tpl` / `s6.tpl` as below.
+- Portrait picker (mocked 2026-12-19, boards 7-9, renders `screens/7-profile.jpg`, `8-picker-ancient.jpg`,
+  `9-picker-today.jpg`): all 60 portraits on offer. Profile: portrait or your own photo, nickname, and "Your House"
+  (replaces today's preferred colour; Tylos purple, Carthage black). The picker has two tabs: Ancient, grouped by
+  House (each House's own two plus the peoples it traded with: Tylos with Babylon, Saba, Qedar; Tyre with Damascus,
+  Tartessos; Sidon with Cyprus; Byblos with Egypt, Kush; Arwad with Assyria; Carthage with Libya, the Garamantes,
+  Sardinia) and Today, grouped by region; chips jump to a section. Any face sits in any House: the ring and crest
+  take the House colour, so the grouping is only for browsing. New players start with a random portrait, and
+  computer players draw from the pool without repeating a face at the table. Source: `screens/src/mk_picker.py`.
 - Rebuild a render: `cd screens/src && python3 gen.py s3.tpl Phoenicia-3-Table 390 844 "title"`, then
   `node shot.js $PWD/preview/Phoenicia-3-Table.html 390 844 out.png` (needs `project/` and `preview/` folders
   next to it; `gen.py` also writes the canvas file with the canvas's own image links).
