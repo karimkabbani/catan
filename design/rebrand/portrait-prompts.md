@@ -3,7 +3,7 @@
 24 candidate portraits for Phoenicia, to pick from: 12 ancient (the Phoenician world, two per House, one
 woman and one man each) and 12 modern (the Arab world today, game-night clothes). Six ChatGPT sheets of four,
 all in one ChatGPT chat so the style holds. Save the sheets to Drive `02 Projects/catan/rebrand-art/portraits/`
-as `ancient-1.png` … `ancient-3.png`, `modern-1.png` … `modern-3.png`.
+by sheet number: `sheet-01.png` … `sheet-15.png` (Sheet 2 = the version with the redone glassmaker). Folder id 1OiGloyuPhV6q0hqevWYUFa0E3DjlWYkC.
 
 Why these rules:
 - No player colour in the clothes: the player colour moves to the ring and House crest around the face, so
