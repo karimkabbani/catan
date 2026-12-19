@@ -294,6 +294,23 @@ Win:
 
 About 230 credits. Picks save to collection `picks4`; the page lists the four open rows first.
 
+Round-4 result (picks4, 2026-12-19): kept **Win I** (music tool, 9.2 s: a soft 3 s roll, then the fanfare) and the
+levelled **Brick E2** and **Nudge E2**. All three saved under the game's file names. The win sound also plays when the
+first player is chosen; at 9 s it will run on into the first turn, so that moment probably wants a short cut of the
+same take (the fanfare burst only, about 3 s). Decide when the sounds are wired into the app.
+
+City note: "they need to be a little bit higher, and maybe with some background wind indicating altitude... like wind,
+not brown noises."
+
+## Effects, round 5 (2026-12-19)
+
+City only. The round-4 double strikes raised 3 semitones (E: 5) with `rubberband` so the timing stays the same, and a
+wind bed underneath (`sound/bellwind.py`): "Steady high-altitude wind blowing past the top of a stone bell tower: airy
+and breathy with a soft, high whistle, light and open, no low rumble, no storm, no birds, no other sounds." (4 s, three
+takes; A and C used). The wind is high-passed at 350 Hz twice so it reads as air rather than rumble, starts 0.25 s
+before the first strike and sits 18 dB under the bell (G: 12 dB, F: none). Centres now 1.0 to 1.45 kHz (today's 0.96).
+About 20 credits. Picks save to collection `picks5`.
+
 ## Parked (Karim: "not now", 2026-12-19)
 
 - **Music ducking under voice chat:** when anyone talks (the speaking-glow loop already reads LiveKit audio levels
