@@ -269,7 +269,8 @@ regenerated sheet with a different layout needs its boxes checked.
 ## Still to do before a store release
 
 - Wire the set into `prototype/` (`window.CATAN_ASSETS` in `index.html`) and check it on phones.
-- Replace the rest of the ripped material: sounds and music, the Fertigo font (the in-game mock uses Cinzel). The
+- Replace the rest of the ripped material: sounds and music (brief and prompts in `sound-prompts.md`: ElevenLabs
+  for the 16 effects, ElevenLabs Music or Suno for the 3 tracks, same file names), the Fertigo font (the in-game mock uses Cinzel). The
   game-screen art is done (`hud/`, board 13); the panels' brown wood washes become navy when the theme is wired
   (`patch_phx.py` maps them).
 - The name, app icon, wordmark and screen mocks are done (above); the trademark search and IP lawyer check are still to do.
