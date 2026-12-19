@@ -38,6 +38,12 @@ Bahrain islands Tyros and Arados) has them coming from the Gulf, so the name cov
   game was never registered (no Rio Grande, JKLM or Lehmann marks), Phoenician Entertainment's marks are all dead,
   and nothing in class 28 is live. "Houses of the Sea": no marks at all. Still needed: the US 99844327 goods
   list, the Gulf and Lebanon (not in TMview), App Store and Play names, and the lawyer.
+- WIPO Global Brand Database (2026-12-19, Karim's export, 101 marks with the word "phoenicia", all offices): the
+  only live mark in classes 9, 28 or 41 in the Arab world is "PHOENICIA CONSEIL & FORMATION" in Morocco
+  (consulting and training). The rest there are tobacco (UAE, Egypt, Jordan) and the Beirut hotel group Phoenicia
+  International Hotels and Resorts (hotel classes in Kuwait, Qatar, Oman, Jordan, Egypt, Tunisia, Sudan, the EU
+  and UK). Nothing in Saudi Arabia or Lebanon, which this database may not cover. Ask the lawyer whether the
+  hotel group could claim a well-known mark across classes.
 - Houses: "House Tyre" etc. is a centuries-old naming habit (House of Saud) and safe. Keep clear of Game of
   Thrones' look: no dragons, no sword throne, don't call the crests "sigils", no slogans that play on the show.
 
