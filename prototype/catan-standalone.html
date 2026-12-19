@@ -2520,6 +2520,48 @@
   .prefsw{ position:relative; }
   .prefsw img{ position:absolute; inset:3px; width:calc(100% - 6px); height:calc(100% - 6px); object-fit:contain; filter:drop-shadow(0 1px 2px rgba(0,0,0,.6)); pointer-events:none; }
   .prefhouse{ display:block; margin-top:6px; font-size:12px; color:var(--muted); }
+  /* portraits: Profile says which one you are; the picker (Profile > Choose a portrait) is the rebrand canvas's board 8-9 */
+  .profwho{ font-family:var(--serif); font-size:14px; color:var(--gold); margin-top:-2px; }
+  .profhbtns{ flex-wrap:wrap; justify-content:center; }
+  .profhbtns .btn{ padding:10px 14px; font-size:14px; }
+  .t-card.ppcard{ transform:none !important; }   /* fitTitle would shrink it around its centre, leaving a gap above the list */
+  .pptop{ display:flex; align-items:center; gap:16px; margin:2px 4px 14px; }
+  .ppme{ position:relative; flex:none; width:96px; height:96px; border-radius:50%; border:4px solid var(--ring); line-height:0;
+    box-shadow:0 0 0 2px var(--gold-edge), 0 4px 14px rgba(0,0,0,.5); }
+  .ppme > img{ width:100%; height:100%; border-radius:50%; object-fit:cover; display:block; }
+  .ppme .face.lg{ width:100%; height:100%; border:0; }
+  .ppcrest{ position:absolute; right:-12px; bottom:-8px; width:42px; height:42px; object-fit:contain; filter:drop-shadow(0 2px 3px rgba(0,0,0,.7)); }
+  .ppwho{ min-width:0; display:flex; flex-direction:column; gap:3px; text-align:left; }
+  .ppwho b{ font-family:var(--serif); color:var(--gold); font-size:15px; }
+  .ppwho span{ font-size:17px; color:var(--ink); font-weight:700; }
+  .ppwho small{ font-size:12px; color:var(--muted); line-height:1.35; }
+  .ppseg{ display:flex; background:rgba(0,0,0,.3); border:1px solid var(--gold-edge); border-radius:999px; padding:3px; margin:0 0 10px; }
+  .ppseg button{ flex:1; border:0; background:none; color:var(--muted); font:700 15px var(--serif); padding:9px 6px; border-radius:999px; cursor:pointer; }
+  .ppseg button.on{ background:linear-gradient(180deg,var(--gold),var(--gold-edge)); color:#1a1204; }
+  .ppseg small{ font-family:-apple-system,Roboto,sans-serif; font-size:12px; opacity:.8; margin-left:4px; }
+  .ppchips{ display:flex; gap:6px; overflow-x:auto; padding:2px 0 8px; scrollbar-width:none; }
+  .ppchips::-webkit-scrollbar{ display:none; }
+  .ppchip{ flex:none; display:flex; align-items:center; gap:5px; border:1px solid var(--gold-edge); background:rgba(11,26,54,.75); color:var(--ink);
+    border-radius:999px; padding:7px 12px; font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap; font-family:inherit; }
+  .ppchip img{ width:20px; height:20px; object-fit:contain; }
+  .ppsec{ margin-top:12px; scroll-margin-top:10px; }
+  .pphead{ display:flex; align-items:center; gap:9px; padding:4px 0 6px; border-bottom:1px solid rgba(181,140,58,.45); margin-bottom:10px; text-align:left; }
+  .pphead img{ width:32px; height:32px; object-fit:contain; }
+  .pphead b{ display:block; font-family:var(--serif); color:var(--gold); font-size:15px; }
+  .pphead span{ display:block; font-size:12px; color:var(--muted); }
+  .ppgrid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(84px,1fr)); gap:12px 6px; }
+  .ppcell{ display:flex; flex-direction:column; align-items:center; gap:3px; border:0; background:none; color:var(--ink); padding:2px; cursor:pointer;
+    font-family:inherit; min-width:0; -webkit-tap-highlight-color:transparent; }
+  .ppface{ position:relative; width:72px; height:72px; border-radius:50%; border:2px solid rgba(181,140,58,.6); line-height:0; }
+  .ppface img{ width:100%; height:100%; border-radius:50%; object-fit:cover; }
+  .ppcell.on .ppface{ border:3px solid var(--gold); box-shadow:0 0 0 2px #0b1a36, 0 0 14px rgba(226,189,94,.75); }
+  .ppcheck{ position:absolute; right:-4px; bottom:-4px; width:24px; height:24px; border-radius:50%; background:var(--gold); color:#1a1204;
+    font:900 14px/20px -apple-system,Roboto,sans-serif; font-style:normal; text-align:center; border:2px solid #0b1a36; }
+  .ppl1{ font-size:12px; font-weight:700; line-height:1.2; text-align:center; }
+  .ppl2{ font-size:11px; color:var(--muted); line-height:1.2; text-align:center; }
+  .ppbar{ position:sticky; bottom:-8px; z-index:2; margin:14px -18px 0; padding:14px 18px 10px;
+    background:linear-gradient(180deg, rgba(11,26,54,0), rgba(11,26,54,.96) 26%); }
+  .pplink{ margin:2px 0 0; padding:4px 0; text-align:left; font-size:13px; }
 </style>
 <script>
   /* Phoenicia look, a per-phone switch only test logins can turn on (Profile, "Phoenicia look"). Off = nothing changes.
@@ -2655,7 +2697,7 @@
         ports:  { '3:1': P + 'ports/any.png', brick: P + 'ports/brick.png', wood: P + 'ports/wood.png', sheep: P + 'ports/sheep.png', wheat: P + 'ports/wheat.png', ore: P + 'ports/ore.png', bridge: P + 'ports/pier.png' },
         pieces: ph,
         roads: pr,
-        avatars: ['A18', 'A5', 'A8', 'A9', 'M5', 'A23'].map(function (a) { return P + 'avatars/' + a + '.png'; }),
+        avatars: ['A18', 'A5', 'A8', 'A9', 'M5', 'A23'].map(function (a) { return P + 'portraits/' + a + '.webp'; }),
         robber: P + 'robber/robber.png',
         robberBody: P + 'robber/robber-body.png',
         logo:   P + 'ui/lockup-gold.png',
@@ -2719,7 +2761,7 @@
     new MutationObserver((recs) => { for (const r of recs) { if (r.type === 'characterData') phxNode(r.target); else r.addedNodes.forEach(phxNode); } })
       .observe(document.body, { childList: true, subtree: true, characterData: true });
   }
-  const APP_VERSION = 'v277';   // shown in the corner so you can confirm the live build (bump with the SW version)
+  const APP_VERSION = 'v278';   // shown in the corner so you can confirm the live build (bump with the SW version)
   let ARCHIVE = null;   // { at } while a past game (Stats → Recent games) is on screen: read-only, nothing is written
   const RES = ['brick', 'wood', 'sheep', 'wheat', 'ore'];
   const ICON = { brick: '🧱', wood: '🪵', sheep: '🐑', wheat: '🌾', ore: '🪨' };
@@ -2766,6 +2808,37 @@
   const PINK = { red: '#fff', blue: '#fff', green: '#fff', yellow: '#23303c', purple: '#fff', black: '#fff' };
   const HOUSE = { red: 'Tyre', blue: 'Sidon', green: 'Byblos', yellow: 'Arwad', purple: 'Tylos', black: 'Carthage' };   // Phoenicia: a House per colour
   const crestSrc = (c) => 'phx/crests/' + String(HOUSE[c] || '').toLowerCase() + '.png';
+  // Phoenicia portraits: 60 faces (design/rebrand/portraits), chosen in Profile. Ancient grouped by House with the peoples
+  // it traded with (any face sits in any House: only the ring and crest follow your House), Today grouped by region.
+  const PORTRAITS_ANCIENT = [
+    ['Tylos', 'with Babylon and Arabia', [['A1', 'Pearl diver', 'Tylos'], ['A2', 'Pearl merchant', 'Tylos'], ['A16', 'Astronomer', 'Babylon'], ['A13', 'Incense trader', 'Saba'], ['A24', 'Caravan chief', 'Qedar']]],
+    ['Tyre', 'with Damascus and Tartessos', [['A3', 'Dye master', 'Tyre'], ['A4', 'Sailor', 'Tyre'], ['A18', 'Horse trader', 'Damascus'], ['A20', 'Silver miner', 'Tartessos']]],
+    ['Sidon', 'with Cyprus', [['A5', 'Glassmaker', 'Sidon'], ['A6', 'Harbour master', 'Sidon'], ['A17', 'Potter', 'Cyprus']]],
+    ['Byblos', 'with Egypt and Kush', [['A7', 'Scribe', 'Byblos'], ['A8', 'Shipwright', 'Byblos'], ['A15', 'Healer', 'Egypt'], ['A14', 'Gold trader', 'Kush']]],
+    ['Arwad', 'with Assyria', [['A9', 'Captain', 'Arwad'], ['A10', 'Navigator', 'Arwad'], ['A22', 'Envoy', 'Assyria']]],
+    ['Carthage', 'with Libya, the Sahara and Sardinia', [['A11', 'Queen', 'Carthage'], ['A12', 'Trader', 'Carthage'], ['A19', 'Elder', 'Libya'], ['A21', 'Oasis trader', 'the Garamantes'], ['A23', 'Weaver', 'Sardinia']]],
+  ];
+  const PORTRAITS_TODAY = [
+    ['Levant', [['M1', 'Beirut'], ['M2', 'Byblos'], ['M21', 'Mount Lebanon'], ['M22', 'Lebanon'], ['M27', 'Bourj Hammoud'], ['M24', 'Damascus'], ['M10', 'Aleppo'], ['M23', 'Palestine'], ['M9', 'Amman'], ['M28', 'Jordan']]],
+    ['Gulf and Arabia', [['M13', 'Riyadh'], ['M14', 'Diriyah'], ['M15', 'Jeddah'], ['M5', 'Manama'], ['M6', 'The Gulf'], ['M16', 'Emirates'], ['M20', 'Kuwait'], ['M17', 'Muscat'], ['M18', "Sana'a"], ['M19', 'Hadramawt']]],
+    ['Iraq and Kurdistan', [['M25', 'Iraq'], ['M11', 'Baghdad'], ['M26', 'Kurdistan']]],
+    ['Nile', [['M3', 'Cairo'], ['M4', 'Cairo'], ['M30', 'Alexandria'], ['M29', 'Upper Egypt'], ['M32', 'Aswan'], ['M31', 'Khartoum'], ['M8', 'Sudan']]],
+    ['Maghreb', [['M7', 'Morocco'], ['M33', 'Fes'], ['M34', 'Atlas'], ['M35', 'Algiers'], ['M12', 'Tunis'], ['M36', 'Sahara']]],
+  ];
+  const PORTRAIT_INFO = {};   // code -> how the Profile describes it
+  PORTRAITS_ANCIENT.forEach(([, , ppl]) => ppl.forEach(([c, role, place]) => { PORTRAIT_INFO[c] = `The ${role.toLowerCase()} of ${place}`; }));
+  PORTRAITS_TODAY.forEach(([, ppl]) => ppl.forEach(([c, place]) => { PORTRAIT_INFO[c] = `From ${place}`; }));
+  const PORTRAIT_CODES = Object.keys(PORTRAIT_INFO);
+  const portraitSrc = (c) => 'phx/portraits/' + c + '.webp';
+  const portraitCode = (a) => { const m = /^phx\/portraits\/([AM]\d{1,2})\.webp$/.exec(a || ''); return m && PORTRAIT_INFO[m[1]] ? m[1] : null; };
+  // the computer players' faces (Phoenicia): drawn from the 60, never two alike at a table, never yours, never a default face
+  const PHX_BOT_POOL = PORTRAIT_CODES.slice();   // shuffled once per launch
+  for (let i = PHX_BOT_POOL.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [PHX_BOT_POOL[i], PHX_BOT_POOL[j]] = [PHX_BOT_POOL[j], PHX_BOT_POOL[i]]; }
+  function botFace(i) {
+    if (!PHX) return (ASSETS.avatars && ASSETS.avatars[i + 1]) || null;
+    const skip = new Set((ASSETS.avatars || []).map(portraitCode)); skip.add(portraitCode(AUTH && AUTH.me && AUTH.me.avatar));
+    return portraitSrc(PHX_BOT_POOL.filter((c) => !skip.has(c))[i]);
+  }
   function hexA(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`; }
 
   // ---- sound (Web Audio: overlapping SFX + iOS unlock-on-first-tap) ----------
@@ -2954,9 +3027,11 @@
   // seat metadata for the current online game ([{color,name,avatar,...}]); null offline.
   // Lets the board/corners use each player's uploaded photo, falling back to the seat asset.
   let gameSeats = null;
+  const seatAvOk = new Set();   // avatars already checked by safeImg (a photo is ~90 KB: check each one once)
   function seatAvatarSrc(player, i) {
-    const s = gameSeats && player && gameSeats.find((g) => g.color === player.color);
-    return (s && s.avatar) || (ASSETS.avatars && ASSETS.avatars[i]) || '';
+    const s = gameSeats && player && gameSeats.find((g) => g.color === player.color), a = s && s.avatar;
+    const ok = !!a && (seatAvOk.has(a) || (!!safeImg(a) && !!seatAvOk.add(a)));
+    return (ok && a) || (ASSETS.avatars && ASSETS.avatars[i]) || '';
   }
   let animateDice = false;   // set true on a roll, consumed by dice()
   let justPlaced = null;     // {kind:'v'|'e', id} of the most recent placement, for pop-in
@@ -6025,7 +6100,7 @@
   }
   function escapeHtml(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
   // a photo must be an image we serve or an uploaded image (anything else could smuggle markup in)
-  function safeImg(u) { return typeof u === 'string' && (/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(u) || /^assets\/[\w\-./]+$/.test(u)) ? u : null; }
+  function safeImg(u) { return typeof u === 'string' && (/^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(u) || /^assets\/[\w\-./]+$/.test(u) || !!portraitCode(u)) ? u : null; }
   function safeCode(c) { return typeof c === 'string' && /^[A-Z0-9]{4,6}$/.test(c); }
   // a player's round face: their uploaded photo if any, else their initial on a tinted disc
   function faceHTML(name, dataUrl, extra) {
@@ -7094,7 +7169,7 @@
     const pref = (LOBBY.myPref && LOBBY.myPref()) || 'red';
     const cols = SEAT_COLORS.filter((c) => c !== pref);
     return [{ color: pref, playerId: AUTH.me.id, name: AUTH.me.name, avatar: AUTH.me.avatar || null }]
-      .concat(PRACTICE_BOTS.slice(0, practiceN() - 1).map((b, i) => ({ color: cols[i], playerId: b.id, name: b.name, avatar: null })));
+      .concat(PRACTICE_BOTS.slice(0, practiceN() - 1).map((b, i) => ({ color: cols[i], playerId: b.id, name: b.name, avatar: PHX ? botFace(i) : null })));
   }
   function practiceStart(mid, quiet) {
     if (!practiceAllowed()) return;
@@ -7133,10 +7208,11 @@
   const PRACTICE_LINES = ['Yalla, roll the dice!', 'Who has wheat?', 'No way, again a seven?', 'I need brick, anyone?', 'Nice move, habibi.', 'Come on, hurry up!', 'I am going for longest road.', 'Do not put the robber on me!'];
   function practiceCam(i) {
     const c = document.createElement('canvas'); c.width = 240; c.height = 280;
-    const g = c.getContext('2d'), img = new Image(); img.src = (ASSETS.avatars && ASSETS.avatars[i + 1]) || '';
+    const g = c.getContext('2d'), img = new Image(); let src = botFace(i) || ''; img.src = src;
     const t0 = Math.random() * 1000;
     const draw = () => {
       const t = (performance.now() + t0) / 1000;
+      if (PHX) { const s2 = botFace(i) || ''; if (s2 !== src) { src = s2; img.src = s2; } }
       g.fillStyle = ['#4b5d6e', '#5e4b3c'][i % 2]; g.fillRect(0, 0, 240, 280);
       if (img.complete && img.naturalWidth) {
         const s = 1.08 + Math.sin(t * 0.7) * 0.02, w = 240 * s, h = 280 * s;
@@ -7192,7 +7268,7 @@
       + `<span class="vpic vseat" data-vid="${AUTH.me.id}">${faceHTML(AUTH.me.name, AUTH.me.avatar, 'xl')}</span>`
       + `${lvNameRow(AUTH.me.id, escapeHtml(AUTH.me.name) + ' (you)')}${!LIVE.room && voiceOn() ? '<span class="lvhint">connecting the call…</span>' : ''}</div>`;
     const bots = seats.slice(1).map((b, i) => `<div class="lvseat"><span class="lvcd" style="background:${PCOLOR[b.color]}"></span>`
-      + `<span class="vpic vseat" data-vid="${b.playerId}"${LIVE.room ? ` onclick="event.stopPropagation();CATAN.voiceWho('${b.playerId}',this)"` : ''}>${faceHTML(b.name, (ASSETS.avatars && ASSETS.avatars[i + 1]) || null, 'xl')}</span>${lvNameRow(b.playerId, escapeHtml(b.name))}${voiceTag(b.playerId)}<span class="lvhint">computer${LIVE.room ? ' · tap to mute' : ''}</span></div>`).join('');
+      + `<span class="vpic vseat" data-vid="${b.playerId}"${LIVE.room ? ` onclick="event.stopPropagation();CATAN.voiceWho('${b.playerId}',this)"` : ''}>${faceHTML(b.name, botFace(i), 'xl')}</span>${lvNameRow(b.playerId, escapeHtml(b.name))}${voiceTag(b.playerId)}<span class="lvhint">computer${LIVE.room ? ' · tap to mute' : ''}</span></div>`).join('');
     const pn = practiceN();
     return `<div class="lvsect">🧪 PRACTICE TABLE · ONLY YOU SEE THIS</div>
       <div class="seg lvseg" style="margin:0 0 10px">${[4, 5, 6].map((k) => `<button class="${pn === k ? 'on' : ''}" onclick="CATAN.practiceN(${k})">${k} players</button>`).join('')}</div>
@@ -10861,7 +10937,7 @@
     // the chat tab only re-renders when its join strip changes (a rebuild would steal the keyboard)
     const g = LV.tab === 'chat' && lvGathering()[0];
     const live = LV.tab === 'chat' ? [LOBBY.table, g ? g.code + ':' + g.ready.length : '']
-      : all.map((p) => p.id + ':' + (p.table || '') + ':' + pmode(p) + ':' + p.name + ':' + (p.readyAt || 0) + ':' + (p.target || '') + ':' + (p.ws || '') + ':' + (p.tc || '') + ':' + (p.created || '') + ':' + (p.pref || '') + ':' + (p.away ? 'a' : '') + ':' + (p.avatar ? 1 : 0)).sort();
+      : all.map((p) => p.id + ':' + (p.table || '') + ':' + pmode(p) + ':' + p.name + ':' + (p.readyAt || 0) + ':' + (p.target || '') + ':' + (p.ws || '') + ':' + (p.tc || '') + ':' + (p.created || '') + ':' + (p.pref || '') + ':' + (p.away ? 'a' : '') + ':' + (p.avatar ? p.avatar.length + p.avatar.slice(-12) : 0)).sort();
     const sig = JSON.stringify([PRACTICE.room, PRACTICE.room && !!LIVE.room, LV.tab, LV.sheet, LV.roster.length, lvGoKey(), LOBBY.friendly, LOBBY.autoPass, LOBBY.turnSec, LOBBY.table, LOBBY.inProgress, LOBBY.mode, LOBBY.targetPoints, LOBBY.whoStarts, LOBBY.cup, LOBBY.cupRow && LOBBY.cupRow.version, LOBBY.prefGame, LV.last && LV.last.at, live]);
     if (sig === lobbySig) return;
     const ae = document.activeElement;
@@ -11266,9 +11342,11 @@
     const me = AUTH.me; if (!me) { showLobby(); return; }
     titleCard(`<div class="lobhead"><button class="lobback" data-nav="lobby" title="Back to lobby">←</button><h3>Profile</h3></div>
       <div class="profhead">
-        <button class="profpic" onclick="CATAN.pickAvatar()" aria-label="Change photo">${faceHTML(me.name, me.avatar, 'lg')}<span class="profcam">📷</span></button>
+        <button class="profpic" onclick="${PHX ? 'CATAN.pickPortrait()' : 'CATAN.pickAvatar()'}" aria-label="${PHX ? 'Choose a portrait' : 'Change photo'}">${faceHTML(me.name, me.avatar, 'lg')}<span class="profcam">${PHX ? '✎' : '📷'}</span></button>
+        ${PHX && portraitCode(me.avatar) ? `<span class="profwho">${PORTRAIT_INFO[portraitCode(me.avatar)]}</span>` : ''}
         <div class="profhbtns">
-          <button class="btn wood" onclick="CATAN.pickAvatar()">${me.avatar ? 'Change photo' : 'Add photo'}</button>
+          ${PHX ? `<button class="btn wood" onclick="CATAN.pickPortrait()">${portraitCode(me.avatar) ? 'Change portrait' : 'Choose a portrait'}</button>` : ''}
+          <button class="btn wood" onclick="CATAN.pickAvatar()">${PHX ? 'Use my photo' : me.avatar ? 'Change photo' : 'Add photo'}</button>
           ${me.avatar ? `<button class="btn ghost" onclick="CATAN.clearAvatar()">Remove</button>` : ''}
         </div>
       </div>
@@ -11290,6 +11368,54 @@
       <button class="btn ghost full" data-nav="logout">Switch player</button>`);
   }
   window.CATAN.manageProfile = () => manageProfile();
+  // ---- Phoenicia portrait picker (board 8-9 on the rebrand canvas): Ancient by House, Today by region; tap a face, then
+  //      "Use this portrait". Saved like a photo (the face file's path), so every phone at the table shows it.
+  let ppTab = 'ancient', ppSel = null;
+  function pickPortrait(keepScroll) {
+    const me = AUTH.me; if (!me || !PHX) { manageProfile(); return; }
+    const body = keepScroll && document.querySelector('#title .t-body'), top = body ? body.scrollTop : 0;
+    if (ppSel == null) ppSel = portraitCode(me.avatar);
+    const house = me.prefColor && HOUSE[me.prefColor];
+    const ring = me.prefColor ? PCOLOR[me.prefColor] : '#b58c3a';
+    const cell = (c, l1, l2) => `<button class="ppcell${c === ppSel ? ' on' : ''}" onclick="CATAN.ppPick('${c}')" aria-label="${escapeHtml(l1 + (l2 ? ', ' + l2 : ''))}">`
+      + `<span class="ppface"><img src="${portraitSrc(c)}" alt="" loading="lazy">${c === ppSel ? '<i class="ppcheck">✓</i>' : ''}</span>`
+      + `<span class="ppl1">${escapeHtml(l1)}</span>${l2 ? `<span class="ppl2">${escapeHtml(l2)}</span>` : ''}</button>`;
+    const ancient = ppTab === 'ancient';
+    const chips = ancient
+      ? PORTRAITS_ANCIENT.map(([h], i) => `<button class="ppchip" onclick="CATAN.ppJump(${i})"><img src="phx/crests/${h.toLowerCase()}.png" alt="">${h}</button>`).join('')
+      : PORTRAITS_TODAY.map(([r], i) => `<button class="ppchip" onclick="CATAN.ppJump(${i})">${r}</button>`).join('');
+    const secs = ancient
+      ? PORTRAITS_ANCIENT.map(([h, sub, ppl], i) => `<section class="ppsec" id="pps${i}"><div class="pphead"><img src="phx/crests/${h.toLowerCase()}.png" alt=""><div><b>House ${h}</b><span>${sub}</span></div></div>`
+        + `<div class="ppgrid">${ppl.map(([c, role, place]) => cell(c, role, place)).join('')}</div></section>`).join('')
+      : PORTRAITS_TODAY.map(([r, ppl], i) => `<section class="ppsec" id="pps${i}"><div class="pphead"><div><b>${r}</b><span>${ppl.length} faces</span></div></div>`
+        + `<div class="ppgrid">${ppl.map(([c, place]) => cell(c, place, '')).join('')}</div></section>`).join('');
+    titleCard(`<div class="lobhead"><button class="lobback" data-nav="profile" title="Back to profile">←</button><h3>Choose your portrait</h3></div>
+      <div class="pptop">
+        <span class="ppme" style="--ring:${ring}">${ppSel ? `<img src="${portraitSrc(ppSel)}" alt="">` : faceHTML(me.name, me.avatar, 'lg')}${house ? `<img class="ppcrest" src="${crestSrc(me.prefColor)}" alt="">` : ''}</span>
+        <div class="ppwho"><b>${escapeHtml(me.name)}${house ? ` · House ${house}` : ''}</b><span>${ppSel ? PORTRAIT_INFO[ppSel] : 'Tap a face below'}</span><small>Any face sits in any House: the ring and crest follow your House.</small>
+          <button class="linkbtn pplink" onclick="CATAN.pickAvatar()">Use my photo instead</button></div>
+      </div>
+      <div class="ppseg"><button class="${ancient ? 'on' : ''}" onclick="CATAN.ppTab('ancient')">Ancient <small>24</small></button><button class="${ancient ? '' : 'on'}" onclick="CATAN.ppTab('today')">Today <small>36</small></button></div>
+      <div class="ppchips">${chips}</div>
+      ${secs}
+      ${ppSel && ppSel !== portraitCode(me.avatar) ? `<div class="ppbar"><button class="btn full" onclick="CATAN.ppUse()">Use this portrait</button></div>` : ''}`);
+    const card = document.querySelector('#title .t-card'); if (card) card.classList.add('ppcard');   // a long list: full size, scrolls
+    if (top) { const b2 = document.querySelector('#title .t-body'); if (b2) b2.scrollTop = top; }
+  }
+  window.CATAN.pickPortrait = () => { const cur = portraitCode(AUTH.me && AUTH.me.avatar); if (cur) ppTab = cur[0] === 'M' ? 'today' : 'ancient'; ppSel = null; pickPortrait(); };
+  window.CATAN.ppTab = (t) => { ppTab = t === 'today' ? 'today' : 'ancient'; pickPortrait(); };
+  window.CATAN.ppPick = (c) => { if (Object.prototype.hasOwnProperty.call(PORTRAIT_INFO, c)) { ppSel = c; pickPortrait(true); } };
+  window.CATAN.ppJump = (i) => { const el = $('pps' + i); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
+  let ppBusy = false;
+  window.CATAN.ppUse = async () => {
+    if (!ppSel || !AUTH.me || ppBusy) return;
+    ppBusy = true;
+    try {
+      const r = await AUTH.setAvatar(portraitSrc(ppSel));
+      if (r && r.ok) { LOBBY.track(); ppSel = null; toast('Portrait saved'); manageProfile(); }
+      else toast((r && r.error) || 'Could not save the portrait');
+    } finally { ppBusy = false; }
+  };
   // Phoenicia look: saved on this phone only; the art set is picked as the app starts, so it reloads (never at a table)
   function phxSet(on) {
     try { if (on) localStorage.setItem('catanPhx', '1'); else localStorage.removeItem('catanPhx'); } catch (_) { }
