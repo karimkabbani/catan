@@ -42,7 +42,7 @@ voice chat and don't tire after 200 plays.
 | `city.mp3` | City built | 3.0 s | A heavy stone block lowered into a city wall with a deep thud, two taps of a mason's hammer, then one bronze bell rings once and fades out |
 | `robber.mp3` | The Raider moves or steals | 1.2 s | A heavy wool cloak swishes past, then a small leather pouch of coins is snatched with a quick jingle, sly and fast, close-up, no voice |
 | `trade.mp3` | Trade done, and the chime for a trade offer | 1.4 s | A few silver coins dropped into a leather pouch with a bright clink, then a small ship's bell rings once, short and clear |
-| `knight.mp3` | Marine card played | 2.6 s | A round bronze shield struck once with a wooden spear shaft, a ringing metallic clang, then four marching footsteps on a wooden ship's deck, no voice |
+| `knight.mp3` | Alert: 10 seconds left on your turn, or someone pokes you (not the Marine card, despite the file name) | 1.2 s | Round 2 prompt: attention alert, two quick strikes on a small bright bronze hand bell, ding ding, urgent but friendly, close-mic, dry |
 | `res_brick.mp3` | Brick collected | 0.9 s | Two sun-dried mud bricks knocked together, a dry earthy clack with a little crumble, close-up |
 | `res_lumber.mp3` | Wood collected | 0.5 s | A cedar log dropped onto a small pile of logs, one short hollow wooden thud, close-up |
 | `res_wool.mp3` | Wool collected | 1.3 s | A single sheep bleats once, short and friendly, outdoors, no other animals |
@@ -145,6 +145,54 @@ Karim picks on the sound picker page, https://claude.ai/artifact/7xBvwDAqEvyf6nz
 A to D side by side, Keep or Redo plus a note). Picks save to the page's database, collection `picks`, one document per
 effect: `{take: "A".."E" | "redo" | "", note, at}`. Claude reads them back, puts the kept takes in
 `design/rebrand/assets-phoenicia/audio/` under the game's file names, and rewrites the prompts for any redo.
+
+Round-1 result (picks read 2026-12-19): kept **Grain C** and **Wool C** (now in `assets-phoenicia/audio/` as
+`res_grain.mp3` and `res_wool.mp3`); the other 14 marked redo with notes. The common thread: today's sounds are
+richer, longer and more realistic; ours were too thin. Specific asks: a dashboard-button click for taps, a tap with a
+coin for buying, a card flying for the whoosh, real dice on wood, a mini fanfare for the settlement, a big bell for the
+city, a light villain laugh for the Raider, more and heavier coins for trades, an axe for lumber, a pickaxe ding for
+ore, a royal fanfare for the win.
+
+Correction: `knight.mp3` is not the Marine card. In `app.js` it is the alert for 10 seconds left on your turn and for
+being poked. The effects table above now says so.
+
+## Effects, round 2 (2026-12-19)
+
+Spectrograms of today's sounds first (the dice has about 10 bounces that slow down, the road about 12 knocks, the
+settlement is tonal brass, the city two bell strikes with a long ring, the robber opens with a laugh, the brick ends on
+a metallic ching, the ore one sustained ring). The prompts describe those sound types in words; the original audio is
+never sent to ElevenLabs. Prompt influence 0.6, 4 takes each, about 270 credits.
+
+| Effect | Length | Prompt |
+|---|---|---|
+| button_up (tap) | 0.5 s, cut to 0.3 | Crisp, satisfying UI button click, like pressing a small button on a dashboard, one clean tick, very short, close-mic, dry |
+| button_down (buy) | 0.5 s, cut to 0.4 | Satisfying purchase confirm click, a crisp UI button press with a tiny bright coin clink, short and positive, close-mic, dry |
+| whoosh | 0.5 s | A single playing card flicked fast through the air, quick crisp paper swish, close-mic, dry |
+| dice_finished | 1.0 s | Two wooden dice rolled across a wooden board game table, realistic, a quick clatter of many small bounces that slow down and settle, rich woody clicks, close-mic |
+| road | 2.7 s | Quick burst of building work: a wooden mallet knocking stakes and planks into place, a lively rhythm of about a dozen rich woody knocks, close-mic |
+| village (settlement) | 1.8 s | Short bright brass horn flourish, a little celebration: three quick rising notes then one held note, cheerful, no drums |
+| city | 3.0 s | Large bronze tower bell struck twice, deep majestic ring with a long resonant decay, the second strike fuller, grand |
+| robber (Raider) | 1.2 s | Sly mischievous thief chuckle, a short playful villain laugh, heh heh heh, cheeky and light-hearted, not scary, close-mic, dry |
+| trade | 1.4 s | A big handful of heavy gold coins poured onto a pile of coins, many rich weighty metallic clinks, close-mic |
+| knight (alert) | 1.2 s | Attention alert: two quick strikes on a small bright bronze hand bell, ding ding, urgent but friendly, close-mic, dry |
+| res_brick | 1.0 s | Fired clay bricks stacked onto a pile, two or three hard ceramic knocks with a bright ringing clink, almost metallic, close-mic |
+| res_lumber | 0.5 s | A single sharp axe chop into a dry wooden log, crisp woody thwack, close-mic, dry |
+| res_ore | 0.8 s | A steel pickaxe striking hard rock, a bright metallic ding that rings out briefly, mining, close-mic, dry |
+| fanfare (win) | 3.0 s | Royal victory fanfare, regal brass trumpets and timpani, a rising heraldic call ending on a big held triumphant chord, crowning a king |
+
+Music-tool takes (`eleven_music_v2_5`) as extra options, since brass reads better as music than as an effect:
+
+- Settlement, takes E and F (3 s): "A very short, bright celebratory brass jingle: a small horn plays three quick rising
+  notes and one held note, cheerful and proud, ancient Mediterranean flavour, no drums, no vocals."
+- Win, takes E, F and G (5 s): "A short royal victory fanfare for a coronation: regal brass trumpets in unison play a
+  rising heraldic call over rolling timpani and a frame drum, swelling into a big triumphant held chord with a cymbal
+  crash. Majestic, celebratory, ancient Mediterranean colour. Instrumental, no vocals."
+
+Same processing as round 1. Almost every take now matches today's level; still quieter by 5 to 11 dB: brick A, B, D and
+road A, C, D (sharp hits the limiter can't lift further without audible squashing).
+
+Same picker page, version 2. Picks save to collection `picks2`, same document shape as round 1. Grain and Wool show
+their round-1 keeper already marked; every other row shows Karim's round-1 note above the new takes.
 
 ## Parked (Karim: "not now", 2026-12-19)
 
