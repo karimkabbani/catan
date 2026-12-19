@@ -1,0 +1,166 @@
+{
+ "crest_tylos": [
+  "/home/user/catan/design/rebrand/assets-phoenicia/crests/tylos.png",
+  "/_blob/002cb8b3e569889102f2ba15cf93e1d3"
+ ],
+ "crest_tyre": [
+  "/home/user/catan/design/rebrand/assets-phoenicia/crests/tyre.png",
+  "/_blob/bd8f417984247d0861636e644c75db40"
+ ],
+ "crest_sidon": [
+  "/home/user/catan/design/rebrand/assets-phoenicia/crests/sidon.png",
+  "/_blob/df717dd2eda5632d8b1b6bf1a2e3e251"
+ ],
+ "crest_byblos": [
+  "/home/user/catan/design/rebrand/assets-phoenicia/crests/byblos.png",
+  "/_blob/682681033da7355699e9bc8ff1c6c62a"
+ ],
+ "crest_arwad": [
+  "/home/user/catan/design/rebrand/assets-phoenicia/crests/arwad.png",
+  "/_blob/171c18739be24a5b877eb4f4f64303e2"
+ ],
+ "crest_carthage": [
+  "/home/user/catan/design/rebrand/assets-phoenicia/crests/carthage.png",
+  "/_blob/889b640ff6a616c54a278ac8595f2929"
+ ],
+ "card_knight": [
+  "/home/user/catan/design/rebrand/assets-phoenicia/cards/knight.webp",
+  "/_blob/4f5d541d73cd7a0eba0cf50a3faeed24"
+ ],
+ "card_road": [
+  "/home/user/catan/design/rebrand/assets-phoenicia/cards/road-building.webp",
+  "/_blob/16c2f80bfb64a3b085d63c3f697eff11"
+ ],
+ "card_yop": [
+  "/home/user/catan/design/rebrand/assets-phoenicia/cards/year-of-plenty.webp",
+  "/_blob/6592ac4c76ea4d7281c7b7a4d3924fe6"
+ ],
+ "card_mono": [
+  "/home/user/catan/design/rebrand/assets-phoenicia/cards/monopoly.webp",
+  "/_blob/969636ad4a553b2e763c3afaabf5ae00"
+ ],
+ "card_vp": [
+  "/home/user/catan/design/rebrand/assets-phoenicia/cards/victory-point.webp",
+  "/_blob/0d979b5ec1b6f9fb90d18867a0c15a59"
+ ],
+ "card_back": [
+  "/home/user/catan/design/rebrand/assets-phoenicia/cards/back.webp",
+  "/_blob/adde95f426e272c0d3f0098080fc73e1"
+ ],
+ "robber": [
+  "/home/user/catan/design/rebrand/assets-phoenicia/robber/robber.png",
+  "/_blob/be668d579e819b513fbc6ba45e6434c4"
+ ],
+ "robber_body": [
+  "/home/user/catan/design/rebrand/assets-phoenicia/robber/robber-body.png",
+  "/_blob/c00fdc4bcacfc9a7eb126813bcd9504c"
+ ],
+ "throne": [
+  "/home/user/catan/design/rebrand/assets-phoenicia/ui/throne.png",
+  "/_blob/783c829131cb076952541414432e954a"
+ ],
+ "fields": [
+  "/home/user/catan/design/rebrand/assets-phoenicia/tiles/fields.webp",
+  "/_blob/378f9c38499cc78491296d6390049d9a"
+ ],
+ "set_red": [
+  "/home/user/catan/design/rebrand/assets-phoenicia/pieces/settlement-red.png",
+  "/_blob/57c02a2a48b12d11709b72eab5e35f7d"
+ ],
+ "set_blue": [
+  "/home/user/catan/design/rebrand/assets-phoenicia/pieces/settlement-blue.png",
+  "/_blob/a3f3fc8c39c6a9a231cfec2469ea86c8"
+ ],
+ "set_green": [
+  "/home/user/catan/design/rebrand/assets-phoenicia/pieces/settlement-green.png",
+  "/_blob/37fc4fc5f5eede31a6b0f8d0103592ff"
+ ],
+ "set_yellow": [
+  "/home/user/catan/design/rebrand/assets-phoenicia/pieces/settlement-yellow.png",
+  "/_blob/fe01d7616898a13d4d5dc2ddd61b4bb4"
+ ],
+ "set_purple": [
+  "/home/user/catan/design/rebrand/assets-phoenicia/pieces/settlement-purple.png",
+  "/_blob/1a1b8bfd82523739bd2a2ddaed9ab047"
+ ],
+ "set_black": [
+  "/home/user/catan/design/rebrand/assets-phoenicia/pieces/settlement-black.png",
+  "/_blob/cb203ef7f526a8db0a15eca05680c116"
+ ],
+ "city_red": [
+  "/home/user/catan/design/rebrand/assets-phoenicia/pieces/city-red.png",
+  "/_blob/27a6a432bf6b45b6967df6fc9a45c2e6"
+ ],
+ "city_blue": [
+  "/home/user/catan/design/rebrand/assets-phoenicia/pieces/city-blue.png",
+  "/_blob/b98d5543cd6fffe6584c581641d0619f"
+ ],
+ "city_green": [
+  "/home/user/catan/design/rebrand/assets-phoenicia/pieces/city-green.png",
+  "/_blob/2e8c3b9ef21808ce03e039e4bfaca15f"
+ ],
+ "city_yellow": [
+  "/home/user/catan/design/rebrand/assets-phoenicia/pieces/city-yellow.png",
+  "/_blob/7257e348b781a1316c5078967dbd469f"
+ ],
+ "city_purple": [
+  "/home/user/catan/design/rebrand/assets-phoenicia/pieces/city-purple.png",
+  "/_blob/6a9d48059faf06ccd45a53ba9b8a520b"
+ ],
+ "city_black": [
+  "/home/user/catan/design/rebrand/assets-phoenicia/pieces/city-black.png",
+  "/_blob/67df7fbaf9824fc6026070c8211ab20a"
+ ],
+ "ingame_main": [
+  "/home/user/catan/design/rebrand/screens/11-ingame.jpg",
+  "/_blob/6668e9e700742a4e7691c30b2ccc6079"
+ ],
+ "ingame_cards": [
+  "/home/user/catan/design/rebrand/screens/11-ingame-cards.jpg",
+  "/_blob/e52fe364c60de2ba4b7cf6f4d5898e3d"
+ ],
+ "ingame_pieces": [
+  "/home/user/catan/design/rebrand/screens/11-pieces.jpg",
+  "/_blob/edf856b92c65fe7017b2a38855e3fca0"
+ ],
+ "corners_A": [
+  "/home/user/catan/design/rebrand/screens/12-corners-A.jpg",
+  "/_blob/7a862e31052b6c63e74b1cba52dd1cd4"
+ ],
+ "corners_B": [
+  "/home/user/catan/design/rebrand/screens/12-corners-B.jpg",
+  "/_blob/7d1e627d8e96b4cf3b6326b47fa7625d"
+ ],
+ "corners_C": [
+  "/home/user/catan/design/rebrand/screens/12-corners-C.jpg",
+  "/_blob/3b3e8c8b3568eeb6948a0591b505fdfd"
+ ],
+ "corners_D": [
+  "/home/user/catan/design/rebrand/screens/12-corners-D.jpg",
+  "/_blob/c0059255e727cf99304978b0a1885dd6"
+ ],
+ "hud_sheet": [
+  "/home/user/catan/design/rebrand/screens/13-hud-sheet.jpg",
+  "/_blob/d6978d9f8a4fefc0c5fe2aadc42fb7ec"
+ ],
+ "hud_radial": [
+  "/home/user/catan/design/rebrand/screens/13-radial.jpg",
+  "/_blob/4bee22f102547526881067764c0a78fa"
+ ],
+ "hud_build": [
+  "/home/user/catan/design/rebrand/screens/13-build.jpg",
+  "/_blob/256c0527ce318cf829b6d27ce7221bc1"
+ ],
+ "hud_trade": [
+  "/home/user/catan/design/rebrand/screens/13-trade.jpg",
+  "/_blob/b82b9c6eb06129efcbd6e6b14f40d24e"
+ ],
+ "hud_markers": [
+  "/home/user/catan/design/rebrand/screens/13-markers.jpg",
+  "/_blob/b1c177e6a607bb7b38f6d2b1eca2dc9f"
+ ],
+ "hud_cards": [
+  "/home/user/catan/design/rebrand/screens/13-cards.jpg",
+  "/_blob/19a8a2e8f2d26631ddcb1ec782e4f4e4"
+ ]
+}

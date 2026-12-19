@@ -13,3 +13,4 @@ source-material/
 *.MP4
 *.mov
 *.MOV
+__pycache__/

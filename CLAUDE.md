@@ -8,7 +8,8 @@ https://karimkabbani.github.io/catan/. The full history, every feature and its d
 - Plain, direct English. No em dashes. Explain things in lay terms when asked.
 - Mock it first when he asks for mocks: design canvases (one board per file; publish each file before writing the
   next): main https://claude.ai/artifact/NRTc83WMEbQWPfp2UtYmNB, voice & video https://claude.ai/artifact/DjkXUjLaeYMZzcH4tpz9QX,
-  design & UX sweep https://claude.ai/artifact/1qJ3HEEkQytq4WD93NJDtF. Otherwise build straight away.
+  design & UX sweep https://claude.ai/artifact/1qJ3HEEkQytq4WD93NJDtF, rebrand art
+  https://claude.ai/artifact/N1qFgEmZW1mChosELAffsA (app-store art, see `design/rebrand/`). Otherwise build straight away.
 - Other Claude sessions run in parallel: see "Parallel sessions" below. Never force-push main or gh-pages.
 - **Deploy only when he says so** ("deploy", "build and deploy"). After deploying, confirm the live version.
 - Report what you verified and what you couldn't (real-phone behaviour can't be tested headless).
