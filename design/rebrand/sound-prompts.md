@@ -194,6 +194,68 @@ road A, C, D (sharp hits the limiter can't lift further without audible squashin
 Same picker page, version 2. Picks save to collection `picks2`, same document shape as round 1. Grain and Wool show
 their round-1 keeper already marked; every other row shows Karim's round-1 note above the new takes.
 
+Round-2 result (picks2, 2026-12-19): kept **Tap D**, **Lumber D** and **Ore C** (now `button_up.mp3`,
+`res_lumber.mp3`, `res_ore.mp3`). Eleven still open, with notes: buy too futuristic (should be the tap, deeper and
+bigger); whoosh longer with more fade in and out; dice longer (drop, roll, settle); road should be a horse and cart on a
+road; settlement like a rooster crow done as a fanfare, less celebratory (liked F); city two loud dings, not deep and far
+away; robber sneakier and a bit longer; trade "higher and fuller"; nudge (the alert) "come on, let's play" in a
+Phoenician way; brick two or three bricks in a row; win: liked A, B, C and G, wants a slight drum roll before it.
+
+## Effects, round 3 (2026-12-19)
+
+Measured today's sounds against the round-2 takes first (spectral centroid, the 15% and 85% energy points, onset count,
+decay). What the numbers said:
+
+| Sound | Today | Round 2 | What changed in the prompt |
+|---|---|---|---|
+| Trade | centre 4.9 kHz, energy from 1.4 kHz | centre 11 kHz, 99% above 4 kHz | Ours were too high and thin, not too low. Prompt asks for a full, chunky mid-range jingle, not tinkly. Round 3: centre 4.9 to 6.8 kHz, energy from 0.8 to 1.1 kHz |
+| City | centre 0.96 kHz | 0.65 to 0.77 kHz | Brighter, closer, two strikes, no reverb. Round 3 overshot to about 4.3 kHz, so they may sound small |
+| Road | 17 onsets | 3 to 5 | Horse and cart, hooves, wheels, footsteps. Round 3: 7 to 14 onsets |
+| Brick | 5 onsets, centre 3 kHz | 1 onset, 1 kHz | Three bricks; extra takes E to H use a steel trowel for the bright ring (G is closest: 3 onsets, 3.7 kHz) |
+| Dice | 8 onsets in 0.9 s | 3 to 4 in 0.5 s | Longer roll, capped at 1.6 s (the dice stay on screen 1.3 s before resource cards fly). Takes E to H, 6 to 9 onsets |
+| Buy | broadband click, 0.1 s | narrow tonal blips (the "futuristic" feel) | A chunky physical button, no beep. Round 3 is broadband with some low body |
+| Settlement | narrow band 1.4 to 1.6 kHz, 12 onsets: a solo high trumpet with fast notes | broad, lower | Solo trumpet, rooster-crow shape. Sound-effect takes A and B now sit in today's band |
+
+Prompts (sound effects at prompt influence 0.6):
+
+| Effect | Length | Prompt |
+|---|---|---|
+| button_down (buy) | 0.5 s, cut to 0.45 | A chunky physical push button pressed down firmly on a wooden game console: one solid, satisfying mechanical clack with a little low thump of body, slightly deeper and bigger than a light tap. Natural and acoustic, no beep, no electronic tone, no synth. Close-mic, dry. |
+| whoosh | 0.8 s | A playing card swept fast past the ear: a smooth airy whoosh that swells in softly, peaks, and fades away, with a light papery flutter. Bright and breathy, no low rumble, close-mic, dry. |
+| dice_finished (E-H) | 2.0 s, cut to 1.6 | Two wooden dice thrown onto a long wooden table: they land with a clack, tumble and roll for about a second in a fast rattle of many small clicks, bounce a few more times, slow down and settle with a final wobble. Realistic, crisp, close-mic, dry. |
+| road | 2.8 s | A small horse-drawn wooden cart rolling along a stone road at a walk: steady clip-clop of hooves, wooden wheels rumbling and creaking over the stones, a few footsteps of people walking beside it. Busy, lively and rich, close and present, daytime outdoors, no music. |
+| village (A, B) | 1.8 s | A single bright trumpet plays a short playful herald call shaped like a rooster's crow: a quick ornamented run of fast notes rising up, then one long high held note. Solo trumpet, cheeky and proud, not a big celebration, no drums, no other instruments. |
+| city (A-D) | 3.0 s | A medium bronze bell struck twice right next to the listener: ding, dong, two loud clear strikes, the second a little lower, each with a bright ringing tone that rings out and fades. Close, present and bright, no reverb, not distant, not deep or muffled. |
+| city (E, F) | 3.0 s | A large brass ship's bell struck twice close by: ding, dong, two loud, clear, full-bodied strikes with a warm mid tone and a bright edge, each ringing out for a second. Present and close, not tiny, not tinny, not distant, no reverb. |
+| robber | 2.0 s | A sly thief sneaking: two soft tiptoe steps, then a quiet mischievous snicker under his breath, hehehe, slick and pleased with himself, sneaky and playful, light-hearted, not scary, not evil. Close-mic, dry. |
+| trade | 1.6 s | A heavy leather purse of gold coins tipped out onto a wooden table: a full, chunky jingle of many coins spilling together, rich mid-range metallic clatter with a bright shimmer on top, coins sliding and settling for a moment after. Weighty and full, not tinkly, close-mic, dry. |
+| knight / nudge (A, B) | 1.2 s | Two short, friendly blasts on a seashell horn, a conch trumpet blown by a sailor: hoo-hoot, a little impatient, like calling someone back to the table. Warm, breathy, clear, close-mic, dry, no reverb. |
+| knight / nudge (C, D) | 1.2 s | Impatient fingers drumming on a small frame drum with jingles, a Middle Eastern riq: tap tap tap, jingle, a quick playful come-on rhythm. Close-mic, dry. |
+| knight / nudge (E, F) | 1.2 s | Three quick friendly knocks of knuckles on a wooden ship's door, knock knock knock, a playful come-on, are you there. Close-mic, dry. |
+| res_brick (A-D) | 1.3 s | Three fired clay bricks set down one after another onto a stack: clack, clack, clack, hard bright ceramic knocks with a ringing clink on each, quick and even. Close-mic, dry. |
+| res_brick (E-H) | 1.4 s | A bricklayer sets three bricks in quick succession, tapping each into place with a steel trowel: tok-tink, tok-tink, tok-tink, a hard clay knock with a bright metallic trowel ring each time. Close-mic, dry. |
+| fanfare (A-D) | 3.5 s | A short, light snare drum roll builds for half a second, then regal brass trumpets ring out a rising royal fanfare over timpani, ending on a big held triumphant chord. Crowning a king, majestic and celebratory. |
+
+Music tool (`eleven_music_v2_5`, instrumental):
+
+- Settlement C, D, E (3 s): "A tiny solo trumpet call, about two seconds, shaped like a rooster's crow: a short pickup,
+  a quick ornamented run of fast notes that rises, then one long bright high note held to the end. Playful and proud, a
+  herald announcing a new village, ancient Mediterranean colour. Solo trumpet only, no drums, no other instruments, no vocals."
+- Win E, F (asked 5 s, came back 9 s with a lead-in; E cut to start at 3.55 s because its lead-in was 3 s of near-silent
+  ticks; F keeps its 1 s snare roll): "A short royal victory fanfare: it opens with a brief, light snare drum roll, then
+  regal brass trumpets in unison play a rising heraldic call over rolling timpani, swelling into a big triumphant held
+  chord with a cymbal crash. Majestic, celebratory, ancient Mediterranean colour. Instrumental, no vocals."
+
+Nudge, voice takes G to J: "Yalla, yalla!" (Arabic for "come on") in Levantine Arabic, `eleven_v4`, text
+`[playfully, impatient] يلا يلا!`, library voices Micho (male, Beirut; G, H) and Mimi (female, Beirut; I, J). A voice
+line suits a Lebanese table; for a wider audience the conch horn is the neutral Phoenician choice (murex and conch
+shells are the House of Tyre's emblem).
+
+Not shown on the page: brick B, C, F (one knock only) and dice A to D (no longer than today's). The page also shows the
+round-2 favourites for the win (2A, 2B, 2C, 2G) and the settlement (2F) to compare. About 360 credits for round 3.
+
+Picks save to collection `picks3`, same document shape.
+
 ## Parked (Karim: "not now", 2026-12-19)
 
 - **Music ducking under voice chat:** when anyone talks (the speaking-glow loop already reads LiveKit audio levels
