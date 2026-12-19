@@ -2640,6 +2640,8 @@
         },
       };
       if (!window.CATAN_PHX) return;
+      // the few HUD images fixed in the markup (End turn, the place-piece tick and cross) take the Phoenicia art too
+      Array.prototype.forEach.call(document.querySelectorAll('img[src^="assets/hud/"]'), function (im) { im.setAttribute('src', im.getAttribute('src').replace('assets/hud/', 'phx/hud/')); });
       /* Phoenicia look (test switch on): the set from design/rebrand/assets-phoenicia, copied into phx/. No token images:
          the app draws the numbers itself (Caudex, a red disc behind 6 and 8). No sea image: a seamless water pattern. */
       var P = 'phx/', ph = { settlement: {}, city: {} }, pr = {};

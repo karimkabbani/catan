@@ -18,7 +18,9 @@
     [/\bCATAN\b/g, 'PHOENICIA'], [/\bCatan\b/g, 'Phoenicia'],
   ];
   const PHX_HIT = /robber|knight|army|plenty|road building|monopol|victory point|catan/i;
-  const PHX_SKIP = '.dwas, .lvmsgs, .lvchat, .lvmsg, .pmsg, .tmsg, .tpmsg, .wchat, .pchat, textarea, input, script, style';   // .dwas: the "was Knight" hint keeps the old name
+  // .dwas: the "was Knight" hint keeps the old name; the rest are friends' own words (chat bubbles, message history, the
+  // lobby chat and its preview) and player names
+  const PHX_SKIP = '.dwas, .bcbubble, #bctoast, #msghist, .lvpeek, .lvmsgs, .lvchat, .lvmsg, .pname, .bcname, .anm, textarea, input, script, style';
   function phxWords(t) { for (const [re, to] of PHX_WORDS) t = t.replace(re, to); return t; }
   function phxNode(n) {
     if (n.nodeType === 3) {

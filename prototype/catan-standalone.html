@@ -2640,6 +2640,8 @@
         },
       };
       if (!window.CATAN_PHX) return;
+      // the few HUD images fixed in the markup (End turn, the place-piece tick and cross) take the Phoenicia art too
+      Array.prototype.forEach.call(document.querySelectorAll('img[src^="assets/hud/"]'), function (im) { im.setAttribute('src', im.getAttribute('src').replace('assets/hud/', 'phx/hud/')); });
       /* Phoenicia look (test switch on): the set from design/rebrand/assets-phoenicia, copied into phx/. No token images:
          the app draws the numbers itself (Caudex, a red disc behind 6 and 8). No sea image: a seamless water pattern. */
       var P = 'phx/', ph = { settlement: {}, city: {} }, pr = {};
@@ -2697,7 +2699,9 @@
     [/\bCATAN\b/g, 'PHOENICIA'], [/\bCatan\b/g, 'Phoenicia'],
   ];
   const PHX_HIT = /robber|knight|army|plenty|road building|monopol|victory point|catan/i;
-  const PHX_SKIP = '.dwas, .lvmsgs, .lvchat, .lvmsg, .pmsg, .tmsg, .tpmsg, .wchat, .pchat, textarea, input, script, style';   // .dwas: the "was Knight" hint keeps the old name
+  // .dwas: the "was Knight" hint keeps the old name; the rest are friends' own words (chat bubbles, message history, the
+  // lobby chat and its preview) and player names
+  const PHX_SKIP = '.dwas, .bcbubble, #bctoast, #msghist, .lvpeek, .lvmsgs, .lvchat, .lvmsg, .pname, .bcname, .anm, textarea, input, script, style';
   function phxWords(t) { for (const [re, to] of PHX_WORDS) t = t.replace(re, to); return t; }
   function phxNode(n) {
     if (n.nodeType === 3) {
