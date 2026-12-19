@@ -138,6 +138,8 @@ headings, the system font for body text and numbers.
   fade in the House's own hue (amber for yellow) and darkens it, reaching navy only at the dark bottom: stops at
   0 / 34 / 66 / 86 / 100% in `screens/src/ingame/phx.css` (the default `.corner` style there; A, C and D stay behind
   body classes for comparison). Ivory names and numbers with a dark shadow.
+  Top-row plaques run the same fade upward (flipped, Karim's call the same day), so on every plaque the colour faces
+  the board and navy sits at the screen edge, where the name is: every name on navy, every portrait on colour.
 - Rebuild a render: `cd screens/src && python3 gen.py s3.tpl Phoenicia-3-Table 390 844 "title"`, then
   `node shot.js $PWD/preview/Phoenicia-3-Table.html 390 844 out.png` (needs `project/` and `preview/` folders
   next to it; `gen.py` also writes the canvas file with the canvas's own image links).

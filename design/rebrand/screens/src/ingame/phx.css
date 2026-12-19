@@ -69,3 +69,8 @@ body.cC .corner{ background:linear-gradient(180deg, color-mix(in srgb, var(--pc)
   border:4px solid var(--pc) !important; box-shadow:0 0 0 2px var(--gold-edge), 0 4px 14px rgba(0,0,0,.55) !important; }
 body.cA .pstat b, body:not(.cC) .pstat b, body.cB0 .pstat b, body.cD .pstat b, body.cA .pname, body:not(.cC) .pname{ text-shadow:0 1px 2px #000, 0 0 4px rgba(0,0,0,.6); }
 body.cA .phouse, body:not(.cC) .phouse, body.cB0 .phouse, body.cD .pstat .x{ color:#ffe7a6; text-shadow:0 1px 2px #000; }
+/* B, flipped on the top row (chosen 2026-12-19): on the top-row plaques the fade runs upward, so the colour always faces the board and navy sits at the screen edge */
+body:not(.cA):not(.cC):not(.cD):not(.cB0) .corner.tl, body:not(.cA):not(.cC):not(.cD):not(.cB0) .corner.tr,
+body:not(.cA):not(.cC):not(.cD):not(.cB0) .corner.sa, body:not(.cA):not(.cC):not(.cD):not(.cB0) .corner.sb,
+body:not(.cA):not(.cC):not(.cD):not(.cB0) .corner.sc, body:not(.cA):not(.cC):not(.cD):not(.cB0) .corner.sd{
+  background:linear-gradient(0deg, color-mix(in srgb, var(--pl) 94%, #fff) 0%, color-mix(in srgb, var(--pl) 84%, #1c0f04) 34%, color-mix(in srgb, var(--pl) 50%, #120a04) 66%, color-mix(in srgb, var(--pl) 22%, #0b1a36) 86%, #0b1a36 100%) !important; }
