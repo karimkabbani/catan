@@ -111,7 +111,8 @@ headings, the system font for body text and numbers.
   take the House colour, so the grouping is only for browsing. New players start with a random portrait, and
   computer players draw from the pool without repeating a face at the table. Source: `screens/src/mk_picker.py`.
 - The art set (board 10, 2026-12-19, render `screens/10-art-set.jpg`): crests, settlement and city in the six
-  House colours, the robber with a woman's and a man's photo as the head, the throne, the six cards. Source:
+  House colours, the Raider with a woman's and a man's photo as the head, the throne, the six cards with their
+  new names, effect lines and the "was …" hint. Source:
   `screens/src/s10.tpl` with the blob ids in `phx_assets.json`.
 - Rebuild a render: `cd screens/src && python3 gen.py s3.tpl Phoenicia-3-Table 390 844 "title"`, then
   `node shot.js $PWD/preview/Phoenicia-3-Table.html 390 844 out.png` (needs `project/` and `preview/` folders
@@ -132,6 +133,30 @@ headings, the system font for body text and numbers.
 
 Player colours (base RGB before shading): red 158,22,16 · blue 30,66,150 · green 24,96,34 · yellow 196,152,6
 (measured against the original pieces, which are darker than the first take).
+
+## Game terms (decided 2026-12-19)
+
+New names for the Catan-specific terms, each card with a one-line effect so nobody has to learn anything.
+Generic terms stay: Longest Road, the five resources, points.
+
+| Classic | Phoenicia | Effect line on the card |
+|---|---|---|
+| Knight | Marine | Move the Raider and steal a card |
+| Road Building | Road Builders | Build two roads for free |
+| Year of Plenty | Full Harbour | Take any two resources |
+| Monopoly | Tyrian Purple | Everyone gives you all of one resource |
+| Victory Point | Temple of Melqart | One point |
+| Robber | the Raider | |
+| Largest Army | Greatest Fleet | |
+
+Why: a full set of Catan's own names is what makes a store reviewer or Catan's owner see a clone; "Monopoly" is
+Hasbro's trademark; the art already shows a marine, a harbour, a purple merchant and a temple. Tyrian purple was
+Tyre's famous dye monopoly; Melqart was Tyre's god, and his temple's twin pillars are on the card ("Twin Pillars"
+is the fallback if a god's name on a card is a problem in the Gulf).
+
+Transition: while the friends learn them, the web version shows the old name small under the new one
+("was Knight"). That hint is a setting of the web build only: the App Store and Google Play builds never show the
+classic names (they would bring back the clone look and Hasbro's mark).
 
 ## `assets-phoenicia/`: the set we ship (built 2026-12-19)
 
@@ -194,6 +219,4 @@ regenerated sheet with a different layout needs its boxes checked.
 - Replace the rest of the ripped material: sounds and music, the Fertigo font (Caudex is the closest free
   font), dice, HUD buttons and badges.
 - The name, app icon, wordmark and screen mocks are done (above); the trademark search and IP lawyer check are still to do.
-- The Phoenicia art batch is complete (pieces, robber, cards, crests, throne, five portrait redos). Open: the
-  card names (proposal: Marine, Road Builders, Full Harbour, Tyrian Purple, Temple of Melqart; the robber becomes
-  the Raider and Largest Army becomes Greatest Fleet).
+- The Phoenicia art batch is complete (pieces, robber, cards, crests, throne, five portrait redos).
