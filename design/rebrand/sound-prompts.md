@@ -129,3 +129,12 @@ Not checked by ear (Claude can't listen): whether the voice is really there and 
 too close to a known theme. Karim's call. Open question for later: a voice under voice chat competes with speech more
 than instruments do, so if these are kept, think about vocals only in the lobby or victory screen, or one voiced track
 in the in-game rotation.
+
+## Parked (Karim: "not now", 2026-12-19)
+
+- **Music ducking under voice chat:** when anyone talks (the speaking-glow loop already reads LiveKit audio levels
+  8 times a second), fade the music from 20% to about 7% in 0.15 s, back over about 1.5 s. How consoles and Discord do it.
+- **iPhone music volume:** the music is a plain `Audio` element with `volume = 0.2` (`prototype/app.js`, `ensureMusicEl`).
+  iOS ignores page-set volume, so on iPhone it most likely plays at full level. Fix: route it through the game's
+  AudioContext with a gain node, like the effects and voices. Not yet checked on a real phone.
+- **Vocal tracks (04, 05):** lobby or victory screen rather than the in-game rotation, or one voiced track plus ducking.
