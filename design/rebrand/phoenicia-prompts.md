@@ -66,3 +66,15 @@ headband, which reads as Cleopatra, not as the winged lions of the Ahiram throne
 ```
 Redo image 5 only, file name phoenicia_throne.png, same style, same angle, same magenta background, same cushion and footstool. The two sides of the throne are winged sphinxes like the throne on King Ahiram's sarcophagus from Byblos and the Megiddo ivories: a powerful lion's body and lion's paws, large curved feathered wings sweeping back along the sides of the throne, and a stern, beardless male face. Each sphinx wears a plain striped royal headcloth that falls behind the ears onto the shoulders, or a tall Phoenician double crown. No fringe or bangs, no bob haircut, no headband, no jewellery, no make-up, nothing feminine or Egyptian-queen. The lion should dominate: the head small in proportion to the body. Carved cedar with ivory and gold inlay, palmette and rosette patterns rather than lotus flowers.
 ```
+
+## 4. Robber redo (2026-12-19)
+
+The first robber is drawn from 45 degrees above, like the pieces. The app's robber is drawn straight on (the live
+one stands front-on, hands on hips), and after a steal it shows the thief's photo as a big round head on a
+headless body (`robberTokenSVG` in `app.js`). Seen from above, the shoulders are foreshortened and a front-on face
+looks stuck on. So: front view at eye level, and the second figure headless with the hood down. If ChatGPT keeps
+drawing a head on the second one, use the first and cut the hood away in code, as was done for the live robber.
+
+```
+Redo image 2 only, file name phoenicia_robber.png, same painted style, same flat magenta background. The robber, twice, side by side, same size and pose, seen straight from the front at eye level, not from above: a Phoenician sea raider standing square to the viewer, feet apart, a dark wool cloak with a red woven border, a short tunic, sandals, a coil of rope over one shoulder, a sack of stolen goods in one hand, the other hand on his hip, a wide and solid silhouette. Left: the hood up, his face hidden in its shadow, only two small glowing eyes. Right: exactly the same body, pose and clothes, but the hood is pushed back and lies folded around his shoulders like a collar, and there is no head and no neck: the figure ends flat at the collar with nothing above it. No weapons, no ground, no shadow.
+```
